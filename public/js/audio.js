@@ -6,6 +6,7 @@ const g = (v, to = out) => { const n = C.createGain(); n.gain.value = v; n.conne
 const flt = (type, f, to, q = .7) => { const n = C.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = q; n.connect(to); return n; };
 const osc = (type, f, to) => { const o = C.createOscillator(); o.type = type; o.frequency.value = f; o.connect(to); return o; };
 const loop = (to, rate = 1) => { const s = C.createBufferSource(); s.buffer = nb; s.loop = true; s.playbackRate.value = rate; s.connect(to); s.start(0, Math.random() * 3); return s; };
+export const setVolume = () => { if (C) out.gain.setTargetAtTime((S.vol / 9) ** 1.5 * 1.2, C.currentTime, .03); };
 export function startAudio() {
   if (C) { C.resume(); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return; C = new A(); out = C.createGain(); const cp = C.createDynamicsCompressor(); out.connect(cp); cp.connect(C.destination);
   nb = C.createBuffer(1, C.sampleRate * 4, C.sampleRate); const d = nb.getChannelData(0); let b = 0; for (let i = 0; i < d.length; i++) { b = b * .97 + (Math.random() * 2 - 1) * .12; d[i] = b * 2 + (Math.random() * 2 - 1) * .12; }

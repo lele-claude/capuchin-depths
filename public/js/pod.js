@@ -3,6 +3,7 @@ import * as THREE from '../lib/three.module.min.js';
 import { std, mergeGeos, M, tube, makeMaps, fbm, noise, smooth, clamp } from './util.js';
 import { POD, solid, boxSolid } from './world.js';
 import { S, save, GEAR, found, open, pending } from './state.js';
+import { COSMETICS } from './cosmetics.js';
 import { SPECIES, SEAS, byId } from './species.js';
 
 const F = POD.floor;
@@ -36,7 +37,7 @@ export function buildPod(scene) {
 export const inPod = p => Math.abs(p.x - POD.x) < POD.R && Math.abs(p.z - POD.z) < POD.half && p.y < F + 4.6 && p.y > F - .5;
 
 /* ------------------------------ the computer ------------------------------ */
-const PAGES = ['ROOM', 'NAME', 'COLOR', 'TURNING', 'DIVE MODE', 'GEAR', 'RESEARCH', 'SETTINGS', 'HELP'];
+const PAGES = ['ROOM', 'NAME', 'COLOR', 'COSMETICS', 'TURNING', 'DIVE MODE', 'GEAR', 'RESEARCH', 'SETTINGS', 'HELP'];
 class Computer {
   constructor(G, scene, mv, dark) {
     this.page = 0; this.buf = ''; this.sel = 0; this.msg = ''; this.root = new THREE.Group(); this.root.position.set(-2.55, 0, .2); this.root.rotation.y = Math.PI / 2; G.add(this.root); this.net = null; this.onKey = () => { }; this.onChange = () => { };
@@ -65,6 +66,7 @@ class Computer {
     if (pg === 'ROOM') { if (ch && this.buf.length < 10) this.buf += k; if (k === 'DELETE') this.buf = this.buf.slice(0, -1); if (k === 'ENTER' && this.buf) { n.join(this.buf, true); this.buf = ''; } if (o === 1) n.leave(); if (o === 2) n.join('PUBLIC' + (1 + Math.random() * 3 | 0)); if (o === 3) n.join(Array.from({ length: 5 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random() * 32 | 0]).join(''), true); }
     if (pg === 'NAME') { if (ch && this.buf.length < 12) this.buf += k; if (k === 'DELETE') this.buf = this.buf.slice(0, -1); if (k === 'ENTER' && this.buf) { S.name = this.buf; this.buf = ''; this.msg = 'NAME SAVED'; this.onChange(); } }
     if (pg === 'COLOR') { if (o) this.sel = o - 1; if (num >= 0) { S.rgb[this.sel] = num; this.sel = (this.sel + 1) % 3; this.onChange(); } }
+    if (pg === 'COSMETICS') { if (num >= 1 && num <= COSMETICS.length) S.wear ^= 1 << num - 1; if (o === 1) S.wear = 0; this.onChange(); }
     if (pg === 'TURNING') { if (o) S.turn = ['SNAP', 'SMOOTH', 'OFF'][o - 1]; if (num >= 0) S.turnAmt = num; this.onChange(); }
     if (pg === 'DIVE MODE') { if (o === 1) S.mode = 'RESEARCH'; if (o === 2) S.mode = 'FREE'; if (num >= 1 && num <= 3) this.travel?.(num); this.onChange(); }
     if (pg === 'GEAR') { const ks = Object.keys(GEAR); if (num >= 1 && num <= 4) { const g = ks[num - 1], c = GEAR[g].cost[S.gear[g]]; if (c === undefined) this.msg = g + ' IS MAXED OUT'; else if (S.points < c) this.msg = `NEED ${c - S.points} MORE POINTS`; else { S.points -= c; S.gear[g]++; this.msg = g + ' UPGRADED TO LEVEL ' + S.gear[g]; this.onChange(); } } }
@@ -75,12 +77,13 @@ class Computer {
   get species() { return PAGES[this.page] === 'RESEARCH' ? SPECIES.filter(s => s.zone === (this.sel || 0) + 1)[this.item || 0] : null; }
   draw() {
     const x = this.cv.getContext('2d'), W = 1280, H = 800, pg = PAGES[this.page], A = '#ffb066', C = '#e9f3ee', D = '#7fa39b', font = (s, w = 500) => x.font = `${w} ${s}px "Chakra Petch",sans-serif`; x.fillStyle = '#06201f'; x.fillRect(0, 0, W, H); x.fillStyle = '#0a2d2b'; x.fillRect(0, 0, 330, H); x.textBaseline = 'alphabetic';
-    PAGES.forEach((p, i) => { const y = 60 + i * 78; if (i === this.page) { x.fillStyle = A; x.fillRect(0, y - 42, 330, 62); } x.fillStyle = i === this.page ? '#06201f' : C; font(36, i === this.page ? 700 : 500); x.fillText(p, 28, y); }); font(28); x.fillStyle = D; x.fillText(`${S.points} points`, 28, H - 30);
+    PAGES.forEach((p, i) => { const y = 56 + i * 70; if (i === this.page) { x.fillStyle = A; x.fillRect(0, y - 40, 330, 56); } x.fillStyle = i === this.page ? '#06201f' : C; font(36, i === this.page ? 700 : 500); x.fillText(p, 28, y); }); font(28); x.fillStyle = D; x.fillText(`${S.points} points`, 28, H - 30);
     let y = 78; const X = 375, wrap = (t, s, c = C, w = 500) => { font(s, w); x.fillStyle = c; let l = ''; for (const q of t.split(' ')) { if (x.measureText(l + q).width > W - X - 40) { x.fillText(l, X, y); y += s * 1.28; l = ''; } l += q + ' '; } x.fillText(l, X, y); y += s * 1.5; }, field = t => { x.fillStyle = '#0f3d3a'; x.fillRect(X, y - 44, 560, 66); x.fillStyle = '#fff'; font(46, 700); x.fillText(t + (Date.now() % 1000 < 600 ? '_' : ''), X + 16, y + 4); y += 74; };
     const n = this.net; wrap(pg, 56, A, 700); y += 8;
     if (pg === 'ROOM') { wrap(n.room ? `In room ${n.room}` : 'Not in a room', 42, C, 700); wrap(n.status, 27, D); wrap('Type a room code, then ENTER to join:', 30); field(this.buf); wrap('OPT 1  leave room', 30); wrap('OPT 2  join a public room', 30); wrap('OPT 3  make a private room', 30); y += 6; const L = n.list(); wrap(`Divers here (${L.length}): ${L.join(', ')}`, 28, D); }
     if (pg === 'NAME') { wrap(`Your name is ${S.name}`, 42, C, 700); wrap('Type a new name, then ENTER:', 30); field(this.buf); }
     if (pg === 'COLOR') { wrap('Colour of your dive harness. Pick a channel with OPT 1-3, then a number 0-9.', 30); ['RED', 'GREEN', 'BLUE'].forEach((c, i) => { font(42, 700); x.fillStyle = this.sel === i ? A : C; x.fillText(`${c}  ${S.rgb[i]}`, X, y + 14); x.fillStyle = '#0f3d3a'; x.fillRect(X + 270, y - 20, 500, 36); x.fillStyle = ['#e2483a', '#4db75a', '#3f86e0'][i]; x.fillRect(X + 270, y - 20, 500 * S.rgb[i] / 9, 36); y += 74; }); x.fillStyle = `rgb(${S.rgb.map(c => 20 + c * 26).join()})`; x.fillRect(X, y, 770, 110); }
+    if (pg === 'COSMETICS') { wrap('Press a number to put it on or take it off. Wear as many as you like.', 30); y += 10; COSMETICS.forEach((c, i) => { const on = S.wear >> i & 1; wrap(`${i + 1}  ${c}${on ? '   (wearing)' : ''}`, 42, on ? A : C, 700); }); wrap('OPT 1  take everything off', 30); wrap('Look at the stand behind you to see yourself.', 28, D); }
     if (pg === 'TURNING') { wrap(`Turning: ${S.turn}`, 42, C, 700); wrap(`Speed: ${S.turnAmt}`, 42, C, 700); wrap('OPT 1 snap    OPT 2 smooth    OPT 3 off', 30); wrap('Press 0-9 to set how fast. Turn with the right stick. If VR makes you queasy, use snap.', 30, D); }
     if (pg === 'DIVE MODE') { wrap(S.mode === 'FREE' ? 'FREE DIVE' : 'RESEARCH', 46, C, 700); wrap('OPT 1  Research: upload 5 species from a sea to get clearance for the next one.', 30); wrap('OPT 2  Free dive: every depth is open now.', 30); y += 14; for (const z of [1, 2, 3]) { const T = SPECIES.filter(s => s.zone === z).length; wrap(`${SEAS[z].name}: ${found(z)} of ${T} logged${open(z) ? '' : '  (locked)'}`, 32, open(z) ? C : '#e58c7a'); } y += 14; wrap('Press 1, 2 or 3 to ride the dive sled straight to an open sea.', 30, A); }
     if (pg === 'GEAR') { wrap(`You have ${S.points} points. Press the number to buy.`, 30); Object.keys(GEAR).forEach((g, i) => { const l = S.gear[g], c = GEAR[g].cost[l]; wrap(`${i + 1}  ${g}   level ${l} of 3   ${c === undefined ? 'maxed out' : c + ' points'}`, 36, c !== undefined && c <= S.points ? A : C, 700); wrap(GEAR[g].txt, 27, D); }); }

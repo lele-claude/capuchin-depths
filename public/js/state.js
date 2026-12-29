@@ -1,7 +1,7 @@
 // Everything the player owns or has chosen. Saved in this browser.
 import { SPECIES, SEAS } from './species.js';
 const KEY = 'monkey-fathoms-v1';
-export const S = { name: 'MONKEY' + (100 + Math.random() * 900 | 0), rgb: [2, 6, 9], turn: 'SNAP', turnAmt: 4, mode: 'RESEARCH', scares: true, vol: 7, points: 0, log: {}, gear: { LAMP: 0, SCANNER: 0, GLOVES: 0, SCOOTER: 0 }, room: '' };
+export const S = { name: 'MONKEY' + (100 + Math.random() * 900 | 0), rgb: [2, 6, 9], turn: 'SNAP', turnAmt: 4, mode: 'RESEARCH', scares: true, vol: 7, wear: 0, points: 0, log: {}, gear: { LAMP: 0, SCANNER: 0, GLOVES: 0, SCOOTER: 0 }, room: '' };
 try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) { Object.assign(S, o); S.gear = { LAMP: 0, SCANNER: 0, GLOVES: 0, SCOOTER: 0, ...o.gear }; } } catch { }
 export const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { } };
 export const GEAR = { LAMP: { txt: 'Brighter, longer dive lamp', cost: [80, 200, 400] }, SCANNER: { txt: 'Scan from further away', cost: [80, 220, 450] }, GLOVES: { txt: 'Webbed gloves: stronger strokes', cost: [60, 180, 360] }, SCOOTER: { txt: 'Hold both grips (or Shift) to be towed. Loud!', cost: [150, 350, 600] } };

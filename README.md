@@ -29,7 +29,12 @@ Headset: VR in a browser needs an **https** address.
 | Scan | Hold right trigger | Hold left mouse | Scan |
 | Lamp | A or X | F | Lamp |
 | Turn | Right stick | Mouse | Right thumb |
+| Volume | Left stick up or down | O, or Settings button | Settings button |
 | Computer | Poke the keys | E or click, Tab to leave | Tap the keys |
+
+## Cosmetics
+
+Glasses, wizard hat, scarf, pickle and octopus buddy. Put them on from the COSMETICS page of the pod computer or the Settings button. Other players see what you wear.
 
 ## Rules
 

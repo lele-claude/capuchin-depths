@@ -7,7 +7,8 @@ import { Monkey, label } from './monkey.js';
 import { Net } from './net.js';
 import { S, save, pending, open, depthLimit, upload, found } from './state.js';
 import { SPECIES, SEAS } from './species.js';
-import { startAudio, mix, sfx } from './audio.js';
+import { COSMETICS } from './cosmetics.js';
+import { startAudio, setVolume, mix, sfx } from './audio.js';
 import { clamp, lerp, smooth, std, mergeGeos, M } from './util.js';
 
 const $ = id => document.getElementById(id), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion();
@@ -61,6 +62,16 @@ const nearPC = () => headW.p.distanceTo(V(POD.x - 2.4, POD.floor + .8, POD.z + .
 for (const i of [0, 1]) { const c = R.xr.getController(i); c.addEventListener('connected', e => { const s = e.data, h = H[s.handedness === 'left' ? 0 : 1]; h.src = c; h.gp = s.gamepad; h.has = true; h.on = false; }); c.addEventListener('disconnected', () => { for (const h of H) if (h.src === c) { h.src = null; h.has = false; h.gp = null; } }); rig.add(c); }
 const buzz = (h, a, ms) => { try { h.gp?.hapticActuators?.[0]?.pulse(a, ms); } catch { } };
 
+/* ---------- settings panel (screen play) and quick volume (VR) ---------- */
+let menu = false; const panelSync = () => { $('vol').value = S.vol; $('volN').textContent = S.vol ? S.vol + ' of 9' : 'Muted'; $('scares').checked = S.scares; document.querySelectorAll('#wear input').forEach((b, i) => b.checked = !!(S.wear >> i & 1)); };
+const openMenu = v => { if (menu === v) return; menu = v; $('panel').hidden = !v; for (const k in K) K[k] = 0; scanBtn = false; upBtn = 0; stick.set(0, 0, 0); if (v) { panelSync(); document.exitPointerLock?.(); $('vol').focus(); } else { $('gear').focus({ preventScroll: true }); $('gear').blur(); } };
+$('wear').append(...COSMETICS.map((c, i) => { const l = document.createElement('label'), b = document.createElement('input'); b.type = 'checkbox'; b.id = 'wear' + i; b.onchange = () => { S.wear ^= 1 << i; changed(); }; l.append(b, c); return l; }));
+const changed = () => { save(); setVolume(); if (pod?.computer) { pod.computer.dirty = true; pod.computer.onChange(); } };
+$('vol').oninput = e => { startAudio(); S.vol = +e.target.value; changed(); sfx.key(); }; $('scares').onchange = e => { S.scares = e.target.checked; changed(); };
+$('gear').onclick = () => openMenu(true); $('panelX').onclick = () => openMenu(false); $('panel').addEventListener('pointerdown', e => { if (e.target === $('panel')) openMenu(false); });
+addEventListener('keydown', e => { if (menu) { if (e.key === 'Escape' || (e.code === 'KeyO' && !e.repeat)) { e.preventDefault(); openMenu(false); } e.stopImmediatePropagation(); } else if (e.code === 'KeyO' && playing && !typing && !e.ctrlKey && !e.metaKey) { e.stopImmediatePropagation(); openMenu(true); } }, true);
+let volReady = true; function vrVolume() { const a = H[0].gp?.axes, y = a ? a[3] || a[1] || 0 : 0; if (Math.abs(y) < .3) volReady = true; else if (Math.abs(y) > .8 && volReady) { volReady = false; S.vol = clamp(S.vol - Math.sign(y), 0, 9); changed(); sfx.key(); say(S.vol ? `Volume ${S.vol} of 9` : 'Muted', '', 1.5); } }
+
 /* ---------- messages ---------- */
 let toastT = 0; function say(t, sub = '', time = 4.5) { toastT = time; $('toast').querySelector('b').textContent = t; $('toast').querySelector('span').textContent = sub; $('toast').classList.add('on'); const { x, w, h } = msg3; x.clearRect(0, 0, w, h); x.textAlign = 'center'; x.lineJoin = 'round'; x.strokeStyle = 'rgba(2,16,20,.85)'; const line = (s, y, f, c) => { x.font = f; let z = parseInt(f.split(' ')[1]); while (x.measureText(s).width > w - 40 && z > 18) x.font = f.replace(/\d+px/, --z + 'px'); x.lineWidth = 12; x.strokeText(s, w / 2, y); x.fillStyle = c; x.fillText(s, w / 2, y); }; line(t, 100, '700 72px "Chakra Petch",sans-serif', '#ffc891'); if (sub) line(sub, 180, '500 40px "Chakra Petch",sans-serif', '#f1faf7'); msg3.t.needsUpdate = true; }
 let hudT = 0, mood = 0; function hud() { const d = Math.max(0, -headW.p.y), z = zone(); $('depth').textContent = Math.round(d) + ' m'; $('sea').textContent = inPod(headW.p) ? 'Research pod' : P.under ? SEAS[z].name : 'The beach'; $('data').textContent = pending.size ? `${pending.size} unsaved record${pending.size > 1 ? 's' : ''}` : `${S.points} points`; $('hp').style.width = P.hp + '%'; $('hpw').style.opacity = P.hp < 100 ? 1 : 0; $('eye').style.setProperty('--n', mood); $('eye').style.opacity = P.under && d > 85 ? 1 : 0;
@@ -90,7 +101,7 @@ function vrMove(dt) {
   // swimming: each palm shoves water, and you go the other way
   let row = 0; for (const h of H) { const lv = t1.copy(h.l).sub(headL.p).sub(h.lp).divideScalar(dt); h.lp.copy(h.l).sub(headL.p); if (fresh || !h.src || h.on || h.pos.y > -.02) continue; const sp = lv.length(); if (sp < .3 || sp > 14) continue; lv.applyQuaternion(rig.quaternion); const face = Math.abs(t2.set(1, 0, 0).applyQuaternion(h.wq).dot(t3.copy(lv).divideScalar(sp))), f = t2.copy(lv).multiplyScalar(-(.3 + .7 * face)); if (f.dot(fwd) < 0) f.multiplyScalar(.3); P.vel.addScaledVector(f, dt * (2.9 + S.gear.GLOVES * .75)); row += sp * face; h.stroke += sp * dt; if (h.stroke > 1) { h.stroke = 0; sfx.stroke(sp); bubble(h.pos, 2); buzz(h, clamp(sp * .06, 0, .3), 30); } } P.stroke = row;
   if (P.under && S.gear.SCOOTER && H[0].grip > .7 && H[1].grip > .7) { t1.set(0, 0, -1).applyQuaternion(H[0].wq).add(t2.set(0, 0, -1).applyQuaternion(H[1].wq)).normalize(); tow(t1, dt); }
-  const st = H[1].gp?.axes, ax = st ? (st[2] || st[0] || 0) : 0; if (S.turn === 'SNAP') { if (Math.abs(ax) > .65 && snapReady) { turn(-Math.sign(ax) * (15 + S.turnAmt * 5) * Math.PI / 180); snapReady = false; } if (Math.abs(ax) < .3) snapReady = true; } else if (S.turn === 'SMOOTH' && Math.abs(ax) > .15) turn(-ax * dt * (.6 + S.turnAmt * .35)); const a = H.some(h => h.gp?.buttons[4]?.pressed); if (a && !P.aDown) lamp(); P.aDown = a;
+  const st = H[1].gp?.axes, ax = st ? (st[2] || st[0] || 0) : 0; if (S.turn === 'SNAP') { if (Math.abs(ax) > .65 && snapReady) { turn(-Math.sign(ax) * (15 + S.turnAmt * 5) * Math.PI / 180); snapReady = false; } if (Math.abs(ax) < .3) snapReady = true; } else if (S.turn === 'SMOOTH' && Math.abs(ax) > .15) turn(-ax * dt * (.6 + S.turnAmt * .35)); const a = H.some(h => h.gp?.buttons[4]?.pressed); if (a && !P.aDown) lamp(); P.aDown = a; vrVolume();
 }
 function tow(d, dt) { const m = 3.2 + S.gear.SCOOTER * 1.1; P.vel.lerp(t2.copy(d).multiplyScalar(m), dt * 2.2); P.noise = 2; if (Math.random() < dt * 14) bubble(H[0].pos, 1); }
 function flatMove(dt) {
@@ -127,7 +138,7 @@ function dying(dt) { dead.t += dt; const e = dead.e, sc = S.scares; if (sc && de
 
 /* ---------- multiplayer avatars ---------- */
 const others = new Map(); function peers(dt) { for (const [id, o] of others) if (!net.peers.has(id)) { o.m.dispose(); o.tag.removeFromParent(); others.delete(id); }
-  for (const [id, p] of net.peers) { let o = others.get(id); const key = p.name + p.rgb; if (!o) { o = { m: new Monkey(p.rgb, { n: R.xr.isPresenting ? 4 : 8 }), s: p.a.slice(), key: '' }; o.tag = label(p.name); scene.add(o.m.group, o.tag); others.set(id, o); o.key = key; } if (o.key !== key) { o.key = key; o.m.color(p.rgb); o.tag.removeFromParent(); o.tag = label(p.name); scene.add(o.tag); }
+  for (const [id, p] of net.peers) { let o = others.get(id); const key = p.name + p.rgb + '/' + p.wear; if (!o) { o = { m: new Monkey(p.rgb, { n: R.xr.isPresenting ? 4 : 8, wear: p.wear }), s: p.a.slice(), key: '' }; o.tag = label(p.name); scene.add(o.m.group, o.tag); others.set(id, o); o.key = key; } if (o.key !== key) { o.key = key; o.m.color(p.rgb); o.m.wear(p.wear); o.tag.removeFromParent(); o.tag = label(p.name); scene.add(o.tag); }
     const k = 1 - Math.exp(-dt * 12), a = o.s, b = p.a, far = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) > 12; for (let i = 0; i < 24; i++) a[i] = far ? b[i] : lerp(a[i], b[i], k); const v = i => V(a[i], a[i + 1], a[i + 2]), q = i => { for (let d = 0, j = 0; j < 4; j++) { d += o.s[i + j] * b[i + j]; if (j === 3 && d < 0) for (let n = 0; n < 4; n++) a[i + n] = b[i + n]; } const r = new THREE.Quaternion(a[i], a[i + 1], a[i + 2], a[i + 3]); return r.lengthSq() > .01 ? r.normalize() : r.identity(); };
     const hp = v(0); o.m.update({ p: hp, q: q(3), l: { p: v(7), q: q(10), c: a[21] }, r: { p: v(14), q: q(17), c: a[22] }, swim: a[23] }, dt); const d = hp.distanceTo(headW.p); o.m.lod(d); o.m.group.visible = d < 90; o.tag.position.copy(hp).add(t1.set(0, .34, 0)); o.tag.visible = d < 30; } }
 
@@ -136,7 +147,7 @@ let world, pod, fauna, net, me, twin, holo, time = 0, last = 0, title = true;
 const bar = (k, t) => { $('bar').style.width = k * 100 + '%'; $('load').textContent = t; }, tick = () => new Promise(r => setTimeout(r));
 async function boot() {
   bar(.03, 'Raising the seabed'); await tick(); world = buildWorld(scene); bar(.3, 'Building the pod'); await tick(); pod = buildPod(scene); net = new Net(); pod.computer.net = net; pod.computer.onKey = sfx.key; await tick();
-  fauna = new Fauna(scene); await fauna.build((k, n) => bar(.35 + k * .6, 'Releasing: ' + n)); fauna.events = onEvent; me = new Monkey(S.rgb, { n: 8, self: true }); twin = new Monkey(S.rgb, { n: 9 }); scene.add(me.group, twin.group); pod.computer.onChange = () => { me.color(S.rgb); twin.color(S.rgb); }; pod.computer.travel = travel;
+  fauna = new Fauna(scene); await fauna.build((k, n) => bar(.35 + k * .6, 'Releasing: ' + n)); fauna.events = onEvent; me = new Monkey(S.rgb, { n: 8, self: true, wear: S.wear }); twin = new Monkey(S.rgb, { n: 9, wear: S.wear }); scene.add(me.group, twin.group); pod.computer.onChange = () => { for (const m of [me, twin]) { m.color(S.rgb); m.wear(S.wear); } panelSync(); }; pod.computer.travel = travel;
   holo = new THREE.InstancedMesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial(), 1); holo.setMatrixAt(0, new THREE.Matrix4()); holo.frustumCulled = false; holo.visible = false; pod.holo.add(holo); R.shadowMap.needsUpdate = true; spawn(); bar(1, ''); document.body.classList.add('ready'); R.setAnimationLoop(frame);
   let ok = false; try { ok = await navigator.xr?.isSessionSupported('immersive-vr'); } catch { } $('vr').disabled = !ok; $('vrnote').textContent = ok ? '' : window.claude ? 'This claude.ai page cannot open a headset. For VR, run the game from its own web address.' : isSecureContext ? 'No VR headset found in this browser. Open this page in your headset’s browser to play in VR.' : 'VR needs an https address. This page was opened over http.';
 }

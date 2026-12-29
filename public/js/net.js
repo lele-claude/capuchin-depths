@@ -1,5 +1,6 @@
 // Lobbies. Uses the bundled Node server when there is one, or the claude.ai artifact room when published there.
 import { S, save } from './state.js';
+import { wearBits } from './cosmetics.js';
 const num = (x, m = 2000) => typeof x === 'number' && isFinite(x) ? Math.max(-m, Math.min(m, x)) : 0;
 const clean = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12) || 'DIVER';
 export class Net {
@@ -25,7 +26,7 @@ export class Net {
   }
   hear(id, d) {
     if (!d || !Array.isArray(d.a) || d.a.length < 24) return; const o = this.peers.get(id) || { id }; if (!this.peers.has(id) && this.peers.size >= 11) return;
-    o.name = clean(d.n); o.rgb = [0, 1, 2].map(i => Math.max(0, Math.min(9, Math.round(num(d.c?.[i]))))); o.a = d.a.slice(0, 24).map(x => num(x)); o.at = performance.now(); this.peers.set(id, o);
+    o.name = clean(d.n); o.rgb = [0, 1, 2].map(i => Math.max(0, Math.min(9, Math.round(num(d.c?.[i]))))); o.wear = wearBits(d.w); o.a = d.a.slice(0, 24).map(x => num(x)); o.at = performance.now(); this.peers.set(id, o);
   }
   async join(code) {
     code = clean(code); this.want = code;
@@ -38,5 +39,5 @@ export class Net {
     } else this.status = 'No lobby server connected, so you are playing solo.';
   }
   leave() { this.want = ''; if (this.kind === 'ws') this.ws.send('{"t":"leave"}'); this.off?.(); this.nr?.leave().catch(() => { }); this.nr = null; this.room = ''; this.peers.clear(); this.status = 'You left the room. Playing solo.'; }
-  send(a, dt) { this.t -= dt; if (this.t > 0 || !this.room) return; this.t = 1 / 14; const d = { n: S.name, c: S.rgb, a: a.map(x => Math.round(x * 1000) / 1000) }; if (this.kind === 'ws' && this.ws.readyState === 1) this.ws.send(JSON.stringify({ t: 'p', d })); else this.nr?.presence(d).catch(() => { }); for (const [id, p] of this.peers) if (this.kind === 'ws' && performance.now() - p.at > 15000) this.peers.delete(id); }
+  send(a, dt) { this.t -= dt; if (this.t > 0 || !this.room) return; this.t = 1 / 14; const d = { n: S.name, c: S.rgb, w: S.wear, a: a.map(x => Math.round(x * 1000) / 1000) }; if (this.kind === 'ws' && this.ws.readyState === 1) this.ws.send(JSON.stringify({ t: 'p', d })); else this.nr?.presence(d).catch(() => { }); for (const [id, p] of this.peers) if (this.kind === 'ws' && performance.now() - p.at > 15000) this.peers.delete(id); }
 }

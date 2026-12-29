@@ -1,5 +1,6 @@
 // The capuchin: shell-fur body, two-bone arms, posable hands. Used for you, your reflection and other players.
 import * as THREE from '../lib/three.module.min.js';
+import { dress } from './cosmetics.js';
 import { std, mergeGeos, M, tube, lerp, clamp, smooth, fbm } from './util.js';
 
 const C = { dark: [.055, .033, .022], body: [.16, .09, .05], cream: [.74, .53, .3], face: [.72, .42, .3], pink: [.55, .3, .23], hand: [.12, .075, .06] };
@@ -63,19 +64,19 @@ function shells(geo, mat, n) { const g = new THREE.BufferGeometry(); g.index = g
 
 const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3(), el = new THREE.Vector3(), Z = new THREE.Vector3(0, 0, 1), eu = new THREE.Euler();
 export class Monkey {
-  constructor(rgb, { n = 9, self = false } = {}) {
+  constructor(rgb, { n = 9, self = false, wear = 0 } = {}) {
     const g = geos(), m = materials(); this.group = new THREE.Group(); this.n = n; this.meshes = [];
     const mk = (geo, mat, k = n) => { const o = shells(geo, mat, k); this.meshes.push(o); this.group.add(o); return o; };
     this.head = mk(g.head, m.fur); this.torso = new THREE.Group(); this.group.add(this.torso); const t = mk(g.torso, m.fur); this.torso.add(t); this.tail = mk(g.tail, m.fur); this.torso.add(this.tail);
     this.gearMat = std({ vertexColors: true, roughness: .38, metalness: .25 }); this.torso.add(new THREE.Mesh(g.gear, this.gearMat)); this.color(rgb);
     this.arm = [-1, 1].map(s => { const h = shells(g.hand, m.short, Math.min(n, 5)); h.morphTargetInfluences = [0]; this.meshes.push(h); const hg = new THREE.Group(); hg.add(h); if (s < 0) h.scale.x = -1; this.group.add(hg); return { s, up: mk(g.up, m.fur), fore: mk(g.fore, m.fur), hand: hg, hm: h }; });
-    this.self = self; if (self) this.head.visible = false; this.yaw = 0; this.pitch = 0; this.t = Math.random() * 9;
+    this.face = new THREE.Group(); this.group.add(this.face); this.wear = dress(this.face, this.torso, self); this.wear(wear); this.self = self; if (self) this.head.visible = false; this.yaw = 0; this.pitch = 0; this.t = Math.random() * 9;
   }
   color(rgb) { this.gearMat.color.setRGB(...rgb.map(c => .04 + (c / 9) ** 1.6 * .9)); }
   lod(d) { const k = d < 3 ? this.n : d < 8 ? 5 : d < 16 ? 2 : 1; for (const m of this.meshes) m.count = Math.min(k, m.instanceMatrix.count); }
   // pose: {p:Vector3,q:Quaternion, l:{p,q,c}, r:{p,q,c}, swim:0..1}
   update(o, dt) {
-    this.t += dt; this.head.position.copy(o.p); this.head.quaternion.copy(o.q); v1.set(0, 0, -1).applyQuaternion(o.q); const up = v2.set(0, 1, 0).applyQuaternion(o.q);
+    this.t += dt; this.head.position.copy(o.p); this.head.quaternion.copy(o.q); this.face.position.copy(o.p); this.face.quaternion.copy(o.q); v1.set(0, 0, -1).applyQuaternion(o.q); const up = v2.set(0, 1, 0).applyQuaternion(o.q);
     const fy = Math.abs(v1.y) > .85 ? Math.atan2(up.x * Math.sign(v1.y), up.z * Math.sign(v1.y)) : Math.atan2(-v1.x, -v1.z); let d = fy - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); this.yaw += d * Math.min(1, dt * 7); const tp = (o.swim || 0) * -1.05; this.pitch += (tp - this.pitch) * Math.min(1, dt * 3);
     this.torso.position.copy(o.p).add(v3.set(0, -.085, .045).applyQuaternion(o.q)); if (this.self) this.torso.position.add(v3.set(Math.sin(this.yaw) * .07, -.07, Math.cos(this.yaw) * .07)); eu.set(this.pitch, this.yaw, 0, 'YXZ'); this.torso.quaternion.setFromEuler(eu); this.tail.rotation.set(Math.sin(this.t * 1.1) * .08, Math.sin(this.t * .8) * .22, 0);
     [o.l, o.r].forEach((h, i) => { const a = this.arm[i]; a.hand.position.copy(h.p); a.hand.quaternion.copy(h.q); a.hm.morphTargetInfluences[0] += ((h.c || 0) - a.hm.morphTargetInfluences[0]) * Math.min(1, dt * 14);
