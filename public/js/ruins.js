@@ -1,10 +1,10 @@
 // The sunken city in the Midwater, and what is hidden in it and in the three secret caves.
 import * as THREE from '../lib/three.module.min.js';
-import { std, wet, mergeGeos, makeMaps, tube, M, rng, fbm, worley, smooth, clamp } from './util.js?v=7dac30d8f9';
-import { height, boxSolid, solid, CITY, caves } from './world.js?v=7dac30d8f9';
-import { headGeo } from './monkey.js?v=7dac30d8f9';
-import { COSMETICS, display, SECRET } from './cosmetics.js?v=7dac30d8f9';
-import { S, save } from './state.js?v=7dac30d8f9';
+import { std, wet, mergeGeos, makeMaps, tube, M, rng, fbm, worley, smooth, clamp } from './util.js?v=7ce0ea55ec';
+import { height, boxSolid, solid, CITY, caves } from './world.js?v=7ce0ea55ec';
+import { headGeo } from './monkey.js?v=7ce0ea55ec';
+import { COSMETICS, display, SECRET } from './cosmetics.js?v=7ce0ea55ec';
+import { S, save } from './state.js?v=7ce0ea55ec';
 
 const stoneT = makeMaps(512, 512, (u, v) => { const n = fbm(u * 6, v * 6, 5, 6), [a, b] = worley(u * 5 + n * .4, v * 5, 5), cr = smooth(.05, 0, b - a) * .5, g = smooth(.55, .75, fbm(u * 4, v * 4, 4, 4)), c = .62 + n * .28 - cr * .4; return [c * (.98 - g * .3), c * (.97 - g * .06), c * (.86 - g * .25), 0, n * 2 - cr * 2]; }, { repeat: true, bump: 1 });
 const cyl = (x, y0, y1, z, r) => solid(x, 0, z, r, (px, py, pz) => { const a = Math.hypot(px - x, pz - z) - r, b = Math.abs(py - (y0 + y1) / 2) - (y1 - y0) / 2; return Math.hypot(Math.max(a, 0), Math.max(b, 0)) + Math.min(0, Math.max(a, b)); });

@@ -43,7 +43,7 @@ Parked at Relay 1. Press E (B or Y in VR, Sub on a phone) beside it to get in or
 
 ## The Goliath
 
-A giant submarine with a glass nose and a deck you can walk around on. It costs 5000 points on the GEAR page, once. Swim to Relay 1 and press E (B or Y in VR, Call on a phone) to have it printed there, or to bring it back from wherever you left it. Climb aboard from any side, walk to the nose to take the helm, or to the ring near the back to dive out. Five friends fit; while you are at the helm they are seated, and when you stand up everyone can walk around. Its hull takes about a third of the damage of the small submarine. If it is destroyed, call another for free.
+A giant submarine with a glass nose and a deck you can walk around on. It costs 5000 points on the GEAR page, once. Swim to Relay 1 and press E (B or Y in VR, Call on a phone) to have it printed there, or to bring it back from wherever you left it. Climb aboard from any side, walk to the nose to take the helm, or to the ring near the back to dive out. Friends can come aboard, even while it is moving, and walk around on the deck wherever you drive. Nothing can break it.
 
 ## The Arctic
 

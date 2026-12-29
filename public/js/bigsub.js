@@ -1,10 +1,10 @@
 // The Goliath: a giant submarine with a deck you can walk around on. Bought once, called at Relay 1.
 // Local space: origin at the pilot's head, nose towards -Z. The deck runs from the glass nose back to the engine.
 import * as THREE from '../lib/three.module.min.js';
-import { std, mergeGeos, makeMaps, tube, M, rbox, worldUV, clamp, smooth, noise, fbm } from './util.js?v=7dac30d8f9';
-import { YEL, ORG, lin, PAINTS } from './sub.js?v=7dac30d8f9';
+import { std, mergeGeos, makeMaps, tube, M, rbox, worldUV, clamp, smooth, noise, fbm } from './util.js?v=7ce0ea55ec';
+import { YEL, ORG, lin, PAINTS } from './sub.js?v=7ce0ea55ec';
 const DRK = 0x23292d, GRY = 0xaab3b7;
-export const DECK = -.8, HATCH = 8.4, BSEATS = [[-.95, -.05, .35], [.95, -.05, .35], [-1.05, 0, 2.6], [1.05, 0, 2.6], [0, 0, 1.9]], BUILD = 6;
+export const DECK = -.8, HATCH = 8.4, BUILD = 6;
 const CY = .35, RO = 2.55, RI = 2.3, Z0 = .9, Z1 = 11, Z2 = 15.2, END = 10.2;
 const rad = z => z < Z1 ? RO : RO * Math.pow(Math.max(.03, 1 - ((z - Z1) / (Z2 + .25 - Z1)) ** 2), .62);
 const WIN = [[2.9, .62], [5.4, .62], [7.9, .62]], SOL = [[0, -.62, -1.02, .75, .18, .2], [1.62, -.42, 5.3, .42, .38, 1.05], [-1.72, 0, 4.1, .3, .8, .55], [-1.5, -.5, 6.7, .4, .3, .6], [0, -.1, 9.95, 1.1, .7, .3]];
@@ -86,9 +86,9 @@ const worldUV2 = g => { const U = g.attributes.uv, p = g.attributes.position, N 
 let NAME; const nameT = () => { if (NAME) return NAME; const c = document.createElement('canvas'); c.width = 2048; c.height = 310; const x = c.getContext('2d'); x.textBaseline = 'middle'; x.textAlign = 'center'; x.lineJoin = 'round'; x.font = '700 235px "Chakra Petch",sans-serif'; x.letterSpacing = '26px'; x.strokeStyle = 'rgba(245,246,240,.95)'; x.lineWidth = 26; x.strokeText('GOLIATH', 1040, 142); x.fillStyle = '#1b2329'; x.fillText('GOLIATH', 1040, 142); x.letterSpacing = '10px'; x.font = '700 46px "Chakra Petch",sans-serif'; x.fillText('DEEP SEA RESEARCH   01', 1024, 282); NAME = new THREE.CanvasTexture(c); NAME.colorSpace = THREE.SRGBColorSpace; NAME.anisotropy = 8; return NAME; };
 // the two helm screens: sonar on the left, ship on the right. Shared by every Goliath in view.
 const scr = [0, 1].map(() => { const c = document.createElement('canvas'); c.width = 384; c.height = 256; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return { x: c.getContext('2d'), t, m: new THREE.MeshBasicMaterial({ map: t, toneMapped: false }) }; });
-export function drawScreens(t, d) { // d: {blips: [{x, z, big, bad}], depth, speed, hull, yaw, floor}
+export function drawScreens(t, d) { // d: {blips: [{x, z, big, bad}], depth, speed, floor}
   let x = scr[0].x; x.fillStyle = '#031a1c'; x.fillRect(0, 0, 384, 256); x.save(); x.translate(192, 128); x.strokeStyle = 'rgba(90,240,200,.35)'; x.lineWidth = 2; for (const r of [38, 76, 114]) { x.beginPath(); x.arc(0, 0, r, 0, 7); x.stroke(); } x.beginPath(); x.moveTo(-114, 0); x.lineTo(114, 0); x.moveTo(0, -114); x.lineTo(0, 114); x.stroke(); const s = t * 1.6 % 6.283; for (let i = 0; i < 22; i++) { x.strokeStyle = `rgba(90,255,210,${.5 * (1 - i / 22)})`; x.beginPath(); x.moveTo(0, 0); x.lineTo(Math.sin(s - i * .035) * 114, -Math.cos(s - i * .035) * 114); x.stroke(); } for (const b of d.blips) { const r = Math.hypot(b.x, b.z); if (r > 60) continue; x.fillStyle = b.bad ? '#ff6a4d' : '#7dffd8'; x.beginPath(); x.arc(b.x * 1.9, b.z * 1.9, b.big ? 7 : 4, 0, 7); x.fill(); } x.fillStyle = '#f2fff8'; x.beginPath(); x.moveTo(0, -12); x.lineTo(7, 9); x.lineTo(-7, 9); x.fill(); x.restore(); x.font = '700 24px "Chakra Petch",sans-serif'; x.fillStyle = '#7dffd8'; x.fillText('SONAR', 12, 28); scr[0].t.needsUpdate = true;
-  x = scr[1].x; x.fillStyle = '#0a1a2a'; x.fillRect(0, 0, 384, 256); x.font = '700 24px "Chakra Petch",sans-serif'; x.fillStyle = '#ffc891'; x.fillText('GOLIATH 01', 12, 28); const row = (n, v, y) => { x.fillStyle = '#8fb3bd'; x.font = '500 26px "Chakra Petch",sans-serif'; x.fillText(n, 14, y); x.fillStyle = '#f4fbf8'; x.font = '700 38px "Chakra Petch",sans-serif'; x.fillText(v, 150, y + 3); }; row('Depth', Math.round(d.depth) + ' m', 78); row('Below', Math.max(0, Math.round(d.floor)) + ' m', 122); row('Speed', d.speed.toFixed(1) + ' m/s', 166); x.fillStyle = '#8fb3bd'; x.font = '500 26px "Chakra Petch",sans-serif'; x.fillText('Hull', 14, 212); x.fillStyle = '#1d3a4a'; x.fillRect(150, 188, 216, 28); x.fillStyle = d.hull > 40 ? '#5fd3a4' : '#e2483a'; x.fillRect(150, 188, 2.16 * d.hull, 28); scr[1].t.needsUpdate = true;
+  x = scr[1].x; x.fillStyle = '#0a1a2a'; x.fillRect(0, 0, 384, 256); x.font = '700 24px "Chakra Petch",sans-serif'; x.fillStyle = '#ffc891'; x.fillText('GOLIATH 01', 12, 28); const row = (n, v, y) => { x.fillStyle = '#8fb3bd'; x.font = '500 26px "Chakra Petch",sans-serif'; x.fillText(n, 14, y); x.fillStyle = '#f4fbf8'; x.font = '700 38px "Chakra Petch",sans-serif'; x.fillText(v, 150, y + 3); }; row('Depth', Math.round(d.depth) + ' m', 78); row('Below', Math.max(0, Math.round(d.floor)) + ' m', 122); row('Speed', d.speed.toFixed(1) + ' m/s', 166); row('Hull', 'Unbreakable', 210); scr[1].t.needsUpdate = true;
 }
 // both skins can be switched on from nose to tail while the ship is being printed
 const PRINT = { vertPars: 'varying vec3 vL;', vert: 'vL=position;', fragPars: 'uniform vec3 uPA,uPB; uniform float uCut; varying vec3 vL;' }, CUT = 'if(vL.z>uCut+.12*sin(vL.y*9.+vL.x*7.)) discard; totalEmissiveRadiance+=vec3(.2,1.6,2.2)*smoothstep(.55,0.,uCut-vL.z);';
@@ -104,13 +104,12 @@ export class BigModel {
   paint(p) { this.u.uPA.value.set(PAINTS[p[0]][1]); this.u.uPB.value.set(PAINTS[p[1]][1]); }
   dispose() { this.group.removeFromParent(); this.mats.forEach(m => m.dispose()); }
 }
-// state: none -> (called) building -> ready -> (hull hits 0) gone -> none, ready to be called again
+// state: none -> (called) building -> ready. Nothing can break it, and calling it again prints it afresh at the relay
 export class Goliath {
   constructor(scene, ball) { this.big = true; this.scene = scene; this.state = 'none'; this.p = new THREE.Vector3(); this.vel = new THREE.Vector3(); this.yaw = this.pitch = 0; this.hull = 100; this.power = this.want = 0; this.in = false; this.t = 0; this.model = null; this.ball = ball; this.solid = { on: false, x: 0, y: 0, z: 0, c: 1, s: 0, f: bigSdf, inside: bigInside }; }
   call(p, yaw, paint) { if (!this.model) { this.model = new BigModel(); this.scene.add(this.model.group); } this.model.paint(paint); this.p.copy(p); this.yaw = yaw; this.vel.set(0, 0, 0); this.hull = 100; this.state = 'building'; this.t = 0; this.power = this.want = 0; this.model.group.visible = true; }
-  hit(n) { this.hull = Math.max(0, this.hull - n * .3); if (this.hull > 0) return false; this.state = 'gone'; this.t = 0; this.in = false; this.model.group.visible = false; return true; }
   // local position of a world point
   local(p, out) { const dx = p.x - this.p.x, dz = p.z - this.p.z, c = Math.cos(this.yaw), s = Math.sin(this.yaw); return out.set(dx * c - dz * s, p.y - this.p.y, dx * s + dz * c); }
-  update(dt, lamp, far) { this.t += dt; if (this.state === 'none') return; if (this.state === 'gone') { if (this.t > 5) this.state = 'none'; return; } if (this.state === 'building') { const k = clamp(this.t / BUILD); this.model.cut(-2 + smooth(0, 1, k) * 19); if (k >= 1) { this.state = 'ready'; this.t = 0; this.model.cut(99); this.built?.(); } } this.power += ((this.want || 0) - this.power) * Math.min(1, dt * 2.5); this.model.set(this.p, this.yaw, 0, dt, this.power, lamp); this.model.group.visible = far < 110; if (this.state === 'ready') this.model.near(far < 40); }
+  update(dt, lamp, far) { this.t += dt; if (this.state === 'none') return; if (this.state === 'building') { const k = clamp(this.t / BUILD); this.model.cut(-2 + smooth(0, 1, k) * 19); if (k >= 1) { this.state = 'ready'; this.t = 0; this.model.cut(99); this.built?.(); } } this.power += ((this.want || 0) - this.power) * Math.min(1, dt * 2.5); this.model.set(this.p, this.yaw, 0, dt, this.power, lamp); this.model.group.visible = far < 110; if (this.state === 'ready') this.model.near(far < 40); }
 }
 export const outside = l => l.z < Z0 ? Math.hypot(l.x, l.y - CY, l.z - Z0) - RO : Math.hypot(l.x, l.y - CY, Math.max(0, l.z - 13)) - RO;

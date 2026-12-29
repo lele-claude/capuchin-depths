@@ -70,7 +70,7 @@ causticTex.colorSpace = THREE.NoColorSpace;
 export const water = {
   uTime: { value: 0 }, uUnder: { value: 0 }, uAbs: { value: new THREE.Vector3(.09, .035, .03) },
   uFogC: { value: new THREE.Color() }, uFogUp: { value: new THREE.Color() }, uFogDn: { value: new THREE.Color() },
-  uSun: { value: 1 }, uHaze: { value: new THREE.Color(.52, .68, .8) }, uZen: { value: new THREE.Color(.09, .27, .6) }, uDay: { value: 1 }, uStorm: { value: 0 }, uFlash: { value: 0 }, uCaus: { value: causticTex }
+  uSun: { value: 1 }, uHaze: { value: new THREE.Color(.52, .68, .8) }, uZen: { value: new THREE.Color(.09, .27, .6) }, uDay: { value: 1 }, uStorm: { value: 0 }, uFlash: { value: 0 }, uShip: { value: new THREE.Vector4(0, 9999, 0, 0) }, uCaus: { value: causticTex }
 };
 export const WATER_PARS = `
 uniform float uTime,uUnder,uSun,uDay,uStorm,uFlash; uniform vec3 uAbs,uFogC,uFogUp,uFogDn,uHaze,uZen; uniform sampler2D uCaus; varying vec3 vW;

@@ -1,7 +1,7 @@
 // Terrain, water surface, sky, scenery and the collision field.
 import * as THREE from '../lib/three.module.min.js';
-import { clamp, lerp, smooth, rng, noise, fbm, worley, makeMaps, water, WATER_PARS, wet, std, mergeGeos, M, tube } from './util.js?v=7dac30d8f9';
-import { curve } from './fishgeo.js?v=7dac30d8f9';
+import { clamp, lerp, smooth, rng, noise, fbm, worley, makeMaps, water, WATER_PARS, wet, std, mergeGeos, M, tube } from './util.js?v=7ce0ea55ec';
+import { curve } from './fishgeo.js?v=7ce0ea55ec';
 
 export const POD = { x: 0, z: 25, floor: 3, half: 5.2, R: 3.7, y0: 1, th: .2 }; // z range = z +- half
 const X0 = -140, Z0 = -640, CELL = 2, NX = 140, NZ = 350;
@@ -57,7 +57,7 @@ export function sdf(x, y, z) {
   const L = buckets.get(Math.floor(x / BS) + ',' + Math.floor(z / BS)); if (L) for (const o of L) d = Math.min(d, o.f(x, y, z));
   d = Math.max(d, inCave(x, y, z));
   if (hullSolid.on) { const h = hullSolid, dx = x - h.x, dz = z - h.z, t = clamp(dx * h.s + dz * h.c, 0, 2); d = Math.min(d, Math.hypot(dx - h.s * t, y - h.y + .12, dz - h.c * t) - 1.12); }
-  for (const h of hulls) if (h.on && Math.abs(x - h.x) < 18 && Math.abs(z - h.z) < 18) { const dx = x - h.x, dz = z - h.z; d = Math.min(d, h.f(dx * h.c - dz * h.s, y - h.y, dx * h.s + dz * h.c)); }
+  for (const h of hulls) if (h.on && Math.abs(x - h.x) < 18 && Math.abs(z - h.z) < 18) { const dx = x - h.x, dz = z - h.z; const X = dx * h.c - dz * h.s, Y = y - h.y, Z = dx * h.s + dz * h.c, k = h.f(X, Y, Z); if (h.inside(X, Y, Z)) return k; /* aboard, only the ship matters */ d = Math.min(d, k); }
   return d;
 }
 export const hulls = []; // big submarines you can walk around in: {on,x,y,z,c,s,f(local x,y,z)}
@@ -122,9 +122,11 @@ export function buildWorld(scene) {
   }
 
   /* scattering — every group is one draw call and hides itself when far away */
-  const SWAY = k => ({ key: 'sway' + k, vert: `{ float hh=max(position.y,0.); vec2 ph=instanceMatrix[3].xz; transformed.xz+=vec2(sin(uTime*1.1+ph.x*.7+hh*.35),cos(uTime*.8+ph.y*.6+hh*.3))*${k.toFixed(3)}*hh*hh/(1.+hh*.35); }` });
+  // plants are cut away inside the Goliath you are aboard (uShip: where it is and its heading)
+  const DRY = { fragPars: 'uniform vec4 uShip;', frag: '{ vec3 q=vW-uShip.xyz; float c=cos(uShip.w),s=sin(uShip.w),z=q.x*s+q.z*c; if(length(vec3(q.x*c-q.z*s,q.y-.35,min(z-.9,0.)+max(z-10.2,0.)*9.))<2.42) discard; }' };
+  const SWAY = k => ({ ...DRY, key: 'sway' + k, vert: `{ float hh=max(position.y,0.); vec2 ph=instanceMatrix[3].xz; transformed.xz+=vec2(sin(uTime*1.1+ph.x*.7+hh*.35),cos(uTime*.8+ph.y*.6+hh*.3))*${k.toFixed(3)}*hh*hh/(1.+hh*.35); }` });
   W.props = [];
-  const coralMat = std({ vertexColors: true, roughness: .8, side: THREE.DoubleSide }), fanMat = std({ vertexColors: true, roughness: .8 }, SWAY(.05)); // coral, fans, grass and leaves are thinned out in VR
+  const coralMat = std({ vertexColors: true, roughness: .8, side: THREE.DoubleSide }, { ...DRY, key: 'coral' }), fanMat = std({ vertexColors: true, roughness: .8 }, SWAY(.05)); // coral, fans, grass and leaves are thinned out in VR
   const grassMat = std({ vertexColors: true, side: THREE.DoubleSide, roughness: .7 }, SWAY(.22)), leafMat = std({ vertexColors: true, side: THREE.DoubleSide, roughness: .5 }, SWAY(.06));
   const scatter = (geo, mat, list, shadow) => { // list of [x,y,z,ry,scale,color?,tiltx?,tiltz?] split into areas for culling
     const areas = new Map(); for (const o of list) { const k = Math.floor(o[2] / 45) + ',' + (o[0] > 0); (areas.get(k) || areas.set(k, []).get(k)).push(o); }
