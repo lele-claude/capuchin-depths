@@ -1,18 +1,23 @@
 // The capuchin: shell-fur body, two-bone arms, posable hands. Used for you, your reflection and other players.
 import * as THREE from '../lib/three.module.min.js';
-import { dress } from './cosmetics.js?v=0ddf4a38cc';
-import { std, mergeGeos, M, tube, lerp, clamp, smooth, fbm } from './util.js?v=0ddf4a38cc';
+import { dress } from './cosmetics.js?v=f11b4e5206';
+import { std, mergeGeos, M, tube, lerp, clamp, smooth, fbm } from './util.js?v=f11b4e5206';
 
 const C = { dark: [.055, .033, .022], body: [.16, .09, .05], cream: [.74, .53, .3], face: [.72, .42, .3], pink: [.55, .3, .23], hand: [.12, .075, .06] };
 const mixc = (a, b, t) => a.map((q, i) => lerp(q, b[i], t));
+// Points in the same place get the same normal; otherwise the fur layers drift apart there and leave a slit
+function weld(g) { const P = g.attributes.position, N = g.attributes.normal, m = new Map(); const key = i => `${Math.round(P.getX(i) * 2e4)},${Math.round(P.getY(i) * 2e4)},${Math.round(P.getZ(i) * 2e4)}`; for (let i = 0; i < P.count; i++) { const k = key(i), a = m.get(k) || [0, 0, 0]; a[0] += N.getX(i); a[1] += N.getY(i); a[2] += N.getZ(i); m.set(k, a); } for (let i = 0; i < P.count; i++) { const a = m.get(key(i)), l = Math.hypot(...a); if (l > 1e-6) N.setXYZ(i, a[0] / l, a[1] / l, a[2] / l); } return g; }
 // paint: (x,y,z) -> [colour, furLength]
-function paint(g, fn) { const P = g.attributes.position, c = [], f = []; for (let i = 0; i < P.count; i++) { const [k, l] = fn(P.getX(i), P.getY(i), P.getZ(i)); c.push(...k); f.push(l); } g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.setAttribute('fur', new THREE.Float32BufferAttribute(f, 1)); return g; }
+function paint(g, fn) { weld(g); const P = g.attributes.position, c = [], f = []; for (let i = 0; i < P.count; i++) { const [k, l] = fn(P.getX(i), P.getY(i), P.getZ(i)); c.push(...k); f.push(l); } g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.setAttribute('fur', new THREE.Float32BufferAttribute(f, 1)); return g; }
 function merge(list) { const furs = list.flatMap(g => [...g.attributes.fur.array]); const o = mergeGeos(list.map(g => [g])); o.setAttribute('fur', new THREE.Float32BufferAttribute(furs, 1)); return o; }
 const ell = (rx, ry, rz, x = 0, y = 0, z = 0, a = 28, b = 20, rot) => { const g = new THREE.SphereGeometry(1, a, b); g.scale(rx, ry, rz); if (rot) g.applyMatrix4(M(0, 0, 0, ...rot)); g.translate(x, y, z); return g; };
 
+// a tube with a rounded end on each side, so no limb, finger or tail is ever hollow
+const limb = (pts, sides, sub, fn, a = 12, b = 9, both = true) => { const e = both ? [pts[0], pts[pts.length - 1]] : [pts[pts.length - 1]]; return [paint(tube(pts, sides, sub), fn), ...e.map(([x, y, z, r]) => paint(ell(r, r, r, x, y, z, a, b), fn))]; };
+
 // Head faces -Z (camera convention)
 export function headGeo() {
-  const g = new THREE.SphereGeometry(1, 56, 42), P = g.attributes.position;
+  const g = new THREE.SphereGeometry(1, 48, 34), P = g.attributes.position;
   for (let i = 0; i < P.count; i++) { let x = P.getX(i), y = P.getY(i), z = P.getZ(i); const f = smooth(.1, .95, -z); const brow = Math.exp(-(((y - .3) / .13) ** 2)) * f * .09, sock = [-.36, .36].reduce((s, e) => s + Math.exp(-(((x - e) / .2) ** 2) - ((y - .1) / .17) ** 2), 0) * f * .17, cheek = Math.exp(-(((Math.abs(x) - .62) / .3) ** 2) - ((y + .35) / .35) ** 2) * f * .1; const r = 1 + brow - sock + cheek; P.setXYZ(i, x * r * .118 * (y < 0 ? 1 - .12 * y * y : 1), y * r * .128 + .012, z * r * .128 * (z > 0 ? 1.08 : .92)); }
   g.computeVertexNormals();
   paint(g, (x, y, z) => {
@@ -22,14 +27,14 @@ export function headGeo() {
     return [c, lerp(lerp(.8, 1.1, cap), .0, clamp(inner * 1.3)) + (Math.abs(X) > .7 ? .5 : 0)];
   });
   const skin = (g, c = C.face) => paint(g, () => [c, 0]), parts = [g];
-  const muz = new THREE.SphereGeometry(1, 32, 24), Q = muz.attributes.position; for (let i = 0; i < Q.count; i++) { let x = Q.getX(i), y = Q.getY(i), z = Q.getZ(i); const slit = Math.exp(-(((y + .22 + x * x * .28) / .055) ** 2)) * smooth(.1, .6, -z); const k = 1 - slit * .13; Q.setXYZ(i, x * k * .052, y * k * .043 - .044, z * k * .046 - .1); } muz.computeVertexNormals();
+  const muz = new THREE.SphereGeometry(1, 28, 20), Q = muz.attributes.position; for (let i = 0; i < Q.count; i++) { let x = Q.getX(i), y = Q.getY(i), z = Q.getZ(i); const slit = Math.exp(-(((y + .22 + x * x * .28) / .055) ** 2)) * smooth(.1, .6, -z); const k = 1 - slit * .13; Q.setXYZ(i, x * k * .052, y * k * .043 - .044, z * k * .046 - .1); } muz.computeVertexNormals();
   parts.push(paint(muz, (x, y, z) => { const X = x / .052, Y = (y + .044) / .043, s = Math.exp(-(((Y + .22 + X * X * .28) / .06) ** 2)) * smooth(-.09, -.13, z); return [mixc(mixc(C.face, C.pink, .35), [.12, .04, .035], s), Y < -.45 ? .35 : 0]; }));
   parts.push(skin(ell(.02, .014, .013, 0, -.018, -.137, 16, 12), mixc(C.face, C.pink, .7))); for (const m of [1, -1]) { parts.push(skin(ell(.0052, .0038, .004, m * .0105, -.0215, -.1475, 8, 6), [.02, .008, .007]));
     parts.push(paint(ell(.013, .034, .024, m * .116, .012, .006, 18, 14, [0, m * .5, m * -.15]), () => [C.body, .35]), skin(ell(.006, .023, .016, m * .1235, .012, -.006, 14, 10, [0, m * .6, m * -.15]), C.pink));
-    parts.push(skin(ell(.0205, .0205, .0195, m * .042, .025, -.0905, 24, 18), [.7, .62, .55]));
+    parts.push(skin(ell(.0205, .0205, .0195, m * .042, .025, -.0905, 18, 12), [.7, .62, .55]));
     const iris = (r, d, c) => { const q = new THREE.SphereGeometry(.0212 + d, 20, 8, 0, 6.2832, 0, r); q.rotateX(-Math.PI / 2 + .02); q.rotateY(m * .06); q.translate(m * .042, .025, -.0905); return skin(q, c); }; parts.push(iris(.78, 0, [.16, .062, .018]), iris(.4, .0003, [.004, .003, .003]));
     const hl = new THREE.SphereGeometry(.0042, 8, 6); hl.translate(m * .042 - .006, .033, -.1105); parts.push(skin(hl, [3, 3, 3]));
-    const lid = new THREE.SphereGeometry(.0232, 22, 10, 0, 6.2832, 0, .98); lid.rotateX(.12); lid.translate(m * .042, .025, -.09); parts.push(skin(lid, mixc(C.face, C.pink, .55))); }
+    const lid = new THREE.SphereGeometry(.0232, 18, 7, 0, 6.2832, 0, .98); lid.rotateX(.12); lid.translate(m * .042, .025, -.09); parts.push(skin(lid, mixc(C.face, C.pink, .55))); }
   return merge(parts);
 }
 // Torso hangs from the neck (origin), fur body with haunches and feet
@@ -37,29 +42,39 @@ function torsoGeo() {
   const g = new THREE.SphereGeometry(1, 40, 36), P = g.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), k = .82 + .2 * smooth(.3, -.75, y) + .14 * Math.exp(-(((y - .45) / .28) ** 2)); P.setXYZ(i, x * .145 * k, y * .235 - .235, z * .118 * k + .02 * y * y); } g.computeVertexNormals();
   paint(g, (x, y, z) => { const n = (fbm(x * 40 + 9, y * 30 + z * 20 + 9, 3) - .5) * .12, ch = smooth(-.2, -.06, y + n) * smooth(.13, .0, z + n * .5), be = smooth(-.01, -.09, z) * .35; return [mixc(mixc(C.body, C.cream, be * .5), C.cream, ch), 1.15 + (y < -.35 ? .3 : 0)]; });
   const parts = [g], fur = (g, c = C.body, l = 1) => paint(g, () => [c, l]);
-  for (const m of [1, -1]) { parts.push(fur(ell(.062, .058, .062, m * .125, -.075, 0, 18, 14), C.cream, 1)); }
-  parts.push(fur(ell(.062, .07, .066, 0, .0, .01, 20, 14), C.body, 1)); return merge(parts);
+  for (const m of [1, -1]) { parts.push(fur(ell(.05, .046, .052, m * .112, -.068, .004, 14, 10), C.cream, 1)); }
+  for (const m of [1, -1]) { const top = (x, y, z) => [mixc(C.cream, C.body, smooth(.0, .06, z)), 1]; parts.push(paint(ell(.092, .046, .058, m * .068, -.045, .004, 14, 10, [0, 0, m * -.42]), top), paint(ell(.044, .1, .058, m * .088, -.135, .012, 14, 10, [0, 0, m * .1]), (x, y, z) => [mixc(C.cream, C.body, Math.max(smooth(-.02, .05, z), smooth(-.12, -.2, y))), 1]), fur(ell(.078, .078, .085, m * .062, -.375, .004, 14, 10), C.body, 1.1)); }
+  parts.push(paint(ell(.066, .088, .068, 0, .008, .006, 16, 12), (x, y, z) => [mixc(C.cream, C.body, smooth(-.045, -.005, z)), 1])); return merge(parts);
 }
 // Thigh and shin run along +Z from their joint; the foot sits at the ankle, toes towards -Z
 const THIGH = .187, SHIN = .193;
 function legGeos() {
-  const fur = (g, c, l) => paint(g, () => [c, l]), shin = mixc(C.body, C.dark, .6), foot = [paint(ell(.024, .014, .058, 0, -.007, -.035, 16, 10), () => [C.hand, .1])];
-  for (let t = 0; t < 4; t++) foot.push(paint(tube([[-.017 + t * .012, -.007, -.085, .0078], [-.021 + t * .014, -.003, -.107, .0072], [-.023 + t * .0155, -.015, -.125, .005]], 7, 3), () => [C.hand, 0])); foot.push(paint(tube([[-.023, -.007, -.03, .009], [-.045, -.007, -.055, .006]], 7, 3), () => [C.hand, 0]));
-  return { thigh: merge([fur(tube([[0, 0, -.03, .05], [0, 0, .02, .076], [0, 0, .11, .066], [0, 0, THIGH, .05]], 14, 4), C.body, 1), fur(ell(.052, .052, .05, 0, 0, THIGH, 16, 12), C.body, 1)]), shin: merge([fur(tube([[0, 0, 0, .049], [0, 0, .09, .038], [0, 0, SHIN, .025]], 12, 4), shin, .8), fur(ell(.026, .026, .026, 0, 0, SHIN, 12, 8), shin, .6)]), foot: merge(foot) };
+  const shin = mixc(C.body, C.dark, .6), foot = [paint(ell(.024, .014, .058, 0, -.007, -.035, 16, 10), () => [C.hand, .1])];
+  for (let t = 0; t < 4; t++) foot.push(...limb([[-.017 + t * .012, -.007, -.085, .0078], [-.021 + t * .014, -.003, -.107, .0072], [-.023 + t * .0155, -.015, -.125, .005]], 7, 3, () => [C.hand, 0], 6, 5, false)); foot.push(...limb([[-.023, -.007, -.03, .009], [-.045, -.007, -.055, .006]], 7, 3, () => [C.hand, 0], 6, 5, false), paint(ell(.0235, .02, .026, 0, 0, 0, 14, 10), () => [mixc(C.body, C.dark, .8), .4]));
+  return { thigh: merge([...limb([[0, 0, -.012, .066], [0, 0, .03, .074], [0, 0, .11, .065], [0, 0, THIGH, .052]], 14, 3, () => [C.body, 1], 14, 10)]), shin: merge(limb([[0, 0, 0, .05], [0, 0, .09, .039], [0, 0, SHIN, .026]], 14, 4, (x, y, z) => [mixc(C.body, shin, smooth(-.02, .06, z)), 1 - .25 * smooth(0, .1, z)], 12, 9)), foot: merge(foot) };
 }
-const tailGeo = () => { const pts = []; for (let i = 0; i <= 16; i++) { const t = i / 16, a = Math.max(0, t - .5) * 2 * 5.2, r = .085 * (1 - Math.max(0, t - .5) * .9); pts.push(t < .5 ? [0, -.4 + .16 * Math.sin(t * 3.1), .08 + t * .78, .026 - t * .008] : [0, -.24 + r - r * Math.cos(a), .47 + r * Math.sin(a), .022 - (t - .5) * .024]); } return paint(tube(pts, 10, 3), (x, y, z) => [mixc(C.body, C.dark, smooth(.2, .5, z)), .95]); };
-const armGeo = (r0, r1, L, c0, c1) => paint(tube([[0, 0, -.02, r0 * .8], [0, 0, L * .22, r0], [0, 0, L * .6, lerp(r0, r1, .5)], [0, 0, L + .01, r1]], 14, 5), (x, y, z) => [mixc(c0, c1, smooth(L * .15, L * .75, z)), 1]);
+const tailGeo = () => { const pts = []; for (let i = 0; i <= 16; i++) { const t = i / 16, a = Math.max(0, t - .5) * 2 * 5.2, r = .085 * (1 - Math.max(0, t - .5) * .9); pts.push(t < .5 ? [0, -.4 + .16 * Math.sin(t * 3.1), .08 + t * .78, .026 - t * .008] : [0, -.24 + r - r * Math.cos(a), .47 + r * Math.sin(a), .022 - (t - .5) * .024]); } return merge(limb(pts, 12, 3, (x, y, z) => [mixc(C.body, C.dark, smooth(.2, .5, z)), .95])); };
+const armGeo = (rs, r0, r1, L, c0, c1) => merge(limb([[0, 0, 0, rs], [0, 0, L * .22, r0], [0, 0, L * .6, lerp(r0, r1, .5)], [0, 0, L, r1]], 14, 4, (x, y, z) => [mixc(c0, c1, smooth(L * .15, L * .75, z)), 1], 14, 10));
 // Right hand: fingers along -Z, palm faces -X, thumb up
 function handPose(cl) {
   const parts = [], add = (g, c = C.hand, f = 0) => parts.push(paint(g, () => [c, f]));
-  parts.push(paint(ell(.0175, .035, .042, 0, 0, -.008, 20, 14), (x, y, z) => [x < -.006 ? mixc(C.hand, C.pink, .6) : C.hand, x > .002 ? .45 * smooth(-.045, .02, z) : 0])); add(tube([[0, 0, .06, .021], [0, 0, .03, .021], [0, 0, .01, .02]], 12, 3), C.dark, .6);
-  for (let k = 0; k < 4; k++) { const y = .024 - k * .0165, L = [.047, .053, .05, .04][k]; let p = [0, y, -.042], a = .12 + cl * .75; const pts = [[...p, .0092]], sg = [.5, .32, .26]; for (let s = 0; s < 3; s++) { p = [p[0] - Math.sin(a) * L * sg[s] * 1.55, p[1] + (1.5 - k) * .0022 * (1 - cl), p[2] - Math.cos(a) * L * sg[s] * 1.55]; pts.push([...p, [.0088, .0078, .0052][s]]); a += .14 + cl * 1.15; } add(tube(pts, 9, 4)); const e = pts[3], nail = ell(.0025, .0042, .0055, e[0] + .0035 * (1 - cl), e[1], e[2] + .003, 8, 6); add(nail, [.05, .035, .03]); }
-  add(tube([[-.004, .024, -.002, .0115], [-.012 - cl * .012, .045 - cl * .01, -.022, .0098], [-.016 - cl * .02, .052 - cl * .022, -.046, .0062]], 9, 4)); return merge(parts);
+  parts.push(paint(ell(.0175, .035, .042, 0, 0, -.008, 20, 14), (x, y, z) => [x < -.006 ? mixc(C.hand, C.pink, .6) : C.hand, x > .002 ? .45 * smooth(-.045, .02, z) : 0])); const lim = (p, n, k, c = C.hand, f = 0) => parts.push(...limb(p, n, k, () => [c, f], 8, 6, false)); lim([[0, 0, .008, .021], [0, 0, .03, .0225], [0, 0, .056, .0225]], 12, 2, C.dark, .6);
+  for (let k = 0; k < 4; k++) { const y = .024 - k * .0165, L = [.047, .053, .05, .04][k]; let p = [0, y, -.042], a = .12 + cl * .75; const pts = [[...p, .0092]], sg = [.5, .32, .26]; for (let s = 0; s < 3; s++) { p = [p[0] - Math.sin(a) * L * sg[s] * 1.55, p[1] + (1.5 - k) * .0022 * (1 - cl), p[2] - Math.cos(a) * L * sg[s] * 1.55]; pts.push([...p, [.0088, .0078, .0052][s]]); a += .14 + cl * 1.15; } lim(pts, 8, 3); const e = pts[3], nail = ell(.0025, .0042, .0055, e[0] + .0035 * (1 - cl), e[1], e[2] + .003, 8, 6); add(nail, [.05, .035, .03]); }
+  lim([[-.004, .024, -.002, .0115], [-.012 - cl * .012, .045 - cl * .01, -.022, .0098], [-.016 - cl * .02, .052 - cl * .022, -.046, .0062]], 9, 4); return merge(parts);
 }
 const handGeo = () => { const a = handPose(0), b = handPose(1); a.morphAttributes.position = [b.attributes.position]; a.morphAttributes.normal = [b.attributes.normal]; return a; };
-function gearGeo() { const L = [], w = 0xffffff, d = 0x15171a; for (const m of [1, -1]) { L.push([tube([[m * .06, -.02, .1, .011], [m * .1, .0, .02, .012], [m * .085, -.09, -.108, .012], [m * .06, -.2, -.132, .011]], 6, 5), M(0, 0, 0, 0, 0, 0, 1.08), w]); L.push([new THREE.CapsuleGeometry(.04, .17, 6, 16), M(m * .043, -.17, .165), w], [new THREE.CylinderGeometry(.014, .02, .035, 10), M(m * .043, -.04, .165), 0x888c90]); } const belt = new THREE.TorusGeometry(.148, .013, 8, 36); belt.scale(1, .86, 1.3); L.push([belt, M(0, -.24, .008, Math.PI / 2), w], [new THREE.BoxGeometry(.046, .034, .014), M(0, -.24, -.128), 0xb9bdc2], [new THREE.BoxGeometry(.13, .05, .05), M(0, -.17, .145), d], [tube([[.04, -.03, .165, .007], [.13, .03, .1, .007], [.1, -.02, -.09, .007], [.03, -.05, -.115, .012]], 7, 6), null, d]); return mergeGeos(L); }
+// how wide (a) and deep (b) the body is at a height, and how far its middle sits back (c)
+const girth = y => { const t = clamp((y + .235) / .235, -.99, .99), k = (.82 + .2 * smooth(.3, -.75, t) + .14 * Math.exp(-(((t - .45) / .28) ** 2))) * Math.sqrt(1 - t * t); return [.145 * k, .118 * k, .02 * t * t]; };
+const onBody = (x, y, back, off) => { const [a, b, c] = girth(y); return [x, y, (back ? 1 : -1) * (b + off) * Math.sqrt(Math.max(.02, 1 - (x / (a + off)) ** 2)) + c]; };
+function gearGeo() {
+  const L = [], w = 0xffffff, d = 0x15171a, s = 0x888c90, BY = -.24, off = .005, [a, b, c] = girth(BY), ring = Array.from({ length: 25 }, (_, i) => { const t = i / 24 * 6.28319 + 1.5708; return [Math.cos(t) * (a + off), BY, Math.sin(t) * (b + off) + c, .0125]; }); L.push([tube(ring, 9, 3), null, w]);
+  for (const m of [1, -1]) { const x = m * .074, p = (y, k, o = off) => [...onBody(x, y, k, o), .0115]; L.push([tube([p(BY, 0), p(-.18, 0), p(-.115, 0), [x, -.052, -.071, .0115], [x, -.004, -.05, .0115], [x, .012, .002, .0115], [x, -.004, .058, .0115], [x, -.052, .08, .0115], p(-.115, 1), p(-.18, 1), p(BY, 1)], 9, 5), null, w]); for (const k of [0, 1]) L.push([new THREE.BoxGeometry(.03, .032, .014), M(...onBody(x, BY, k, off + .008)), 0xb9bdc2]);
+    L.push([new THREE.CapsuleGeometry(.04, .17, 8, 20), M(m * .042, -.165, .151), w], [new THREE.CylinderGeometry(.015, .021, .035, 14), M(m * .042, -.034, .151), s], [new THREE.CylinderGeometry(.009, .009, .034, 12).rotateX(Math.PI / 2), M(m * .042, -.018, .163), d]); for (const y of [-.11, -.215]) L.push([new THREE.CylinderGeometry(.0418, .0418, .012, 22), M(m * .042, y, .151), d]); }
+  L.push([new THREE.CylinderGeometry(.008, .008, .084, 10).rotateZ(Math.PI / 2), M(0, -.03, .151), s], [new THREE.BoxGeometry(.12, .15, .045), M(0, -.165, .112), d], [new THREE.BoxGeometry(.05, .036, .016), M(...onBody(0, BY, 0, off + .008)), 0xb9bdc2]);
+  L.push([tube([[.05, -.024, .158, .007], [.092, .03, .118, .007], [.108, .03, .03, .007], [.1, .0, -.055, .007], [.06, -.055, -.09, .0075], [.03, -.082, -.088, .008]], 9, 6), null, d], [new THREE.SphereGeometry(.009, 10, 8), M(.05, -.024, .158), d], [new THREE.CylinderGeometry(.021, .023, .02, 22).rotateX(Math.PI / 2), M(.024, -.088, -.09, .25), d], [new THREE.CylinderGeometry(.013, .013, .004, 18).rotateX(Math.PI / 2), M(.024, -.0905, -.1015, .25), s]); return mergeGeos(L);
+}
 
-let G; const geos = () => G || (G = { head: headGeo(), torso: torsoGeo(), tail: tailGeo(), up: armGeo(.047, .036, .29, C.cream, C.body), fore: armGeo(.039, .022, .3, C.body, C.dark), hand: handGeo(), gear: gearGeo(), ...legGeos() });
+let G; const geos = () => G || (G = { head: headGeo(), torso: torsoGeo(), tail: tailGeo(), up: armGeo(.053, .047, .038, .29, C.cream, C.body), fore: armGeo(.0385, .038, .0225, .3, C.body, C.dark), hand: handGeo(), gear: gearGeo(), ...legGeos() });
 const furMat = (len) => std({ vertexColors: true, roughness: .82, side: THREE.DoubleSide }, {
   key: 'fur', uniforms: { uFur: { value: len } }, vertPars: 'attribute float fur; attribute float layer; uniform float uFur; varying float vL; varying float vF; varying vec3 vB;',
   vert: 'vL=layer; vF=fur; vB=position; transformed+=objectNormal*uFur*fur*layer; transformed.y-=uFur*fur*layer*layer*.55; transformed.x+=sin(uTime*2.+position.y*30.)*.0012*layer*fur;',

@@ -134,7 +134,7 @@ export function tube(pts, sides = 8, sub = 4) {
     const t = i / n; c.getPointAt(t, q); const k = c.getUtoTmapping(t) * (pts.length - 1), a = Math.min(pts.length - 2, Math.floor(k)), r = lerp(pts[a][3], pts[a + 1][3], k - a);
     for (let j = 0; j <= sides; j++) { const id = i * (sides + 1) + j; v.fromBufferAttribute(P, id).sub(q).multiplyScalar(r).add(q); P.setXYZ(id, v.x, v.y, v.z); }
   }
-  g.computeVertexNormals(); return g;
+  g.computeVertexNormals(); const N = g.attributes.normal; for (let i = 0; i <= n; i++) { const a = i * (sides + 1), b = a + sides; v.fromBufferAttribute(N, a).add(q.fromBufferAttribute(N, b)).normalize(); N.setXYZ(a, v.x, v.y, v.z); N.setXYZ(b, v.x, v.y, v.z); } /* no seam along the side */ return g;
 }
 
 // a box with rounded edges, w by h by d
