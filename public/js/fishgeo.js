@@ -168,7 +168,7 @@ export function paintFish(s, seed) {
   }, { bump: k.bump ?? .9 });
 }
 
-const VP = `attribute vec4 aux; attribute vec4 anim; uniform vec4 uSwim; uniform vec4 uJaw;`; // uSwim: amp, waves, headAmp, flutter; uJaw: hingeY, hingeZ, gape, sling
+const VP = `varying float vGold; attribute vec4 aux; attribute vec4 anim; uniform vec4 uSwim; uniform vec4 uJaw;`; // uSwim: amp, waves, headAmp, flutter; uJaw: hingeY, hingeZ, gape, sling
 export const SWIM = `
  { float op=anim.z*aux.x; float cA=cos(op*uJaw.z), sA=sin(op*uJaw.z);
    vec2 q=transformed.yz-uJaw.xy; transformed.yz=mix(transformed.yz,uJaw.xy+vec2(q.x*cA-q.y*sA,q.x*sA+q.y*cA),step(.001,aux.x)); transformed.z+=uJaw.w*op;
@@ -179,7 +179,7 @@ export const SWIM = `
 export function fishMaterial(s, maps, hinge) {
   const w = s.swim || [.09, .9, .12, .006];
   return std({ ...maps, side: THREE.DoubleSide, roughness: s.skin.roughness ?? .42, metalness: s.skin.metal ?? .12, normalScale: new THREE.Vector2(.8, .8) }, {
-    vertPars: VP, vert: s.vert || SWIM, frag: `totalEmissiveRadiance+=diffuseColor.rgb*diffuseColor.a*uGlowK;diffuseColor.a=1.;`, fragPars: 'uniform float uGlowK;', key: 'fish' + (s.vert ? s.id : ''),
+    vertPars: VP, vert: 'vGold=step(1.5,anim.w);' + (s.vert || SWIM), frag: `totalEmissiveRadiance+=diffuseColor.rgb*diffuseColor.a*uGlowK;diffuseColor.a=1.; if(vGold>.5){ float l=dot(diffuseColor.rgb,vec3(.3,.5,.2)); diffuseColor.rgb=mix(vec3(.5,.24,.02),vec3(1.,.72,.2),smoothstep(.0,.5,l)); metalnessFactor=.75; roughnessFactor=.24; totalEmissiveRadiance+=diffuseColor.rgb*(.16+.5*pow(1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.),2.)); }`, fragPars: 'uniform float uGlowK; varying float vGold;', key: 'fish' + (s.vert ? s.id : ''),
     uniforms: { uSwim: { value: new THREE.Vector4(...w) }, uJaw: { value: new THREE.Vector4(hinge[0], hinge[1], s.gape ?? .5, s.sling ?? 0) }, uGlowK: { value: s.glowK ?? 2.5 }, ...(s.uniforms || {}) }
   });
 }

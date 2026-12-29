@@ -4,6 +4,8 @@ import * as THREE from '../lib/three.module.min.js';
 import { std, mergeGeos, makeMaps, tube, M, clamp, lerp, smooth, rng, fbm } from './util.js';
 import { curve } from './fishgeo.js';
 
+export const PAINTS = [['Yellow', 0xf2b01e], ['Orange', 0xe2571e], ['Red', 0xc41f2a], ['Pink', 0xf078b4], ['Purple', 0x6b3fb8], ['Blue', 0x1f63c9], ['Teal', 0x18a39b], ['Green', 0x3f9a3a], ['White', 0xe9ece8], ['Black', 0x1b1e22]];
+export const SEATS = [[-.64, -.06, .1], [.64, -.06, .1]]; // passengers, either side of the pilot
 export const HULL = 100, RESPAWN = 5, BUILD = 4.2;
 const YEL = 0xf2b01e, ORG = 0xe2571e, DRK = 0x23292d, GRY = 0xaab3b7;
 const CY = -.12, rear = curve([[.28, 1.1], [.7, 1.14], [1.3, 1.02], [2, .72], [2.7, .34], [3, .12]]);
@@ -21,6 +23,7 @@ let G; function parts() {
   add(new THREE.CylinderGeometry(.86, .74, .06, 40), M(0, -.86, -.12), DRK); add(new THREE.BoxGeometry(.56, .12, .5), M(0, -.66, .02), 0x8a3a1c); add(new THREE.BoxGeometry(.56, .62, .12), M(0, -.32, .23, -.1), 0x8a3a1c);
   add(new THREE.BoxGeometry(.74, .16, .2), M(0, -.52, -.8, .5), DRK); add(new THREE.CylinderGeometry(.05, .08, .4, 12), M(0, -.72, -.78), GRY);
   for (const m of [1, -1]) { add(new THREE.BoxGeometry(.12, .07, .36), M(m * .4, -.44, -.2), DRK); add(new THREE.CylinderGeometry(.013, .017, .17, 10), M(m * .4, -.34, -.36, -.25), GRY); add(new THREE.SphereGeometry(.036, 14, 10), M(m * .4, -.25, -.385), ORG); for (let i = 0; i < 4; i++) add(new THREE.CylinderGeometry(.012, .012, .02, 8), M(m * (.2 + i * .045), -.43, -.77, .5), [0xd8362a, 0x53d6e8, 0xf2cf62, 0x5fd3a4][i]); }
+  for (const m of [1, -1]) { add(new THREE.BoxGeometry(.34, .09, .36), M(m * .64, -.64, .08), 0x8a3a1c); add(new THREE.BoxGeometry(.34, .42, .08), M(m * .64, -.42, .25, -.1), 0x8a3a1c); }
   // pontoons, struts, skids, thruster shrouds
   for (const m of [1, -1]) { add(new THREE.CapsuleGeometry(.29, 2.3, 10, 26).rotateX(Math.PI / 2), M(m * 1.12, -.78, .95), YEL); for (const z of [.1, 1.8]) { add(new THREE.CylinderGeometry(.297, .297, .1, 26, 1, true).rotateX(Math.PI / 2), M(m * 1.12, -.78, z), ORG); add(tube([[m * .8, -.62, z, .07], [m * 1.02, -.74, z, .07]], 8, 2), null, DRK); } add(tube([[m * 1.0, -1.05, -.35, .035], [m * 1.0, -1.18, -.1, .035], [m * 1.0, -1.18, 1.9, .035], [m * 1.0, -1.05, 2.15, .035]], 8, 5), null, DRK);
     add(new THREE.TorusGeometry(.3, .055, 10, 34), M(m * 1.12, -.1, 1.75), DRK); add(new THREE.CylinderGeometry(.31, .28, .34, 34, 1, true).rotateX(Math.PI / 2), M(m * 1.12, -.1, 1.9), ORG); add(new THREE.CapsuleGeometry(.09, .3, 6, 14).rotateX(Math.PI / 2), M(m * 1.12, -.1, 1.72), GRY); add(tube([[m * .85, -.1, 1.7, .06], [m * 1.12, -.1, 1.7, .05]], 8, 2), null, DRK); for (const a of [0, 1.57]) add(new THREE.BoxGeometry(.58, .02, .05), M(m * 1.12, -.1, 1.62, 0, 0, a), DRK);
@@ -43,16 +46,19 @@ function bricks() {
   cells.sort((a, b) => a.o - b.o); const L = [[new THREE.BoxGeometry(sx * .975, sy * .97, sx * .975), null, 0xffffff]]; for (const a of [-1, 1]) for (const b of [-1, 1]) L.push([new THREE.CylinderGeometry(.045, .045, .045, 10), M(a * .073, sy / 2 + .02, b * .073), 0xffffff]); return { cells, brick: mergeGeos(L) };
 }
 let mats; const M_ = () => mats || (mats = {
-  body: std({ vertexColors: true, map: panels.map, normalMap: panels.normalMap, roughness: .36, metalness: .18, side: THREE.DoubleSide }), prop: std({ vertexColors: true, roughness: .35, metalness: .4 }),
   dome: std({ color: 0xd6f1ff, transparent: true, opacity: 1, roughness: .04, side: THREE.DoubleSide, depthWrite: false }, { key: 'dome', frag: 'diffuseColor.a=.035+.5*pow(1.-abs(dot(normal,normalize(vViewPosition))),3.5);' }), brick: std({ vertexColors: true, roughness: .24 })
 });
+// The merged hull marks its two paint colours; the shader swaps them for the owner's choice
+const lin = h => { const c = new THREE.Color(h); return `vec3(${[c.r, c.g, c.b].map(x => x.toFixed(5)).join()})`; };
+const painted = (o, u) => std({ vertexColors: true, side: THREE.DoubleSide, ...o }, { key: 'subpaint' + !!o.map, uniforms: u, fragPars: 'uniform vec3 uPA,uPB;', frag: `{ vec3 k=diffuseColor.rgb/max(vColor,vec3(1e-4)); if(distance(vColor,${lin(YEL)})<.02) diffuseColor.rgb=k*uPA; else if(distance(vColor,${lin(ORG)})<.02) diffuseColor.rgb=k*uPB; }` });
 const COLS = [0, YEL, ORG, 0x2f363b, 0x7fd0ee].map(c => new THREE.Color(c));
 
 // Just the vehicle, also used for other players' subs
 export class SubModel {
-  constructor() { const g = parts(), m = M_(); this.group = new THREE.Group(); this.body = new THREE.Mesh(g.body, m.body); this.lampMat = new THREE.MeshBasicMaterial({ color: 0xfff2d0, side: THREE.DoubleSide }); this.group.add(this.body, new THREE.Mesh(g.lamps, this.lampMat)); this.props = [1, -1].map(s => { const p = new THREE.Mesh(g.prop, m.prop); p.position.set(s * 1.12, -.1, 1.93); this.group.add(p); return p; }); this.dome = new THREE.Mesh(g.dome, m.dome); this.dome.position.set(0, CY, .2); this.dome.renderOrder = 9; this.group.add(this.dome); this.spin = 0; }
+  constructor() { const g = parts(), m = M_(); this.group = new THREE.Group(); this.u = { uPA: { value: new THREE.Color(YEL) }, uPB: { value: new THREE.Color(ORG) } }; this.mats = [painted({ map: panels.map, normalMap: panels.normalMap, roughness: .36, metalness: .18 }, this.u), painted({ roughness: .35, metalness: .4 }, this.u)]; this.body = new THREE.Mesh(g.body, this.mats[0]); this.lampMat = new THREE.MeshBasicMaterial({ color: 0xfff2d0, side: THREE.DoubleSide }); this.group.add(this.body, new THREE.Mesh(g.lamps, this.lampMat)); this.props = [1, -1].map(s => { const p = new THREE.Mesh(g.prop, this.mats[1]); p.position.set(s * 1.12, -.1, 1.93); this.group.add(p); return p; }); this.dome = new THREE.Mesh(g.dome, m.dome); this.dome.position.set(0, CY, .2); this.dome.renderOrder = 9; this.group.add(this.dome); this.spin = 0; }
   set(p, yaw, pitch, dt, power, lamp) { this.group.position.copy(p); this.group.rotation.set(pitch, yaw, 0, 'YXZ'); this.spin += dt * (1.5 + power * 26); this.props[0].rotation.z = this.spin; this.props[1].rotation.z = -this.spin; this.lampMat.color.setRGB(...(lamp ? [3, 2.7, 2.1] : [.12, .12, .11])); }
-  dispose() { this.group.removeFromParent(); this.lampMat.dispose(); }
+  paint(p) { this.u.uPA.value.set(PAINTS[p[0]][1]); this.u.uPB.value.set(PAINTS[p[1]][1]); }
+  dispose() { this.group.removeFromParent(); this.mats.forEach(m => m.dispose()); this.lampMat.dispose(); }
 }
 const v = new THREE.Vector3(), q = new THREE.Quaternion(), mt = new THREE.Matrix4(), sc = new THREE.Vector3(), e = new THREE.Euler(), axis = new THREE.Vector3();
 // state: ready -> (hull hits 0) -> gone for 5 s -> building -> ready
@@ -63,6 +69,7 @@ export class Submarine {
     this.bricks = new THREE.InstancedMesh(g.brick, M_().brick, this.cells.length); this.cells.forEach((c, i) => { this.bricks.setMatrixAt(i, mt.identity()); this.bricks.setColorAt(i, COLS[c.c]); }); this.bricks.frustumCulled = false; this.bricks.visible = false; scene.add(this.bricks);
     this.ball = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 20), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { k: { value: 0 } }, vertexShader: 'varying float f; void main(){ vec4 m=modelViewMatrix*vec4(position,1.); f=abs(dot(normalize(normalMatrix*normal),normalize(m.xyz))); gl_Position=projectionMatrix*m; }', fragmentShader: 'varying float f; uniform float k; void main(){ gl_FragColor=vec4(mix(vec3(1.,.25,.04),vec3(1.,.85,.5),f*(1.-k)),pow(f,1.4)*pow(1.-k,2.)); }' })); this.ball.visible = false; this.ball.renderOrder = 10; scene.add(this.ball);
   }
+  paint(p) { this.model.paint(p); const C = [0, ...p.map(i => new THREE.Color(PAINTS[i][1]))]; this.cells.forEach((c, i) => { if (c.c === 1 || c.c === 2) this.bricks.setColorAt(i, C[c.c]); }); this.bricks.instanceColor.needsUpdate = true; }
   get rebuildIn() { return this.state === 'gone' ? Math.max(0, RESPAWN - this.t) : 0; }
   hit(n) { if (this.state !== 'ready') return false; this.hull = Math.max(0, this.hull - n); if (this.hull > 0) return false; this.explode(); return true; }
   explode() { this.state = 'gone'; this.t = 0; this.in = false; this.base = new THREE.Matrix4().compose(this.p, new THREE.Quaternion().setFromEuler(e.set(this.pitch, this.yaw, 0, 'YXZ')), new THREE.Vector3(1, 1, 1)); this.bricks.matrixAutoUpdate = false; this.bricks.matrix.copy(this.base); this.bricks.matrixWorldNeedsUpdate = true; this.model.group.visible = false; this.bricks.visible = this.ball.visible = true; this.ball.position.copy(this.p); }

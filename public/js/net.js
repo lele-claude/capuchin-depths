@@ -4,6 +4,10 @@ import { P2P } from './p2p.js';
 import { S, save } from './state.js';
 import { wearBits } from './cosmetics.js';
 const num = (x, m = 2000) => typeof x === 'number' && isFinite(x) ? Math.max(-m, Math.min(m, x)) : 0;
+export const UID = Math.random().toString(36).slice(2, 10).padEnd(8, 'x'); // names this visit to other players, nothing more
+const idOk = (s, re) => typeof s === 'string' && re.test(s) ? s : null;
+// Everything besides the pose: v submarine, k scooter, y paint, u visitor id, x voice id, r seat in someone's sub, h who I am reviving, d down, b explosions
+const extras = d => { const pair = q => Array.isArray(q) && q.length === 2 && idOk(q[0], /^[a-z0-9]{8,10}$/) ? [q[0], num(q[1], 1)] : null; return { w: wearBits(d.w), k: d.k ? 1 : 0, v: Array.isArray(d.v) && d.v.length === 7 ? d.v.map(x => num(x)) : null, y: [0, 1].map(i => Math.max(0, Math.min(9, Math.round(num(d.y?.[i]))))), u: idOk(d.u, /^[a-z0-9]{8,10}$/), x: idOk(d.x, /^[\w-]{6,64}$/), r: pair(d.r), h: pair(d.h), d: d.d ? 1 : 0, b: Math.round(Math.abs(num(d.b, 99))) }; };
 const clean = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12) || 'DIVER';
 export class Net {
   constructor() { this.peers = new Map(); this.room = ''; this.status = 'Connecting...'; this.kind = null; this.t = 0; this.want = 'PUBLIC1'; this.start(); }
@@ -33,7 +37,7 @@ export class Net {
   }
   hear(id, d) {
     if (!d || !Array.isArray(d.a) || d.a.length < 24) return null; const o = this.peers.get(id) || { id }; if (!this.peers.has(id) && this.peers.size >= 11) return null;
-    o.name = clean(d.n); o.rgb = [0, 1, 2].map(i => Math.max(0, Math.min(9, Math.round(num(d.c?.[i]))))); o.wear = wearBits(d.w); o.k = d.k ? 1 : 0; o.v = Array.isArray(d.v) && d.v.length === 6 ? d.v.map(x => num(x)) : null; o.a = d.a.slice(0, 24).map(x => num(x)); o.at = performance.now(); this.peers.set(id, o); return { n: o.name, c: o.rgb, w: o.wear, v: o.v, k: o.k, a: o.a };
+    o.name = clean(d.n); o.rgb = [0, 1, 2].map(i => Math.max(0, Math.min(9, Math.round(num(d.c?.[i]))))); const ex = extras(d); Object.assign(o, ex); o.wear = ex.w; o.a = d.a.slice(0, 24).map(x => num(x)); o.at = performance.now(); this.peers.set(id, o); return { n: o.name, c: o.rgb, ...ex, a: o.a };
   }
   async join(code) {
     code = clean(code); this.want = code;
@@ -47,5 +51,5 @@ export class Net {
     } else this.status = 'No lobby server connected, so you are playing solo.';
   }
   leave() { this.want = ''; if (this.kind === 'ws') this.ws.send('{"t":"leave"}'); this.p2p?.close(); this.off?.(); this.nr?.leave().catch(() => { }); this.nr = null; this.room = ''; this.peers.clear(); this.status = 'You left the room. Playing solo.'; }
-  send(a, dt, sub, k) { this.t -= dt; if (this.t > 0 || !this.room) return; this.t = 1 / 14; const d = { n: S.name, c: S.rgb, w: S.wear, v: sub, k, a: a.map(x => Math.round(x * 1000) / 1000) }; if (this.kind === 'ws' && this.ws.readyState === 1) this.ws.send(JSON.stringify({ t: 'p', d })); else if (this.kind === 'p2p') this.p2p.send(d); else this.nr?.presence(d).catch(() => { }); for (const [id, p] of this.peers) if (this.kind !== 'claude' && performance.now() - p.at > 15000) this.peers.delete(id); }
+  send(a, dt, more) { this.t -= dt; if (this.t > 0 || !this.room) return; this.t = 1 / 14; const d = { n: S.name, c: S.rgb, w: S.wear, y: S.paint, u: UID, ...more, a: a.map(x => Math.round(x * 1000) / 1000) }; if (this.kind === 'ws' && this.ws.readyState === 1) this.ws.send(JSON.stringify({ t: 'p', d })); else if (this.kind === 'p2p') this.p2p.send(d); else this.nr?.presence(d).catch(() => { }); for (const [id, p] of this.peers) if (this.kind !== 'claude' && performance.now() - p.at > 15000) this.peers.delete(id); }
 }

@@ -4,13 +4,13 @@ import { clamp, lerp, smooth, rng, noise, fbm, worley, makeMaps, water, WATER_PA
 import { curve } from './fishgeo.js';
 
 export const POD = { x: 0, z: 25, floor: 3, half: 5.2, R: 3.7, y0: 1, th: .2 }; // z range = z +- half
-const X0 = -140, Z0 = -440, CELL = 2, NX = 140, NZ = 250;
-const depthCurve = curve([[-440, -100], [-425, -128], [-390, -141], [-330, -138], [-300, -130], [-278, -108], [-258, -82], [-236, -68], [-200, -64], [-168, -59], [-148, -48], [-126, -28], [-106, -15], [-70, -9.5], [-34, -4.6], [-12, -1.7], [0, -.05], [12, 1.3], [20, 2.6], [32, 3.2], [45, 6.5], [60, 13]]);
+const X0 = -140, Z0 = -640, CELL = 2, NX = 140, NZ = 350;
+const depthCurve = curve([[-640, -170], [-618, -205], [-590, -230], [-540, -240], [-500, -236], [-474, -218], [-455, -184], [-440, -156], [-425, -146], [-390, -141], [-330, -138], [-300, -130], [-278, -108], [-258, -82], [-236, -68], [-200, -64], [-168, -59], [-148, -48], [-126, -28], [-106, -15], [-70, -9.5], [-34, -4.6], [-12, -1.7], [0, -.05], [12, 1.3], [20, 2.6], [32, 3.2], [45, 6.5], [60, 13]]);
 function rawHeight(x, z) {
   let h = depthCurve(z)[0]; const d = -h, a = Math.abs(x + 8 * Math.sin(z * .03));
   h += (fbm(x * .05 + 50, z * .05 + 90, 3) - .5) * lerp(.8, 9, smooth(10, 60, d)) * smooth(0, 6, d + 1.2);
   const rid = 1 - Math.abs(fbm(x * .028 + 9, z * .028 + 200, 3) * 2 - 1); h += Math.pow(rid, 6) * lerp(0, 9, smooth(6, 60, d)) * (1 - .6 * smooth(-300, -340, z));
-  const wall = smooth(92, 134, a + (noise(z * .06, 4) - .5) * 22), rim = z > -60 ? 9 + 7 * noise(x * .1, z * .1) : lerp(9, -7, smooth(-60, -110, z)); h = lerp(h, Math.max(h, rim), wall);
+  const tr = smooth(-440, -480, z), wall = smooth(92 - tr * 46, 134 - tr * 62, a + (noise(z * .06, 4) - .5) * 22), rim = z > -60 ? 9 + 7 * noise(x * .1, z * .1) : lerp(lerp(9, -7, smooth(-60, -110, z)), -135 + 20 * noise(x * .08, z * .08), tr); h = lerp(h, Math.max(h, rim), wall);
   const px = Math.max(0, Math.abs(x - POD.x) - 5), pz = Math.max(0, Math.abs(z - POD.z) - 6.5); return lerp(POD.floor - .12, h, smooth(0, 5, Math.hypot(px, pz)));
 }
 const H = new Float32Array((NX + 1) * (NZ + 1));
@@ -33,7 +33,7 @@ const capsule = (a, b, r) => { const d = b.clone().sub(a), l = d.lengthSq(); sol
 export function sdf(x, y, z) {
   const h = height(x, z), sx = height(x + .5, z) - height(x - .5, z), sz = height(x, z + .5) - height(x, z - .5);
   let d = (y - h) / Math.sqrt(1 + sx * sx + sz * sz);
-  d = Math.min(d, 137 - Math.abs(x), z + 436, 57 - z);
+  d = Math.min(d, 137 - Math.abs(x), z + 636, 57 - z);
   const L = buckets.get(Math.floor(x / BS) + ',' + Math.floor(z / BS)); if (L) for (const o of L) d = Math.min(d, o.f(x, y, z));
   if (hullSolid.on) { const h = hullSolid, dx = x - h.x, dz = z - h.z, t = clamp(dx * h.s + dz * h.c, 0, 2); d = Math.min(d, Math.hypot(dx - h.s * t, y - h.y + .12, dz - h.c * t) - 1.12); }
   return d;
@@ -112,7 +112,7 @@ export function buildWorld(scene) {
     const put = (x, z, s, c) => { const y = height(x, z); L.push([x, y + s * .15, z, R() * 6.28, s, c]); if (s > .35) ball(x, y + s * .15, z, s * .93, .85); };
     for (let i = 0; i < 9; i++) { const sd = i % 2 ? 1 : -1; put(sd * (13 + R() * 14), 2 - R() * 14, .8 + R() * 1.7, '#d8cdb8'); }
     for (const [x, , z] of spots(28, -18, -105, 80, (x, y, z) => Math.abs(x) > 5 && noise(x * .06 + 31, z * .06 + 7) > .45)) put(x, z, .5 + R() * R() * 2.6, '#cfc6b0');
-    for (const [x, , z] of spots(24, -115, -250, 85)) put(x, z, 1 + R() * R() * 5, '#8f9a98'); for (const [x, , z] of spots(24, -285, -420, 85, (x, y, z) => Math.hypot(x, z + 385) > 26)) put(x, z, 1 + R() * R() * 5, '#6d6c74');
+    for (const [x, , z] of spots(24, -115, -250, 85)) put(x, z, 1 + R() * R() * 5, '#8f9a98'); for (const [x, , z] of spots(24, -285, -420, 85, (x, y, z) => Math.hypot(x, z + 385) > 26)) put(x, z, 1 + R() * R() * 5, '#6d6c74'); for (const [x, , z] of spots(26, -462, -606, 46)) put(x, z, 1 + R() * R() * 5, '#4b4a55');
     scatter(g, rockMat, L, true); });
 
   /* corals */
@@ -160,6 +160,10 @@ export function buildWorld(scene) {
     L.push([tube([[0, .3, -3, .3], [.4, 5, -3.2, .26], [1.6, 9.5, -3.6, .2]], 9, 4), null, wood[0]], [tube([[-2, 4.4, 5, .22], [2, 4.7, 8, .2], [7, 1.2, 12, .14]], 8, 4), null, wood[0]], [tube([[-3.4, 7.2, -3.5, .1], [1, 7.4, -3.4, .12], [4.4, 6.3, -3.2, .08]], 7, 4), null, wood[0]]);
     const x = 30, z = -356, y = height(x, z) - .9, ry = .6; scatter(mergeGeos(L), std({ vertexColors: true, map: barkT.map, normalMap: barkT.normalMap, side: THREE.DoubleSide, roughness: .95 }), [[x, y, z, ry, 1.15, '#ffffff', 0, .22]]); for (let i = -2; i <= 2; i++) ball(x + Math.sin(ry) * i * 5, y + 2.3, z + Math.cos(ry) * i * 5, 3.5); W.wreck = new THREE.Vector3(x, y, z); }
 
+  /* the Trench: living lights, the only way to see where the ground is */
+  { const q = rng(19), L = []; for (let i = 0; i < 9; i++) { const x = (q() - .5) * .7, z = (q() - .5) * .7, h = .25 + q() * .75, l = (q() - .5) * .3; L.push([tube([[x, -.1, z, .014], [x + l * .4, h * .5, z, .01], [x + l, h, z + l * .4, .008]], 5, 3), null, 0x0a1012], [new THREE.SphereGeometry(.03 + q() * .03, 8, 6), M(x + l, h, z + l * .4), 0xffffff]); }
+    scatter(mergeGeos(L), wet(new THREE.MeshBasicMaterial({ vertexColors: true }), SWAY(.08)), spots(190, -432, -612, 50).map(o => [...o, .6 + R() * 1.5, PICK(['#2fe6ff', '#8a5cff', '#37ffa0', '#ff5cc8'])])); }
+
   /* sky (doubles as the endless water colour below the surface) */
   const sky = new THREE.Mesh(new THREE.SphereGeometry(800, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, uniforms: { ...water, uCloud: { value: cloudT }, uSunD: { value: sunDir } }, vertexShader: 'varying vec3 vW; void main(){ vW=(modelMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.); }',
     fragmentShader: WATER_PARS + `uniform sampler2D uCloud; uniform vec3 uSunD; void main(){ vec3 d=normalize(vW-cameraPosition),c;
@@ -199,9 +203,9 @@ export function buildWorld(scene) {
 
   /* how the light dies as you descend */
   const env = curve([ // depth, fog rgb, absorption rgb, sun, hemi
-    [0, .035, .33, .40, .085, .034, .03, 1, 1.35], [12, .02, .25, .34, .09, .036, .031, .75, 1.1], [30, .008, .11, .2, .1, .042, .034, .42, 1.05], [60, .005, .055, .115, .1, .044, .035, .17, .95], [90, .0015, .018, .045, .1, .052, .042, .04, .4], [115, .0005, .005, .015, .08, .05, .042, .006, .2], [150, .0002, .0018, .006, .075, .046, .038, .0005, .13]]);
+    [0, .035, .33, .40, .085, .034, .03, 1, 1.35], [12, .02, .25, .34, .09, .036, .031, .75, 1.1], [30, .008, .11, .2, .1, .042, .034, .42, 1.05], [60, .005, .055, .115, .1, .044, .035, .17, .95], [90, .0015, .018, .045, .1, .052, .042, .04, .4], [115, .0005, .005, .015, .08, .05, .042, .006, .2], [150, .0002, .0018, .006, .075, .046, .038, .0005, .13], [185, .00008, .0006, .0025, .078, .05, .042, 0, .06], [235, .00001, .0001, .0006, .08, .052, .044, 0, .032], [400, .00001, .0001, .0006, .08, .052, .044, 0, .032]]);
   W.update = (cam, t, px, lamp, xr) => {
-    const under = cam.y < Math.sin(t * .8 + cam.x * .3) * .03, d = Math.max(0, -cam.y), e = env(Math.min(d, 149)); water.uTime.value = t; water.uUnder.value = under ? 1 : 0; uPx.value = px;
+    const under = cam.y < Math.sin(t * .8 + cam.x * .3) * .03, d = Math.max(0, -cam.y), e = env(Math.min(d, 399)); water.uTime.value = t; water.uUnder.value = under ? 1 : 0; uPx.value = px;
     water.uFogC.value.setRGB(e[0], e[1], e[2]); water.uFogUp.value.setRGB(e[0] * 2.6, e[1] * 2.1, e[2] * 1.8); water.uFogDn.value.setRGB(e[0] * .3, e[1] * .35, e[2] * .5); water.uAbs.value.set(e[3], e[4], e[5]); water.uSun.value = e[6];
     sun.intensity = under ? 2.6 * e[6] : 3.2; hemi.intensity = under ? e[7] * 1.25 : 1.5; hemi.color.set(under ? 0x9fdcf0 : 0xcfe6ff); hemi.groundColor.set(under ? 0x35606a : 0xa8946c);
     uCam.value.copy(cam); uDeep.value = smooth(80, 120, d); uDry.value = W.dry ? 1 : 0; snow.material.uniforms.uLamp.value = lamp ? 1 : 0; sky.position.copy(cam); surf.position.set(cam.x, 0, cam.z); surf.visible = d < 75; ray.visible = under && d < 45; snow.visible = under; smoke.visible = d > 85; W.under = under;

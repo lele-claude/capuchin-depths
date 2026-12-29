@@ -50,12 +50,13 @@ function build() {
 }
 const ell3 = (a, b, c) => new THREE.SphereGeometry(1, 14, 10).scale(a, b, c);
 const v3 = p => `vec3(${p.map(q => (q * U).toFixed(5)).join()})`;
+export const uBark = { value: 0 }; // 1 at the start of a bark
 let G, mat; // breathes, wags, tilts her head and flicks an ear
 export function jasmine() {
-  G ||= build(); mat ||= std({ vertexColors: true, roughness: .62 }, { key: 'jasmine', vertPars: 'varying vec3 vB;', fragPars: 'varying vec3 vB;',
+  G ||= build(); mat ||= std({ vertexColors: true, roughness: .62 }, { key: 'jasmine', uniforms: { uBark }, vertPars: 'varying vec3 vB; uniform float uBark;', fragPars: 'varying vec3 vB;',
     vert: `vB=position; { float t=uTime; vec2 id=uv; if(id.x>.75){ vec3 q=transformed-${v3(TAIL)}; float w=sin(t*9.)*(.35+.3*sin(t*.7))*smoothstep(0.,${(1.1 * U).toFixed(4)},q.z); transformed.x+=q.z*w; }
-      else if(id.x>.25){ vec3 o=${v3([0, .95, -1])}, q=transformed-o; float ey=smoothstep(${(.75 * U).toFixed(4)},${(1.9 * U).toFixed(4)},q.y-${(.3 * U).toFixed(4)}); q.x+=ey*step(.985,sin(t*.9))*sin(t*42.)*${(.09 * U).toFixed(5)}; float a=.16*smoothstep(.2,.9,sin(t*.43)),b=.22*sin(t*.31); q.xy=mat2(cos(a),sin(a),-sin(a),cos(a))*q.xy; q.xz=mat2(cos(b),sin(b),-sin(b),cos(b))*q.xz; transformed=o+q; }
-      else { float br=sin(t*2.3)*.016*smoothstep(${(-1.2 * U).toFixed(4)},0.,position.z); transformed.xy*=1.+br; } }`,
+      else if(id.x>.25){ vec3 o=${v3([0, .95, -1])}, q=transformed-o; float ey=smoothstep(${(.75 * U).toFixed(4)},${(1.9 * U).toFixed(4)},q.y-${(.3 * U).toFixed(4)}); q.x+=ey*step(.985,sin(t*.9))*sin(t*42.)*${(.09 * U).toFixed(5)}; float a=.16*smoothstep(.2,.9,sin(t*.43)),b=.22*sin(t*.31); q.xy=mat2(cos(a),sin(a),-sin(a),cos(a))*q.xy; q.xz=mat2(cos(b),sin(b),-sin(b),cos(b))*q.xz; { float c=uBark*.42; q.yz=mat2(cos(c),-sin(c),sin(c),cos(c))*q.yz; q.z-=uBark*.012; q.y+=uBark*.008; } transformed=o+q; }
+      else { float br=sin(t*2.3)*.016*smoothstep(${(-1.2 * U).toFixed(4)},0.,position.z); transformed.xy*=1.+br+uBark*.05; } }`,
     frag: `{ vec3 q=vB*vec3(2600.,2600.,900.); float s=fract(sin(dot(floor(q),vec3(12.99,78.23,37.72)))*43758.5); diffuseColor.rgb*=.86+.28*s; float rim=pow(1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.),2.5); diffuseColor.rgb*=1.+rim*1.1; }` });
   return new THREE.Mesh(G, mat);
 }

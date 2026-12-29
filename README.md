@@ -41,16 +41,27 @@ Glasses, wizard hat, scarf, pickle, octopus buddy and Jasmine Shoulder Bud, a sm
 
 Parked at Relay 1. Press E (B or Y in VR, Sub on a phone) beside it to get in or out. On a screen it drives where you look; in VR the left stick drives and the right stick turns and climbs. Midwater sharks cannot hurt it. Abyss monsters take 20% of the hull per hit, the kraken 40%. Parking by Relay 1 repairs it. When it explodes you are thrown clear, and five seconds later a new one builds itself out of toy bricks at Relay 1. Each player has their own; others see it while you drive.
 
+## Playing together
+
+- **Ride along:** get close to a friend's submarine while they drive and press E (B or Y in VR). Two passengers fit.
+- **Revive:** when you go down in a room, friends have 25 seconds to reach you. Hold E, hold Revive on a phone, or keep a hand on them in VR, for 3 seconds. A revived player keeps their data.
+- **Voice chat:** off until you turn it on in Settings or on the VOICE page. It is by distance, works only in rooms with a private code, and connects players directly. It needs https and a microphone.
+- **Paint:** pick hull and trim colours on the SUB PAINT page or in Settings.
+
 ## Rules
 
 - Data only counts once you reach the pod or a relay beacon. Die first and it is gone.
 - Bank 5 species from a sea to be cleared for the next. The computer's DIVE MODE page has a free-dive option and a sled to each open sea.
+- Four seas: the Sunlit Shallows, the Midwater, the Abyss and the Trench. Clearance for the Trench takes 6 Abyss species. Something 48 metres long lives there.
+- Two golden animals are always hiding somewhere in the sea. A banked golden one is worth ten times the points.
+- Banked species move into the aquarium at the back of the pod.
+- Jasmine barks at dangerous animals before you can see them, from the side they are on, and yips when she smells gold.
 - Shallows: nothing hurts you. Midwater: sharks bite, about three bites kills. Abyss: if a monster fully notices you, it kills you. Lamp off, slow movement, distance and rocks all keep you hidden.
 
 ## Good to know
 
 - With direct rooms, the first player in a room hosts it, and the host and guests can technically see each other's IP address. If the host leaves, the others reopen the room by themselves. Some strict school or work networks block direct connections; a Node server avoids both.
 - Players see each other, but each player's animals are simulated on their own device, so two people may see a shark in different places.
-- There is no voice chat and no name filter.
+- There is no name filter.
 - The small aquarium fish are drawn 5 to 7 times life size so you can see them. Deep-sea fish are drawn monster size.
 - Animals: `public/js/species.js`. Behaviour: `fauna.js`. Movement: `main.js`. Add `?debug` to the address for a `G` object in the console.
