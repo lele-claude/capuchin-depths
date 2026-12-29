@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Monkey Fathoms</title>
+<meta name="claude:search" content="A first-person 3D ocean research game. You play a capuchin monkey who leaves a beach research pod, swims through three seas that get scarier with depth, and scans fish, sharks and monsters such as an anglerfish, goblin shark and the kraken. Arm-swing movement in VR, or mouse, keyboard and touch. Has multiplayer lobbies joined from a computer you type on.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&display=swap">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#04363d;color:#f1faf7;font:500 17px/1.45 "Chakra Petch",system-ui,sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none;color-scheme:dark}
+#view,#view canvas{position:fixed;inset:0;display:block;touch-action:none}
+#home{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(20px,5vw,64px);background:linear-gradient(to top,rgba(2,28,34,.88),rgba(2,28,34,.25) 55%,transparent);overflow:auto}
+body:not(.ready) #home{background:#04363d}.playing #home{display:none}
+h1{font-size:clamp(44px,9vw,104px);line-height:.92;margin:0 0 14px;font-weight:700;max-width:8ch;text-wrap:balance}
+#home p{max-width:56ch;margin:0 0 20px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}button{font:inherit;font-weight:700;border:0;border-radius:6px;min-height:52px;padding:0 26px;cursor:pointer;background:#e2571e;color:#fff}button:hover{background:#f06a2f}button:focus-visible{outline:3px solid #fff;outline-offset:3px}button.b{background:#f1faf7;color:#04363d}button.b:hover{background:#fff}button:disabled{background:#365c60;color:#a9c4c2;cursor:default}
+#home #vrnote{font-size:15px;color:#ffc891;margin:14px 0 0;min-height:1.4em}#home #keys{font-size:15px;color:#cfe3df;margin:10px 0 0}
+body:not(.ready) .wait,.ready #loading{display:none}#loading{max-width:460px}#loading div{height:8px;background:#0a4b53;border-radius:4px;overflow:hidden;margin-bottom:8px}#bar{display:block;height:100%;width:0;background:#e2571e;transition:width .2s}
+.hud{position:fixed;display:none;text-shadow:0 1px 4px #001a,0 0 12px #0018;pointer-events:none}.playing .hud{display:block}
+#gauge{left:22px;bottom:18px;line-height:1.2}#depth{font-size:44px;font-weight:700;font-variant-numeric:tabular-nums}#hpw{width:190px;height:8px;background:#0008;border-radius:4px;margin-top:8px;overflow:hidden;transition:opacity .4s}#hp{height:100%;background:#e2483a}
+#dot{left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fffc;box-shadow:0 0 3px #000a}#tip{left:0;right:0;bottom:22%;text-align:center}
+#toast{left:16px;right:16px;top:12%;text-align:center;opacity:0;transition:opacity .35s}#toast.on{opacity:1}#toast b{display:block;font-size:clamp(24px,4vw,40px);line-height:1.1;color:#ffc891}
+#eye{right:22px;bottom:22px;text-align:right;transition:opacity .5s;font-size:15px}#eye i{display:block;width:150px;height:10px;border-radius:5px;margin-top:5px;background:linear-gradient(90deg,#e2483a calc(var(--n)*100%),#0008 0)}
+#flash{position:fixed;inset:0;background:#cffaff;opacity:0;pointer-events:none}
+#pad{display:none}.touch.playing #pad{display:block}#pad button{position:fixed;right:18px;width:76px;height:76px;min-height:0;padding:0;border-radius:50%;background:#e2571ecc;touch-action:none;font-size:15px}#bScan{bottom:112px}#pad #bUp{bottom:26px;background:#04363dcc}#pad #bLamp{bottom:112px;right:106px;background:#04363dcc}.touch #eye{bottom:200px}
+#stick{position:fixed;width:104px;height:104px;margin:-52px;border-radius:50%;border:2px solid #fff6;opacity:0;pointer-events:none}#stick.on{opacity:1}#knob{position:absolute;inset:30px;border-radius:50%;background:#fff9}
+.touch .desk{display:none}body:not(.touch) .tch{display:none}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head><body>
+<div id="view"></div><div id="flash"></div>
+<main id="home"><h1>Monkey Fathoms</h1>
+<p>You are a capuchin with a beach lab and a scanner. Swim out, log what lives there, and go deeper. The shallows are friendly. The bottom is not.</p>
+<div id="loading"><div><span id="bar"></span></div><span id="load">Loading</span></div>
+<div class="wait"><div class="row"><button id="vr" disabled>Enter VR</button><button id="go" class="b">Play on this screen</button></div>
+<p id="vrnote" role="status"></p><p id="keys"><span class="desk">WASD to move, mouse to look, Space up, C down, hold left mouse to scan, F lamp, E computer.</span><span class="tch">Left thumb moves, right thumb looks. You swim where you look.</span></p></div></main>
+<div class="hud" id="gauge"><div id="depth">0 m</div><div id="sea"></div><div id="data"></div><div id="hpw"><div id="hp"></div></div></div>
+<div class="hud" id="dot"></div><div class="hud" id="tip"></div><div class="hud" id="toast" role="status"><b></b><span></span></div><div class="hud" id="eye">Noticed<i></i></div>
+<div id="pad"><button id="bScan">Scan</button><button id="bUp">Up</button><button id="bLamp">Lamp</button></div><div id="stick"><div id="knob"></div></div>
+<script type="module" src="./js/main.js"></script></body></html>

@@ -1,1 +1,45 @@
-# monkey-fathoms
+# Monkey Fathoms
+
+A deep-sea research game for VR headsets, computers and phones. You are a capuchin. Leave the pod, swim out, scan animals, get the data home.
+
+## Play it
+
+**In a headset or browser:** https://lele-claude.github.io/monkey-fathoms/ (solo; works once GitHub Pages is on: Settings, Pages, Deploy from a branch, `main`, `/ (root)`)
+
+Computer (includes lobbies):
+
+    npm install
+    npm start
+
+Then open http://localhost:8080.
+
+Headset: VR in a browser needs an **https** address.
+
+- **VR only:** upload the contents of `public/` to any static https host (itch.io, Netlify, GitHub Pages). You play solo.
+- **VR with lobbies:** deploy this whole folder to a host that runs Node (start command `npm start`). One address serves the game and its lobbies.
+- **Both, split:** host `public/` anywhere and add `?server=wss://your-node-host/ws` to the address.
+- **Home network:** put `cert.pem` and `key.pem` beside `server.mjs` and it serves https itself.
+
+## Controls
+
+| | VR | Computer | Phone |
+|---|---|---|---|
+| Move on land | Push off the ground with your hands | WASD, Shift to run, Space to jump | Left thumb |
+| Swim | Pull water back with your palms | WASD towards where you look, Space up, C down | Left thumb, look with right |
+| Scan | Hold right trigger | Hold left mouse | Scan |
+| Lamp | A or X | F | Lamp |
+| Turn | Right stick | Mouse | Right thumb |
+| Computer | Poke the keys | E or click, Tab to leave | Tap the keys |
+
+## Rules
+
+- Data only counts once you reach the pod or a relay beacon. Die first and it is gone.
+- Bank 5 species from a sea to be cleared for the next. The computer's DIVE MODE page has a free-dive option and a sled to each open sea.
+- Shallows: nothing hurts you. Midwater: sharks bite, about three bites kills. Abyss: if a monster fully notices you, it kills you. Lamp off, slow movement, distance and rocks all keep you hidden.
+
+## Good to know
+
+- Players see each other, but each player's animals are simulated on their own device, so two people may see a shark in different places.
+- There is no voice chat and no name filter.
+- The small aquarium fish are drawn 5 to 7 times life size so you can see them. Deep-sea fish are drawn monster size.
+- Animals: `public/js/species.js`. Behaviour: `fauna.js`. Movement: `main.js`. Add `?debug` to the address for a `G` object in the console.
