@@ -1,8 +1,8 @@
 // The Goliath: a giant submarine with a deck you can walk around on. Bought once, called at Relay 1.
 // Local space: origin at the pilot's head, nose towards -Z. The deck runs from the glass nose back to the engine.
 import * as THREE from '../lib/three.module.min.js';
-import { std, mergeGeos, makeMaps, tube, M, rbox, worldUV, clamp, smooth, noise, fbm } from './util.js?v=ee7fa148a2';
-import { YEL, ORG, lin, PAINTS } from './sub.js?v=ee7fa148a2';
+import { std, mergeGeos, makeMaps, tube, M, rbox, worldUV, clamp, smooth, noise, fbm } from './util.js?v=3517b3ef5c';
+import { YEL, ORG, lin, PAINTS } from './sub.js?v=3517b3ef5c';
 const DRK = 0x23292d, GRY = 0xaab3b7;
 export const LIGHT = [0, 3.72, 1.55]; // where the searchlight pivots
 export const DECK = -.8, HATCH = 8.4, BUILD = 6;

@@ -1,7 +1,7 @@
 // Builds one animated, textured mesh per species from a compact description.
 // Space: nose at z=+0.5, tail base at z=-0.5, y up, one unit = one body length.
 import * as THREE from '../lib/three.module.min.js';
-import { clamp, lerp, smooth, noise, fbm, pixels, std } from './util.js?v=ee7fa148a2';
+import { clamp, lerp, smooth, noise, fbm, pixels, std } from './util.js?v=3517b3ef5c';
 
 const CELL = { finA: [.01, .21, .01, .27], finB: [.24, .44, .01, .27], eye: [.56, .14, .095], mouth: [.70, .82, .02, .26], tooth: [.85, .98, .02, .12], glow: [.85, .98, .16, .26] };
 const BV = v => .305 + .69 * v;
@@ -122,7 +122,7 @@ export const mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(
 export function paintFish(s, seed) {
   const k = s.skin, back = hex(k.back), side = hex(k.side || k.back), belly = hex(k.belly), fa = hex(k.finA || k.side || k.back), fb = hex(k.finB || k.finA || k.side || k.back), iris = hex(k.iris || '#c9a53a'), mouth = hex(k.mouth || '#5a1f22'), glow = hex(k.glow || '#7fe9ff'), pupil = hex(k.pupil || '#050608');
   const N = k.scales || 0, SZ = s.tex || 512;
-  return pixels(SZ, SZ, (u, v) => {
+  return pixels(SZ, SZ, k.all || ((u, v) => {
     if (v > .295) {
       const b = clamp((v - .305) / .69), wob = (fbm(u * 9 + seed, b * 6, 3) - .5);
       let c = b > .5 ? mix(side, back, smooth(k.b0 ?? .55, k.b1 ?? .85, b + wob * .12)) : mix(belly, side, smooth(k.s0 ?? .12, k.s1 ?? .45, b + wob * .1)), h = 0, em = 0;
@@ -165,7 +165,7 @@ export function paintFish(s, seed) {
     if (inC(CELL.tooth, .02)) { const q = clamp((v - .02) / .1); return [.93 - (1 - q) * .15, .9 - (1 - q) * .22, .8 - (1 - q) * .3, 0, 0]; }
     if (inC(CELL.glow, .02)) return [...glow, 1, 0];
     return [...side, 0, 0];
-  }, { bump: k.bump ?? .9 });
+  }), { bump: k.bump ?? .9 });
 }
 
 const VP = `varying float vGold; attribute vec4 aux; attribute vec4 anim; uniform vec4 uSwim; uniform vec4 uJaw;`; // uSwim: amp, waves, headAmp, flutter; uJaw: hingeY, hingeZ, gape, sling

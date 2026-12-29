@@ -1,9 +1,9 @@
 // Lobbies. Uses the bundled Node server when there is one, the claude.ai artifact room when published there,
 // and otherwise (GitHub Pages, itch.io) direct connections between players.
-import { P2P } from './p2p.js?v=ee7fa148a2';
-import { S, save } from './state.js?v=ee7fa148a2';
-import { isBlocked } from './safety.js?v=ee7fa148a2';
-import { wearBits } from './cosmetics.js?v=ee7fa148a2';
+import { P2P } from './p2p.js?v=3517b3ef5c';
+import { S, save } from './state.js?v=3517b3ef5c';
+import { isBlocked } from './safety.js?v=3517b3ef5c';
+import { wearBits } from './cosmetics.js?v=3517b3ef5c';
 const num = (x, m = 2000) => typeof x === 'number' && isFinite(x) ? Math.max(-m, Math.min(m, x)) : 0;
 export const UID = Math.random().toString(36).slice(2, 10).padEnd(8, 'x'); // names this visit to other players, nothing more
 const idOk = (s, re) => typeof s === 'string' && re.test(s) ? s : null;
