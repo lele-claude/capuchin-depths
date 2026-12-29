@@ -1,6 +1,6 @@
 // Proximity voice chat. It rides on the room's own connection, so anyone you can see, you can hear.
 // Hearing others needs no microphone; talking is off until the player turns it on. Anyone can be silenced.
-import { audioGraph } from './audio.js?v=12708e532f';
+import { audioGraph } from './audio.js?v=19e0901715';
 const N = 800, SEC = .05, LAG = .13; // samples and seconds per piece; how long to buffer
 const enc = f => { let s = ''; for (let i = 0; i < N; i++) { const v = Math.max(-1, Math.min(1, f[i])), m = Math.log(1 + 255 * Math.abs(v)) / Math.log(256); s += String.fromCharCode((v < 0 ? 128 : 0) | Math.round(m * 127)); } return btoa(s); };
 const DEC = Float32Array.from({ length: 256 }, (_, b) => (b & 128 ? -1 : 1) * (Math.pow(256, (b & 127) / 127) - 1) / 255);
@@ -14,7 +14,7 @@ export class Voice {
       const { C } = audioGraph(); if (!C) throw new Error('Sound has not started yet. Try again.'); C.resume?.();
       const mic = this.mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).catch(e => { throw new Error(e.name === 'NotFoundError' ? 'No microphone was found.' : e.name === 'NotReadableError' ? 'Another app is using the microphone.' : 'The microphone is blocked. Allow it for this page in your browser.'); });
       this.src = C.createMediaStreamSource(mic); const sink = this.sink = C.createGain(); sink.gain.value = 0; sink.connect(C.destination);
-      if (C.audioWorklet) { if (!C.micReady) { await C.audioWorklet.addModule(new URL('./mic-worklet.js?v=12708e532f', import.meta.url)); C.micReady = true; } this.node = new AudioWorkletNode(C, 'mic'); this.node.port.onmessage = e => this.piece(e.data); }
+      if (C.audioWorklet) { if (!C.micReady) { await C.audioWorklet.addModule(new URL('./mic-worklet.js?v=19e0901715', import.meta.url)); C.micReady = true; } this.node = new AudioWorkletNode(C, 'mic'); this.node.port.onmessage = e => this.piece(e.data); }
       else { const st = C.sampleRate / 16000, out = new Float32Array(N); let i = 0, pos = 0, sum = 0, n = 0; this.node = C.createScriptProcessor(1024, 1, 1); this.node.onaudioprocess = e => { for (const v of e.inputBuffer.getChannelData(0)) { sum += v; n++; if (++pos >= st) { pos -= st; out[i++] = sum / n; sum = n = 0; if (i === N) { this.piece(out); i = 0; } } } }; }
       this.src.connect(this.node); this.node.connect(sink); this.on = true; this.mute(false);
     } catch (e) { this.disable(); this.error = e.message; } finally { this.busy = false; } return this.on;

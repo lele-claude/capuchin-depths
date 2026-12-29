@@ -41,6 +41,14 @@ Glasses, wizard hat, scarf, pickle, octopus buddy and Jasmine Shoulder Bud, a sm
 
 Parked at Relay 1. Press E (B or Y in VR, Sub on a phone) beside it to get in or out. On a screen it drives where you look; in VR the left stick drives and the right stick turns and climbs. Midwater sharks cannot hurt it. Abyss monsters take 20% of the hull per hit, the kraken 40%. Parking by Relay 1 repairs it. When it explodes you are thrown clear, and five seconds later a new one builds itself out of toy bricks at Relay 1. Each player has their own; others see it while you drive.
 
+## The Goliath
+
+A giant submarine with a glass nose and a deck you can walk around on. It costs 5000 points on the GEAR page, once. Swim to Relay 1 and press E (B or Y in VR, Call on a phone) to have it printed there, or to bring it back from wherever you left it. Climb aboard from any side, walk to the nose to take the helm, or to the ring near the back to dive out. Five friends fit; while you are at the helm they are seated, and when you stand up everyone can walk around. Its hull takes about a third of the damage of the small submarine. If it is destroyed, call another for free.
+
+## The Arctic
+
+Press the big red ARCTIC button in the pod to fly to a second map with islands, icebergs and a station. Eleven species live there, from both ends of the Earth: orca, beluga, narwhal, harp seal, leopard seal, gentoo and emperor penguins, walrus, polar bear, Arctic cod and lion's mane jellyfish. Animals on the ice can be scanned from the ice. Leopard seals bite, and polar bears chase you until you jump in the water or get far enough away. Relay 4 at the station banks your data; the blue HOME button flies you back.
+
 ## Playing together
 
 - **Ride along:** get close to a friend's submarine while they drive and press E (B or Y in VR). Two passengers fit.

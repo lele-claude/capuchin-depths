@@ -1,7 +1,7 @@
 // Terrain, water surface, sky, scenery and the collision field.
 import * as THREE from '../lib/three.module.min.js';
-import { clamp, lerp, smooth, rng, noise, fbm, worley, makeMaps, water, WATER_PARS, wet, std, mergeGeos, M, tube } from './util.js?v=12708e532f';
-import { curve } from './fishgeo.js?v=12708e532f';
+import { clamp, lerp, smooth, rng, noise, fbm, worley, makeMaps, water, WATER_PARS, wet, std, mergeGeos, M, tube } from './util.js?v=19e0901715';
+import { curve } from './fishgeo.js?v=19e0901715';
 
 export const POD = { x: 0, z: 25, floor: 3, half: 5.2, R: 3.7, y0: 1, th: .2 }; // z range = z +- half
 const X0 = -140, Z0 = -640, CELL = 2, NX = 140, NZ = 350;
@@ -17,7 +17,19 @@ function rawHeight(x, z) {
 }
 const H = new Float32Array((NX + 1) * (NZ + 1));
 for (let j = 0; j <= NZ; j++) for (let i = 0; i <= NX; i++) H[j * (NX + 1) + i] = rawHeight(X0 + i * CELL, Z0 + j * CELL);
+/* the polar sea is a second, separate map far behind the beach */
+export const ICE = { x0: -120, z0: 230, n: 120, base: { x: 0, z: 441 }, isles: [[-40, 392, 13], [36, 368, 11], [-14, 322, 15], [58, 316, 9]] };
+export const polar = z => z > 160;
+const iceCurve = curve([[230, -30], [250, -44], [290, -42], [340, -31], [385, -17], [410, -7.5], [422, -2], [428, .5], [434, 1.3], [446, 1.7], [456, 4], [470, 10]]);
+const iceRaw = (x, z) => {
+  let h = iceCurve(z)[0]; const d = -h; h += (fbm(x * .06 + 20, z * .06 + 11, 4) - .5) * lerp(.5, 11, smooth(3, 30, d)) + Math.pow(1 - Math.abs(fbm(x * .035 + 3, z * .035, 3) * 2 - 1), 6) * 9 * smooth(12, 34, d);
+  for (const [X, Z, r] of ICE.isles) { const a = Math.atan2(z - Z, x - X), t = Math.hypot(x - X, z - Z) - r - (noise(Math.cos(a) * 2 + X + 60, Math.sin(a) * 2 + 40) - .5) * 5, top = lerp(1 + noise(x * .2 + 50, z * .2) * .5, -1.3, smooth(-2, 4.5, t)); h = lerp(top, h, smooth(4, 11, t)); }
+  h = lerp(1.75, h, smooth(10, 17, Math.hypot(x, z - 442)));
+  const e = Math.max(Math.abs(x) - 88 - 10 * noise(z * .05, 3), 262 - z - 8 * noise(x * .06 + 40, 9)), rim = 12 + 8 * noise(x * .09 + 70, z * .09); return lerp(h, Math.max(h, rim), smooth(0, 14, e));
+};
+const HI = new Float32Array((ICE.n + 1) ** 2); for (let j = 0; j <= ICE.n; j++) for (let i = 0; i <= ICE.n; i++) HI[j * (ICE.n + 1) + i] = iceRaw(ICE.x0 + i * 2, ICE.z0 + j * 2);
 export function height(x, z) { // matches the rendered triangles exactly
+  if (z > 160) { const n = ICE.n, u = clamp((x - ICE.x0) / 2, 0, n - .001), v = clamp((z - ICE.z0) / 2, 0, n - .001), i = u | 0, j = v | 0, a = u - i, b = v - j, w = n + 1, k = j * w + i, p = HI[k], q = HI[k + 1], r = HI[k + w], s = HI[k + w + 1]; return a + b < 1 ? p + a * (q - p) + b * (r - p) : s + (1 - a) * (r - s) + (1 - b) * (q - s); }
   const u = clamp((x - X0) / CELL, 0, NX - .001), v = clamp((z - Z0) / CELL, 0, NZ - .001), i = u | 0, j = v | 0, a = u - i, b = v - j, w = NX + 1, k = j * w + i;
   const h00 = H[k], h10 = H[k + 1], h01 = H[k + w], h11 = H[k + w + 1];
   return a + b < 1 ? h00 + a * (h10 - h00) + b * (h01 - h00) : h11 + (1 - a) * (h01 - h11) + (1 - b) * (h10 - h11);
@@ -41,12 +53,14 @@ const capsule = (a, b, r) => { const d = b.clone().sub(a), l = d.lengthSq(); sol
 export function sdf(x, y, z) {
   const h = height(x, z), sx = height(x + .5, z) - height(x - .5, z), sz = height(x, z + .5) - height(x, z - .5);
   let d = (y - h) / Math.sqrt(1 + sx * sx + sz * sz);
-  d = Math.min(d, 137 - Math.abs(x), z + 636, 57 - z);
+  d = z > 160 ? Math.min(d, 116 - Math.abs(x), z - 234, 467 - z) : Math.min(d, 137 - Math.abs(x), z + 636, 57 - z);
   const L = buckets.get(Math.floor(x / BS) + ',' + Math.floor(z / BS)); if (L) for (const o of L) d = Math.min(d, o.f(x, y, z));
   d = Math.max(d, inCave(x, y, z));
   if (hullSolid.on) { const h = hullSolid, dx = x - h.x, dz = z - h.z, t = clamp(dx * h.s + dz * h.c, 0, 2); d = Math.min(d, Math.hypot(dx - h.s * t, y - h.y + .12, dz - h.c * t) - 1.12); }
+  for (const h of hulls) if (h.on && Math.abs(x - h.x) < 18 && Math.abs(z - h.z) < 18) { const dx = x - h.x, dz = z - h.z; d = Math.min(d, h.f(dx * h.c - dz * h.s, y - h.y, dx * h.s + dz * h.c)); }
   return d;
 }
+export const hulls = []; // big submarines you can walk around in: {on,x,y,z,c,s,f(local x,y,z)}
 export const hullSolid = { on: false, x: 0, y: 0, z: 0, c: 1, s: 0 }; // the parked submarine
 const E = .02;
 export function push(p, r, n) { // pushes sphere p out of the world; returns true if it was touching
@@ -69,14 +83,14 @@ const cloudT = makeMaps(256, 256, (u, v) => { const n = fbm(u * 4, v * 4, 6, 4);
 // Swell: the same formula runs on the graphics card for the sea surface and here for swimmers
 const wave = { amp: .05, t: 0, A: 0, F: -400, B: 0 }; // A tsunami height, F where its front is, B how far the sea has drawn back
 export const tsunami = t => { const A = 9.5 * smooth(15, 19, t) * smooth(63, 42, t); return { A, F: -270 + Math.max(0, t - 15) * 20 > 95 ? 95 : -270 + Math.max(0, t - 15) * 20, B: -2.4 * smooth(3, 14, t) * smooth(64, 46, t) }; };
-const surge = z => { if (!wave.A && !wave.B) return 0; const k = smooth(wave.F + 8, wave.F - 12, z), g = (wave.F - z - 6) / 24; return wave.B * (1 - k) + wave.A * k * (.55 + .45 * Math.exp(-g * g)) * (1 - .4 * smooth(24, 48, z)); }; // it runs out of strength on the hill
+const surge = z => { if ((!wave.A && !wave.B) || z > 160) return 0; const k = smooth(wave.F + 8, wave.F - 12, z), g = (wave.F - z - 6) / 24; return wave.B * (1 - k) + wave.A * k * (.55 + .45 * Math.exp(-g * g)) * (1 - .4 * smooth(24, 48, z)); }; // it runs out of strength on the hill
 export const waveY = (x, z) => { const t = wave.t; return surge(z) + wave.amp * smooth(.2, 7, -height(x, z)) * (Math.sin(x * .11 + t * .9) * .5 + Math.sin(z * .16 - t * 1.15 + x * .05) * .35 + Math.sin((x + z) * .27 + t * 1.7) * .15); };
-const WAVE = `uniform float uAmp; uniform vec3 uTsu; uniform sampler2D uH; float depthAt(vec2 p){ vec2 g=vec2((p.x-(${X0.toFixed(1)}))/${(NX * CELL).toFixed(1)},(p.y-(${Z0.toFixed(1)}))/${(NZ * CELL).toFixed(1)}); return (g.x>0.&&g.x<1.&&g.y>0.&&g.y<1.) ? 8.-texture2D(uH,g).r*10. : 8.; }
-float surge(float z){ float k=smoothstep(uTsu.y+8.,uTsu.y-12.,z),g=(uTsu.y-z-6.)/24.; return uTsu.z*(1.-k)+uTsu.x*k*(.55+.45*exp(-g*g))*(1.-.4*smoothstep(24.,48.,z)); }
+const WAVE = `uniform float uAmp; uniform vec3 uTsu; uniform sampler2D uH; uniform vec4 uHR; float depthAt(vec2 p){ vec2 g=(p-uHR.xy)/uHR.zw; return (g.x>0.&&g.x<1.&&g.y>0.&&g.y<1.) ? 8.-texture2D(uH,g).r*10. : 8.; }
+float surge(float z){ if(z>160.) return 0.; float k=smoothstep(uTsu.y+8.,uTsu.y-12.,z),g=(uTsu.y-z-6.)/24.; return uTsu.z*(1.-k)+uTsu.x*k*(.55+.45*exp(-g*g))*(1.-.4*smoothstep(24.,48.,z)); }
 vec3 swell(vec2 p,float t){ float s0=surge(p.y); float a=p.x*.11+t*.9,b=p.y*.16-t*1.15+p.x*.05,c=(p.x+p.y)*.27+t*1.7,k=uAmp*smoothstep(.2,7.,depthAt(p)); return vec3(s0,0.,surge(p.y+.5)-surge(p.y-.5))+k*vec3(sin(a)*.5+sin(b)*.35+sin(c)*.15, cos(a)*.055+cos(b)*.0175+cos(c)*.04, cos(b)*.056+cos(c)*.04); }`;
 
 export function buildWorld(scene) {
-  const W = { sun: null, group: new THREE.Group() }, G = W.group; scene.add(G); const R = rng(77);
+  const W = { HI,  sun: null, group: new THREE.Group() }, G = W.group; scene.add(G); const R = rng(77);
   /* lights */
   const sun = new THREE.DirectionalLight(0xfff1d8, 3.2), hemi = new THREE.HemisphereLight(0xbfe2ff, 0xa8946c, 1.5), sunDir = new THREE.Vector3(.45, .8, -.35).normalize();
   sun.position.set(0, 3, 14).addScaledVector(sunDir, 60); sun.target.position.set(0, 3, 14); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
@@ -190,22 +204,22 @@ export function buildWorld(scene) {
     const n0 = W.props.length; scatter(mergeGeos(L), wet(new THREE.MeshBasicMaterial({ vertexColors: true }), SWAY(.09)), spots(380, -9, -118, 62).map(o => [...o, 1.1 + R() * 1.9, PICK(['#33e8ff', '#5f7bff', '#3dffb0', '#c06bff'])])); W.glow = W.props.slice(n0); for (const m of W.glow) m.userData.glow = true; }
 
   /* sky (doubles as the endless water colour below the surface) */
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(800, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, uniforms: { ...water, uCloud: { value: cloudT }, uSunD: { value: sunDir } }, vertexShader: 'varying vec3 vW; void main(){ vW=(modelMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.); }',
-    fragmentShader: WATER_PARS + `uniform sampler2D uCloud; uniform vec3 uSunD; void main(){ vec3 d=normalize(vW-cameraPosition),c;
-      if(uUnder>.5) c=waterFog(d); else { float y=max(d.y,0.); c=mix(uHaze*1.16,uZen,pow(y,.55)); float ng=1.-uDay; if(ng>.3){ vec3 sd=floor(d*170.); float st=fract(sin(dot(sd,vec3(12.9,78.2,37.7)))*43758.5); c+=vec3(.8,.9,1.)*step(.9965,st)*(.5+.5*sin(uTime*2.+st*900.))*smoothstep(.3,.9,ng)*smoothstep(0.,.2,y)*(1.-uStorm); float mo=max(dot(d,normalize(vec3(-.35,.42,-.8))),0.); c+=vec3(.75,.85,1.)*(smoothstep(.9988,.9992,mo)*1.6+pow(mo,60.)*.12)*ng*(1.-uStorm*.9); } vec2 q=d.xz/(y+.18); float n=texture2D(uCloud,q*.07+uTime*.0006).r*.65+texture2D(uCloud,q*.21-uTime*.0009).r*.35; float k=smoothstep(.5-uStorm*.42,.72-uStorm*.3,n)*smoothstep(.0,.16-uStorm*.12,y); c=mix(c,mix(vec3(.98,.97,.95),uHaze,.5+.5*uStorm)*(.75+.35*smoothstep(.75,.5,n))*(.06+.94*uDay)*(1.-.45*uStorm),k*.9); c+=vec3(.6,.7,1.)*uFlash*(.5+k); float s=max(dot(d,uSunD),0.); c+=vec3(1.,.85,.6)*uDay*(1.-uStorm)*(pow(s,900.)*9.*(1.-k)+pow(s,40.)*.22+pow(s,6.)*.08); }
+  const uPolar = { value: 0 }; const sky = new THREE.Mesh(new THREE.SphereGeometry(800, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, uniforms: { ...water, uCloud: { value: cloudT }, uPolar, uSunD: { value: sunDir } }, vertexShader: 'varying vec3 vW; void main(){ vW=(modelMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.); }',
+    fragmentShader: WATER_PARS + `uniform sampler2D uCloud; uniform vec3 uSunD; uniform float uPolar; void main(){ vec3 d=normalize(vW-cameraPosition),c;
+      if(uUnder>.5) c=waterFog(d); else { float y=max(d.y,0.); c=mix(uHaze*1.16,uZen,pow(y,.55)); float ng=1.-uDay; if(ng>.3){ vec3 sd=floor(d*170.); float st=fract(sin(dot(sd,vec3(12.9,78.2,37.7)))*43758.5); c+=vec3(.8,.9,1.)*step(.9965,st)*(.5+.5*sin(uTime*2.+st*900.))*smoothstep(.3,.9,ng)*smoothstep(0.,.2,y)*(1.-uStorm); float mo=max(dot(d,normalize(vec3(-.35,.42,-.8))),0.); c+=vec3(.75,.85,1.)*(smoothstep(.9988,.9992,mo)*1.6+pow(mo,60.)*.12)*ng*(1.-uStorm*.9); } if(uPolar>.5&&ng>.2){ vec2 a=d.xz/(y+.35); for(int i=0;i<3;i++){ float fi=float(i),w=a.y+.35*sin(a.x*1.7+uTime*.07+fi*2.1)+.16*sin(a.x*4.3-uTime*.11+fi),b=exp(-pow((w+.55-fi*.62)*(7.-fi),2.)),r=.55+.45*texture2D(uCloud,vec2(a.x*.9+uTime*.01,fi*.3+a.y*.05)).r; c+=mix(vec3(.08,1.,.45),vec3(.55,.2,.95),clamp(y*1.3+fi*.12-.25,0.,1.))*b*r*(.75-.18*fi)*smoothstep(.04,.3,y)*smoothstep(.2,.75,ng)*(1.-uStorm); } } vec2 q=d.xz/(y+.18); float n=texture2D(uCloud,q*.07+uTime*.0006).r*.65+texture2D(uCloud,q*.21-uTime*.0009).r*.35; float k=smoothstep(.5-uStorm*.42,.72-uStorm*.3,n)*smoothstep(.0,.16-uStorm*.12,y); c=mix(c,mix(vec3(.98,.97,.95),uHaze,.5+.5*uStorm)*(.75+.35*smoothstep(.75,.5,n))*(.06+.94*uDay)*(1.-.45*uStorm),k*.9); c+=vec3(.6,.7,1.)*uFlash*(.5+k); float s=max(dot(d,uSunD),0.); c+=vec3(1.,.85,.6)*uDay*(1.-uStorm)*(pow(s,900.)*9.*(1.-k)+pow(s,40.)*.22+pow(s,6.)*.08); }
       gl_FragColor=vec4(c,1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }` })); sky.renderOrder = -10; sky.frustumCulled = false; scene.add(sky);
 
   /* sea surface */
-  const hd = new Uint8Array((NX + 1) * (NZ + 1) * 4); for (let i = 0; i < H.length; i++) hd[i * 4] = clamp((H[i] + 8) / 10) * 255; const hT = new THREE.DataTexture(hd, NX + 1, NZ + 1); hT.magFilter = hT.minFilter = THREE.LinearFilter; hT.needsUpdate = true;
+  const depthTex = (H, w, h) => { const d = new Uint8Array(w * h * 4); for (let i = 0; i < H.length; i++) d[i * 4] = clamp((H[i] + 8) / 10) * 255; const t = new THREE.DataTexture(d, w, h); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; }, hT = depthTex(H, NX + 1, NZ + 1), hI = depthTex(HI, ICE.n + 1, ICE.n + 1), uH = { value: hT }, uHR = { value: new THREE.Vector4(X0, Z0, NX * CELL, NZ * CELL) };
   const surfG = new THREE.PlaneGeometry(2, 2, 110, 110).rotateX(-Math.PI / 2); { const p = surfG.attributes.position; for (let i = 0; i < p.count; i++) { const f = v => Math.sign(v) * (Math.abs(v) * 26 + Math.abs(v) ** 5 * 724); p.setXYZ(i, f(p.getX(i)), 0, f(p.getZ(i))); } } // fine near you, coarse at the horizon
   const uAmp = { value: .05 }, uTsu = { value: new THREE.Vector3(0, -400, 0) };
-  const surf = new THREE.Mesh(surfG, new THREE.ShaderMaterial({ transparent: true, side: THREE.DoubleSide, depthWrite: false, uniforms: { ...water, uAmp, uTsu, uN: { value: waveT }, uH: { value: hT }, uSunD: { value: sunDir } }, vertexShader: 'uniform float uTime; varying vec3 vW; varying vec3 vS;' + WAVE + ' void main(){ vW=(modelMatrix*vec4(position,1.)).xyz; vS=swell(vW.xz,uTime); vW.y+=vS.x; gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.); }',
+  const surf = new THREE.Mesh(surfG, new THREE.ShaderMaterial({ transparent: true, side: THREE.DoubleSide, depthWrite: false, uniforms: { ...water, uAmp, uTsu, uN: { value: waveT }, uH, uHR, uSunD: { value: sunDir } }, vertexShader: 'uniform float uTime; varying vec3 vW; varying vec3 vS;' + WAVE + ' void main(){ vW=(modelMatrix*vec4(position,1.)).xyz; vS=swell(vW.xz,uTime); vW.y+=vS.x; gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.); }',
     fragmentShader: WATER_PARS + `uniform sampler2D uN; uniform vec3 uSunD; varying vec3 vS;` + WAVE + ` void main(){ vec3 v=vW-cameraPosition; float d=length(v); vec3 dir=v/d; vec2 p=vW.xz;
       vec3 n=texture2D(uN,p*.045+uTime*vec2(.008,.012)).xyz+texture2D(uN,p*.13-uTime*vec2(.017,.006)).xyz*.8+texture2D(uN,p*.41+uTime*vec2(.02,.03)).xyz*.35-1.075; float at=1./(1.+d*.012); vec3 N=normalize(vec3(n.x*(.55+uStorm)*at-vS.y,1.,n.y*(.55+uStorm)*at-vS.z));
-      vec2 g=vec2((p.x-(${X0.toFixed(1)}))/${(NX * CELL).toFixed(1)},(p.y-(${Z0.toFixed(1)}))/${(NZ * CELL).toFixed(1)}); float dep=depthAt(p)+surge(p.y);
+      float dep=depthAt(p)+surge(p.y);
       vec3 c; float a;
       if(uUnder>.5){ float ct=dir.y+(n.x+n.y)*(.09+uStorm*.1)-dot(dir.xz,vS.yz); float win=smoothstep(.60,.72,ct); vec3 T=exp(-d*uAbs); c=mix(uFogC*1.25+vec3(.02,.05,.05)*uSun,vec3(.75,.95,1.)*1.5*uSun+pow(max(dot(normalize(dir+vec3(n.x,0.,n.y)*.25),uSunD),0.),60.)*5.*uSun,win); c+=caustic(vec3(p.x,0.,p.y))*.7*uSun; c=c*T+waterFog(dir)*(1.-T); a=1.; }
       else { float f=.02+.98*pow(1.-max(dot(-dir,N),0.),5.); vec3 r=reflect(dir,N); r.y=abs(r.y); vec3 sk=mix(uHaze*1.16,uZen,pow(r.y,.55))+vec3(.6,.7,1.)*uFlash*.5; vec3 body=mix(vec3(.05,.42,.42),vec3(.008,.1,.17),smoothstep(.3,7.,dep))*(uDay*.96+.04)*(1.-.45*uStorm); c=mix(body,sk,f); c+=vec3(1.,.9,.7)*pow(max(dot(r,uSunD),0.),420.)*7.*uDay*(1.-uStorm);
@@ -217,7 +231,7 @@ export function buildWorld(scene) {
 
   /* rain */
   const uWet = { value: 0 }, RN = 1100, rp = new Float32Array(RN * 6), re = new Float32Array(RN * 2); for (let i = 0; i < RN; i++) { const x = R(), y = R(), z = R(); rp.set([x, y, z, x, y, z], i * 6); re[i * 2 + 1] = 1; } const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.BufferAttribute(rp, 3)); rg.setAttribute('e', new THREE.BufferAttribute(re, 1)); const rCam = { value: new THREE.Vector3() };
-  const rain = new THREE.LineSegments(rg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { ...water, uWet, rCam }, vertexShader: `attribute float e; uniform float uTime; uniform vec3 rCam; varying float a; void main(){ vec3 L=vec3(26.,16.,26.),s=vec3(1.6,-19.,.9),q=position*L+s*uTime; q=mod(q-rCam,L)-L*.5; vec3 w=q+rCam+s*e*.028; a=(1.-e*.7)*smoothstep(13.,6.,length(q.xz)); if(w.y<0.||(abs(w.x-${POD.x.toFixed(1)})<3.9&&abs(w.z-${POD.z.toFixed(1)})<${(POD.half + .1).toFixed(1)}&&w.y<${(POD.floor + POD.y0 + POD.R).toFixed(1)})) a=0.; gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`, fragmentShader: 'uniform float uWet; uniform vec3 uHaze; varying float a; void main(){ gl_FragColor=vec4(uHaze*1.7+.25,a*uWet*.85); }' })); rain.frustumCulled = false; rain.renderOrder = 8; rain.visible = false; scene.add(rain);
+  const rain = new THREE.LineSegments(rg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { ...water, uWet, rCam, uPolar }, vertexShader: `attribute float e; uniform float uTime,uPolar; uniform vec3 rCam; varying float a; void main(){ vec3 L=vec3(26.,16.,26.),s=mix(vec3(1.6,-19.,.9),vec3(1.5,-1.9,.8)*(.7+position.y*.6),uPolar),q=position*L+s*uTime; q.xz+=uPolar*.4*vec2(sin(uTime*1.3+position.y*40.),cos(uTime+position.x*50.)); q=mod(q-rCam,L)-L*.5; vec3 w=q+rCam+s*e*.028; a=(1.-e*.7)*smoothstep(13.,6.,length(q.xz)); if(w.y<0.||(abs(w.x-${POD.x.toFixed(1)})<3.9&&abs(w.z-${POD.z.toFixed(1)})<${(POD.half + .1).toFixed(1)}&&w.y<${(POD.floor + POD.y0 + POD.R).toFixed(1)})) a=0.; gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`, fragmentShader: 'uniform float uWet; uniform vec3 uHaze; varying float a; void main(){ gl_FragColor=vec4(uHaze*1.7+.25,a*uWet*.85); }' })); rain.frustumCulled = false; rain.renderOrder = 8; rain.visible = false; scene.add(rain);
 
   /* drifting particles that always surround the camera */
   const uCam = { value: new THREE.Vector3() }, uDeep = { value: 0 }, uDry = { value: 0 }, NP = 1500, pp = new Float32Array(NP * 3).map(() => R()), pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pp, 3)); const uPx = { value: 900 };
@@ -240,9 +254,9 @@ export function buildWorld(scene) {
     water.uHaze.value.copy(CLR.night).lerp(CLR.day, w.day).lerp(CLR.dusk, w.dusk * .75).lerp(cA.copy(CLR.storm).multiplyScalar(dl), w.storm * .85); water.uZen.value.copy(CLR.zN).lerp(CLR.zD, w.day).lerp(CLR.zK, w.dusk * .7).lerp(cB.copy(CLR.zS).multiplyScalar(dl), w.storm * .85); water.uDay.value = w.day; water.uStorm.value = w.storm; water.uFlash.value = w.flash;
     const under = cam.y < waveY(cam.x, cam.z), d = Math.max(0, -cam.y), e = env(Math.min(d, 399)), nk = smooth(120, 70, d), L6 = 1 - (1 - (.1 + .9 * w.day) * sk) * nk + w.flash * nk * .9; e[0] *= L6; e[1] *= L6; e[2] *= L6; e[6] *= Math.max(0, w.day * sk + w.flash * .6); e[7] *= 1 - (1 - (.26 + .74 * w.day) * sk) * nk + w.flash * nk; water.uTime.value = t; water.uUnder.value = under ? 1 : 0; uPx.value = px;
     water.uFogC.value.setRGB(e[0], e[1], e[2]); water.uFogUp.value.setRGB(e[0] * 2.6, e[1] * 2.1, e[2] * 1.8); water.uFogDn.value.setRGB(e[0] * .3, e[1] * .35, e[2] * .5); water.uAbs.value.set(e[3], e[4], e[5]); water.uSun.value = e[6];
-    sun.intensity = under ? 2.6 * e[6] : 3.2 * (.05 + .95 * w.day) * (1 - w.storm * .75) + w.flash * 4; sun.color.set(0xfff1d8).lerp(cA.set(0xff8a48), w.dusk * .8).lerp(cB.set(0x86a8ff), w.night); hemi.intensity = under ? e[7] * 1.25 * (1 - .75 * smooth(.3, 1.2, inCave(cam.x, cam.y, cam.z) + .6)) : 1.5 * (.2 + .8 * w.day) * (1 - w.storm * .35) + w.flash * 2; hemi.color.set(under ? 0x9fdcf0 : 0xcfe6ff); hemi.groundColor.set(under ? 0x35606a : 0xa8946c);
-    uCam.value.copy(cam); uDeep.value = Math.max(smooth(80, 120, d), w.night * .9); uWet.value = w.storm; rCam.value.copy(cam); rain.visible = w.storm > .06 && !under; for (const m of W.glow) m.material.color.setScalar(w.night * 2.2); uDry.value = W.dry ? 1 : 0; snow.material.uniforms.uLamp.value = lamp ? 1 : 0; sky.position.copy(cam); surf.position.set(cam.x, 0, cam.z); surf.visible = d < 75; ray.visible = under && d < 45; snow.visible = under; smoke.visible = d > 85; W.under = under;
-    const far = (under ? lerp(62, 48, smooth(80, 130, d)) : 330) * (xr ? .75 : 1); for (const L of [W.chunks, W.props]) for (const m of L) { if (m.userData.thin) m.count = Math.ceil(m.userData.full * (xr ? .5 : 1)); const s = m.boundingSphere || m.geometry.boundingSphere; m.visible = Math.hypot(s.center.x - cam.x, s.center.y - cam.y, s.center.z - cam.z) - s.radius < (under || s.center.y > -3 || L === W.chunks ? far : 30) && (!m.userData.glow || w.night > .25); } return under;
+    sun.intensity = under ? 2.6 * e[6] : 3.2 * (.05 + .95 * w.day) * (1 - w.storm * .75) + w.flash * 4; sun.color.set(0xfff1d8).lerp(cA.set(0xff8a48), w.dusk * .8).lerp(cB.set(0x86a8ff), w.night); hemi.intensity = under ? e[7] * 1.25 * (1 - .75 * smooth(.3, 1.2, inCave(cam.x, cam.y, cam.z) + .6)) : 1.5 * (.2 + .8 * w.day) * (1 - w.storm * .35) + w.flash * 2; hemi.color.set(under ? 0x9fdcf0 : 0xcfe6ff); hemi.groundColor.set(under ? 0x35606a : polar(cam.z) ? 0xb8cfe0 : 0xa8946c);
+    const po = W.polar = polar(cam.z); if (uPolar.value !== +po) { uPolar.value = +po; uH.value = po ? hI : hT; po ? uHR.value.set(ICE.x0, ICE.z0, ICE.n * 2, ICE.n * 2) : uHR.value.set(X0, Z0, NX * CELL, NZ * CELL); if (W.ice) W.ice.visible = po; sun.target.position.set(0, po ? 1 : 3, po ? 436 : 14); sun.position.copy(sun.target.position).addScaledVector(sunDir, 60); W.moved = true; } uCam.value.copy(cam); uDeep.value = Math.max(smooth(80, 120, d), w.night * .9); uWet.value = po ? Math.max(.55, w.storm) : w.storm; rCam.value.copy(cam); rain.visible = (po || w.storm > .06) && !under; for (const m of W.glow) m.material.color.setScalar(w.night * 2.2); uDry.value = W.dry ? 1 : 0; snow.material.uniforms.uLamp.value = lamp ? 1 : 0; sky.position.copy(cam); surf.position.set(cam.x, 0, cam.z); surf.visible = d < 75; ray.visible = under && d < 45; snow.visible = under; smoke.visible = d > 85; W.under = under; if (po) for (const m of W.wetOnly) m.visible = under;
+    const far = (under ? lerp(62, 48, smooth(80, 130, d)) : 330) * (xr ? .75 : 1); for (const L of [W.chunks, W.props]) for (const m of L) { if (m.userData.thin) m.count = Math.ceil(m.userData.full * (xr ? .5 : 1)); const s = m.boundingSphere || m.geometry.boundingSphere; m.visible = !po && Math.hypot(s.center.x - cam.x, s.center.y - cam.y, s.center.z - cam.z) - s.radius < (under || s.center.y > -3 || L === W.chunks ? far : 30) && (!m.userData.glow || w.night > .25); } return under;
   };
   W.wave = waveY; return W;
 }

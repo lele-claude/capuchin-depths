@@ -84,7 +84,7 @@ vec3 applyWater(vec3 c,float up){
   else { if(vW.y<0.){ vec3 T=exp(vW.y/max(-dir.y,.18)*vec3(.16,.055,.045)); c=c*T+vec3(.012,.15,.19)*(uDay+.04)*(1.-T); }
     c=mix(c,uHaze,1.-exp(-d*(.0016+uStorm*.006))); }
   return c; }`;
-export function wet(mat, { vert, vertPars = '', frag, fragPars = '', uniforms = {}, key = '' } = {}) {
+export function wet(mat, { vert, vertPars = '', frag, fragPars = '', uniforms = {}, key = '', caustics = true } = {}) {
   const lit = !mat.isMeshBasicMaterial;
   mat.onBeforeCompile = s => {
     Object.assign(s.uniforms, water, uniforms);
@@ -98,7 +98,7 @@ export function wet(mat, { vert, vertPars = '', frag, fragPars = '', uniforms = 
         vW=(modelMatrix*wPos).xyz;`);
     let f = s.fragmentShader.replace('#include <common>', '#include <common>\n' + WATER_PARS + fragPars)
       .replace('#include <opaque_fragment>', `#include <opaque_fragment>
-        gl_FragColor.rgb=applyWater(gl_FragColor.rgb,${lit ? 'clamp(dot(normal,(viewMatrix*vec4(0.,1.,0.,0.)).xyz)*.8+.2,0.,1.)' : '0.'});`);
+        gl_FragColor.rgb=applyWater(gl_FragColor.rgb,${lit && caustics ? 'clamp(dot(normal,(viewMatrix*vec4(0.,1.,0.,0.)).xyz)*.8+.2,0.,1.)' : '0.'});`);
     if (frag) f = f.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + frag);
     s.fragmentShader = f;
   };

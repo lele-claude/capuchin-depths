@@ -1,15 +1,15 @@
 // The submarine: hull, cockpit, brick-by-brick rebuild and explosion. Driving lives in main.js.
 // Local space: origin at the pilot's head, nose towards -Z.
 import * as THREE from '../lib/three.module.min.js';
-import { std, mergeGeos, makeMaps, tube, M, clamp, lerp, smooth, rng, fbm } from './util.js?v=12708e532f';
-import { curve } from './fishgeo.js?v=12708e532f';
+import { std, mergeGeos, makeMaps, tube, M, clamp, lerp, smooth, rng, fbm } from './util.js?v=19e0901715';
+import { curve } from './fishgeo.js?v=19e0901715';
 
 export const PAINTS = [['Yellow', 0xf2b01e], ['Orange', 0xe2571e], ['Red', 0xc41f2a], ['Pink', 0xf078b4], ['Purple', 0x6b3fb8], ['Blue', 0x1f63c9], ['Teal', 0x18a39b], ['Green', 0x3f9a3a], ['White', 0xe9ece8], ['Black', 0x1b1e22]];
 export const SEATS = [[-.64, -.06, .1], [.64, -.06, .1]]; // passengers, either side of the pilot
 export const HULL = 100, RESPAWN = 5, BUILD = 4.2;
-const YEL = 0xf2b01e, ORG = 0xe2571e, DRK = 0x23292d, GRY = 0xaab3b7;
+export const YEL = 0xf2b01e, ORG = 0xe2571e; const DRK = 0x23292d, GRY = 0xaab3b7;
 const CY = -.12, rear = curve([[.28, 1.1], [.7, 1.14], [1.3, 1.02], [2, .72], [2.7, .34], [3, .12]]);
-const panels = makeMaps(256, 256, (u, v) => { const px = Math.min((u * 4) % 1, 1 - (u * 4) % 1), py = Math.min((v * 3) % 1, 1 - (v * 3) % 1), s = Math.min(smooth(0, .03, px), smooth(0, .03, py)), riv = smooth(.03, .015, Math.hypot(((u * 24) % 1 - .5) / 6, py - .07)), n = fbm(u * 6, v * 6, 4, 6), c = .95 - (1 - s) * .5 - (n > .62 ? (n - .62) * 1.3 : 0); return [c, c, c, 0, s + riv * .6 + n * .1]; }, { repeat: true });
+export const panels = makeMaps(256, 256, (u, v) => { const px = Math.min((u * 4) % 1, 1 - (u * 4) % 1), py = Math.min((v * 3) % 1, 1 - (v * 3) % 1), s = Math.min(smooth(0, .03, px), smooth(0, .03, py)), riv = smooth(.03, .015, Math.hypot(((u * 24) % 1 - .5) / 6, py - .07)), n = fbm(u * 6, v * 6, 4, 6), c = .95 - (1 - s) * .5 - (n > .62 ? (n - .62) * 1.3 : 0); return [c, c, c, 0, s + riv * .6 + n * .1]; }, { repeat: true });
 
 let G; function parts() {
   if (G) return G; const L = [], add = (g, m, c) => L.push([g, m, c]);
@@ -49,7 +49,7 @@ let mats; const M_ = () => mats || (mats = {
   dome: std({ color: 0xd6f1ff, transparent: true, opacity: 1, roughness: .04, side: THREE.DoubleSide, depthWrite: false }, { key: 'dome', frag: 'diffuseColor.a=.035+.5*pow(1.-abs(dot(normal,normalize(vViewPosition))),3.5);' }), brick: std({ vertexColors: true, roughness: .24 })
 });
 // The merged hull marks its two paint colours; the shader swaps them for the owner's choice
-const lin = h => { const c = new THREE.Color(h); return `vec3(${[c.r, c.g, c.b].map(x => x.toFixed(5)).join()})`; };
+export const lin = h => { const c = new THREE.Color(h); return `vec3(${[c.r, c.g, c.b].map(x => x.toFixed(5)).join()})`; };
 const painted = (o, u) => std({ vertexColors: true, side: THREE.DoubleSide, ...o }, { key: 'subpaint' + !!o.map, uniforms: u, fragPars: 'uniform vec3 uPA,uPB;', frag: `{ vec3 k=diffuseColor.rgb/max(vColor,vec3(1e-4)); if(distance(vColor,${lin(YEL)})<.02) diffuseColor.rgb=k*uPA; else if(distance(vColor,${lin(ORG)})<.02) diffuseColor.rgb=k*uPB; }` });
 const COLS = [0, YEL, ORG, 0x2f363b, 0x7fd0ee].map(c => new THREE.Color(c));
 
