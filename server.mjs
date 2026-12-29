@@ -27,4 +27,4 @@ wss.on('connection', ws => {
   });
 });
 setInterval(() => { for (const ws of wss.clients) ws.budget = 100; }, 1000); setInterval(() => { for (const ws of wss.clients) { if (!ws.alive) { ws.terminate(); continue; } ws.alive = false; ws.ping(); } }, 20000);
-server.listen(PORT, () => console.log(`Monkey Fathoms is running at ${tls ? 'https' : 'http'}://localhost:${PORT}`));
+server.listen(PORT, () => console.log(`Capuchin Depths is running at ${tls ? 'https' : 'http'}://localhost:${PORT}`));

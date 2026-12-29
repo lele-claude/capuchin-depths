@@ -1,4 +1,4 @@
-# Monkey Fathoms
+# Capuchin Depths
 
 A deep-sea research game for VR headsets, computers and phones. You are a capuchin. Leave the pod, swim out, scan animals, get the data home.
 

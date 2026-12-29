@@ -1,7 +1,7 @@
 // Rooms without a server. Whoever opens a room code first hosts it and passes messages between the others.
 // The PeerJS broker is only used to find the host; positions then travel directly between browsers.
 // If the host leaves, the remaining players race to reopen the same code and carry on.
-const MAX = 10, HOLD = 12000, prefix = 'monkey-fathoms-v1-';
+const MAX = 10, HOLD = 12000, prefix = 'capuchin-depths-v1-';
 let lib; const load = () => lib || (lib = window.Peer ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = new URL('../lib/peerjs.min.js', import.meta.url); s.onload = ok; s.onerror = () => { lib = null; no(new Error('script')); }; document.head.append(s); }));
 export const loadPeer = load;
 const wait = ms => new Promise(r => setTimeout(r, ms));

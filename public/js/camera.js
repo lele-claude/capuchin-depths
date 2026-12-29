@@ -1,11 +1,11 @@
 // Photos (everywhere) and video (on screens), an album in this browser, and a board of prints in the pod.
 import * as THREE from '../lib/three.module.min.js';
-import { std, mergeGeos, M } from './util.js?v=120714004f';
-import { audioGraph } from './audio.js?v=120714004f';
-const KEY = 'monkey-fathoms-photos', W = 640, H = 360, KEEP = 12;
+import { std, mergeGeos, M } from './util.js?v=b4532e0ed5';
+import { audioGraph } from './audio.js?v=b4532e0ed5';
+const KEY = 'capuchin-depths-photos', OLD = 'monkey-fathoms-photos', W = 640, H = 360, KEEP = 12;
 export class Camera {
   constructor(R, scene, at) {
-    this.R = R; this.scene = scene; this.album = []; this.want = false; this.cv = document.createElement('canvas'); this.cv.width = W; this.cv.height = H; this.cam = new THREE.PerspectiveCamera(66, W / H, .04, 1200); try { this.album = (JSON.parse(localStorage.getItem(KEY)) || []).filter(p => /^data:image\/jpeg/.test(p?.img)).slice(0, KEEP); } catch { }
+    this.R = R; this.scene = scene; this.album = []; this.want = false; this.cv = document.createElement('canvas'); this.cv.width = W; this.cv.height = H; this.cam = new THREE.PerspectiveCamera(66, W / H, .04, 1200); try { this.album = (JSON.parse(localStorage.getItem(KEY) || localStorage.getItem(OLD)) || []).filter(p => /^data:image\/jpeg/.test(p?.img)).slice(0, KEEP); } catch { }
     // cork board by the door
     const g = this.board = new THREE.Group(); g.position.copy(at); g.rotation.y = Math.PI / 2; scene.add(g); const b = new THREE.Mesh(mergeGeos([[new THREE.BoxGeometry(2.5, 1.36, .04), null, 0xa87a4a], ...[-1, 1].flatMap(s => [[new THREE.BoxGeometry(2.6, .06, .08), M(0, s * .69, 0), 0x3a2c20], [new THREE.BoxGeometry(.06, 1.4, .08), M(s * 1.27, 0, 0), 0x3a2c20]])]), std({ vertexColors: true, roughness: .9 })); b.receiveShadow = true; g.add(b);
     this.slots = Array.from({ length: 8 }, (_, i) => { const s = new THREE.Group(); s.position.set(-.9 + (i % 4) * .6, .32 - (i >> 2) * .63, .03); s.rotation.z = Math.sin(i * 7.3) * .06; const card = new THREE.Mesh(new THREE.PlaneGeometry(.55, .41), new THREE.MeshBasicMaterial({ color: 0xf4f1e8 })), pic = new THREE.Mesh(new THREE.PlaneGeometry(.51, .287), new THREE.MeshBasicMaterial({ toneMapped: false })), pin = new THREE.Mesh(new THREE.SphereGeometry(.014, 10, 8), new THREE.MeshBasicMaterial({ color: 0xe2571e })), cap = new THREE.Mesh(new THREE.PlaneGeometry(.5, .07), new THREE.MeshBasicMaterial({ transparent: true })); pic.position.set(0, .042, .004); cap.position.set(0, -.15, .004); pin.position.set(0, .195, .014); s.add(card, pic, cap, pin); g.add(s); return { s, pic, cap }; }); this.hang();
