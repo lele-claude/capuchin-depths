@@ -1,10 +1,10 @@
 // Spawning, schooling, hunting and stealth for every animal.
 import * as THREE from '../lib/three.module.min.js';
-import { SPECIES } from './species.js?v=7ce0ea55ec';
-import { buildFish, paintFish, fishMaterial, LOD } from './fishgeo.js?v=7ce0ea55ec';
-import { height, sdf, hulls } from './world.js?v=7ce0ea55ec';
-import { pack, unpack } from './shared.js?v=7ce0ea55ec';
-import { clamp, lerp, smooth, rng, toMaps } from './util.js?v=7ce0ea55ec';
+import { SPECIES } from './species.js?v=f0027f158d';
+import { buildFish, paintFish, fishMaterial, LOD } from './fishgeo.js?v=f0027f158d';
+import { height, sdf, hulls } from './world.js?v=f0027f158d';
+import { pack, unpack } from './shared.js?v=f0027f158d';
+import { clamp, lerp, smooth, rng, toMaps } from './util.js?v=f0027f158d';
 
 const R = rng(2024), rr = (a, b) => a + (b - a) * R(), AREA = [, { z: [-16, -104], x: 46 }, { z: [-126, -238], x: 48 }, { z: [-290, -412], x: 56 }, { z: [-470, -598], x: 34 }, { z: [412, 268], x: 78 }], CEIL = [, -.5, -24, -96, -174, -.9];
 const inHull = p => { for (const h of hulls) { if (!h.on) continue; const dx = p.x - h.x, dz = p.z - h.z; if (Math.abs(dx) < 18 && Math.abs(dz) < 18 && h.inside(dx * h.c - dz * h.s, p.y - h.y, dx * h.s + dz * h.c)) return true; } return false; }
@@ -16,7 +16,7 @@ function painter() {
   const feed = w => { if (next < SPECIES.length) { const i = next++; w.job = i; w.postMessage(i); } else w.terminate(); };
   const out = SPECIES.map(() => { let r; const p = new Promise(q => r = q); return { p, r }; });
   const fail = w => { w.dead = true; w.terminate(); if (w.job !== undefined) out[w.job].r(null); if (ws.every(q => q.dead)) out.forEach(o => o.r(null)); };
-  try { for (let k = 0; k < n; k++) { const w = new Worker(new URL('./paint-worker.js?v=7ce0ea55ec', import.meta.url), { type: 'module' }); ws.push(w); w.onmessage = e => { if (e.data === 'up') up = true; else out[e.data.i].r(e.data.o); feed(w); }; w.onerror = () => fail(w); } } catch { out.forEach(o => o.r(null)); }
+  try { for (let k = 0; k < n; k++) { const w = new Worker(new URL('./paint-worker.js?v=f0027f158d', import.meta.url), { type: 'module' }); ws.push(w); w.onmessage = e => { if (e.data === 'up') up = true; else out[e.data.i].r(e.data.o); feed(w); }; w.onerror = () => fail(w); } } catch { out.forEach(o => o.r(null)); }
   setTimeout(() => { if (!up) { ws.forEach(w => w.terminate()); out.forEach(o => o.r(null)); } }, 6000);
   return async i => toMaps((await out[i].p) || here(i));
 }
@@ -61,7 +61,7 @@ export class Fauna {
     this.clock += dt; const mir = this.mirrored;
     this.pl = pl; if (!mir && this.due > 0 && (this.gt -= dt) < 0) { this.due--; this.gt = 60; this.gild(); } if (this.hunting && this.hunting.near > 60) { this.hunting.st = 'idle'; this.hunting.n = 0; this.hunting = null; } let top = 0, gi = 0, bi = 0, best = 1e9; this.lureLight.intensity = 0; this.uPx.value = px;
     for (const o of this.sp) { const s = o.s, [hi, lo] = o.L; hi.k = lo.k = 0;
-      for (const e of o.list) { const d = e.d = this.reach(e, s, pl.p); if (e.puppet > 0) e.puppet -= dt; else if (mir && !e.lead) this.follow(e, s, dt); else { let who = pl, dd = d; for (const c of e.lead ? all : crew) { const q = this.reach(e, s, c.p); if (q < dd && (c.alive || !pl.alive)) { dd = q; who = c; } } e.near = dd; if (dd < (s.head ? 130 : 85)) { if (e.foe !== who.uid) { e.foe = who.uid; } this.think(e, s, dt, who, dd); } } if (e.n > top && (mir || e.foe === pl.uid)) top = e.n; if (d > (pl.wet === false ? pl.polar ? 105 : 32 : VIS) + s.size * .5) continue; if (d < 22 && hulls.length && inHull(e.p)) continue;
+      for (const e of o.list) { const d = e.d = this.reach(e, s, pl.p); if (e.puppet > 0) e.puppet -= dt; else if (mir && !e.lead) this.follow(e, s, dt); else { let who = pl, dd = d; for (const c of e.lead ? all : crew) { const q = this.reach(e, s, c.p); if (q < dd && (c.alive || !pl.alive)) { dd = q; who = c; } } e.near = dd; if (dd < (s.head ? 130 : 85)) { if (e.foe !== who.uid) { e.foe = who.uid; } this.think(e, s, dt, who, dd); } } if (e.n > top && (mir || e.foe === pl.uid)) top = e.n; if (d > (pl.wet === false ? pl.polar ? 105 : 32 : VIS + (pl.reach || 0)) + s.size * .5) continue; if (d < 22 && hulls.length && inHull(e.p)) continue;
         mt.compose(e.p, e.q, sc.setScalar(e.sz)); const l = d < o.cut * (pl.xr ? .55 : 1) ? hi : lo, k = l.k++; l.m.setMatrixAt(k, mt); const an = l.an.array; an[k * 4] = e.ph; an[k * 4 + 1] = clamp(.35 + e.sp / (s.size * 1.5 + .6) * .5, .3, 1.5); an[k * 4 + 2] = e.op; an[k * 4 + 3] = e.seed + (e.gold ? 2 : 0); if (e.gold && gi < 38) { const tw = .5 + .5 * Math.sin(e.ph * 3 + e.seed * 9); this.gp.setXYZ(gi, e.p.x, e.p.y + e.sz * .1, e.p.z); this.gc.setXYZW(gi++, .5 * tw + .25, .32 * tw + .16, .06, .5 + e.sz * .5); }
         if (s.kind === 'land' && bi < 40) { q0.setFromAxisAngle(UP, Math.atan2(e.v.x, e.v.z)); const lg = s.stand < .45; mt.compose(b.set(e.p.x, e.p.y - s.stand * e.sz + .03, e.p.z), q0, sc.set(e.sz * (lg ? .2 : .22), 1, e.sz * (lg ? .52 : .22))); this.blob.setMatrixAt(bi++, mt); mt.compose(e.p, e.q, sc.setScalar(e.sz)); }
         if (s.head && gi < 36) for (const m of [1, -1]) { a.set(m * .0405, .0275, .4625).applyMatrix4(mt); this.gp.setXYZ(gi, a.x, a.y, a.z); this.gc.setXYZW(gi++, .55, 1, .75, 1.5 + e.n * 1.3); }
