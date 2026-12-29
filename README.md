@@ -53,6 +53,7 @@ Parked at Relay 1. Press E (B or Y in VR, Sub on a phone) beside it to get in or
 - **Day and night** take 16 minutes, and storms roll in now and then. Both follow the clock, so everyone sees the same sky.
 - **The Sunken City** lies on the left side of the Midwater. Its treasure chests refill every day. A moray guards it.
 - **Secret caves:** three, each with crystals by the entrance and a cosmetic inside.
+- **Radar:** an upgrade on the GEAR page. It shows secret caves and golden animals within 60, 130 or 300 m, with arrows for above and below. R hides it; in VR it sits on the right wrist.
 - **Camera:** P or the Photo button (right stick click in VR); V or Film records up to a minute on a screen. Photos hang in the pod and are kept in Settings, only in your browser.
 
 ## Rules

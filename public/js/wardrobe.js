@@ -1,8 +1,8 @@
 // Racks either side of the pod's mirror. Touch a cosmetic (or click it) to put it on or take it off.
 import * as THREE from '../lib/three.module.min.js';
-import { std, mergeGeos, M } from './util.js?v=f7fb287d38';
-import { COSMETICS, display, SECRET, unlocked } from './cosmetics.js?v=f7fb287d38';
-import { S } from './state.js?v=f7fb287d38';
+import { std, mergeGeos, M } from './util.js?v=120714004f';
+import { COSMETICS, display, SECRET, unlocked } from './cosmetics.js?v=120714004f';
+import { S } from './state.js?v=120714004f';
 
 const R = .125;
 export class Wardrobe {

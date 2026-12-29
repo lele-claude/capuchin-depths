@@ -1,10 +1,10 @@
 // Spawning, schooling, hunting and stealth for every animal.
 import * as THREE from '../lib/three.module.min.js';
-import { SPECIES } from './species.js?v=f7fb287d38';
-import { buildFish, paintFish, fishMaterial, LOD } from './fishgeo.js?v=f7fb287d38';
-import { height, sdf } from './world.js?v=f7fb287d38';
-import { pack, unpack } from './shared.js?v=f7fb287d38';
-import { clamp, lerp, smooth, rng, toMaps } from './util.js?v=f7fb287d38';
+import { SPECIES } from './species.js?v=120714004f';
+import { buildFish, paintFish, fishMaterial, LOD } from './fishgeo.js?v=120714004f';
+import { height, sdf } from './world.js?v=120714004f';
+import { pack, unpack } from './shared.js?v=120714004f';
+import { clamp, lerp, smooth, rng, toMaps } from './util.js?v=120714004f';
 
 const R = rng(2024), rr = (a, b) => a + (b - a) * R(), AREA = [, { z: [-16, -104], x: 46 }, { z: [-126, -238], x: 48 }, { z: [-290, -412], x: 56 }, { z: [-470, -598], x: 34 }], CEIL = [, -.5, -24, -96, -174];
 const a = new THREE.Vector3(), b = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), X = new THREE.Vector3(), Y = new THREE.Vector3(), mt = new THREE.Matrix4(), q0 = new THREE.Quaternion(), sc = new THREE.Vector3();
@@ -15,7 +15,7 @@ function painter() {
   const feed = w => { if (next < SPECIES.length) { const i = next++; w.job = i; w.postMessage(i); } else w.terminate(); };
   const out = SPECIES.map(() => { let r; const p = new Promise(q => r = q); return { p, r }; });
   const fail = w => { w.dead = true; w.terminate(); if (w.job !== undefined) out[w.job].r(null); if (ws.every(q => q.dead)) out.forEach(o => o.r(null)); };
-  try { for (let k = 0; k < n; k++) { const w = new Worker(new URL('./paint-worker.js?v=f7fb287d38', import.meta.url), { type: 'module' }); ws.push(w); w.onmessage = e => { if (e.data === 'up') up = true; else out[e.data.i].r(e.data.o); feed(w); }; w.onerror = () => fail(w); } } catch { out.forEach(o => o.r(null)); }
+  try { for (let k = 0; k < n; k++) { const w = new Worker(new URL('./paint-worker.js?v=120714004f', import.meta.url), { type: 'module' }); ws.push(w); w.onmessage = e => { if (e.data === 'up') up = true; else out[e.data.i].r(e.data.o); feed(w); }; w.onerror = () => fail(w); } } catch { out.forEach(o => o.r(null)); }
   setTimeout(() => { if (!up) { ws.forEach(w => w.terminate()); out.forEach(o => o.r(null)); } }, 6000);
   return async i => toMaps((await out[i].p) || here(i));
 }
@@ -40,15 +40,15 @@ export class Fauna {
   calm() { this.hunting = null; for (const e of this.all) if (e.s.see) { e.n = 0; e.st = 'idle'; e.op = 0; if (e.s.kind !== 'kraken') { this.place(e.s, e.p, 40); this.place(e.s, e.tgt); } else this.home(e); } }
   home(e) { const h = e.s.home; e.p.set(h.x, height(h.x, h.z) + h.lift[0] + 2, h.z); }
   // two golden animals are hiding somewhere at any time
-  gild() { const t = this.sp.filter(o => o.s.kind !== 'kraken'), o = t[Math.random() * t.length | 0], e = o.list[Math.random() * o.list.length | 0]; e.gold = true; e.spent = false; return e; }
+  gild() { const t = this.sp.filter(o => o.s.kind !== 'kraken'), o = t[Math.random() * t.length | 0], c = o.list.filter(e => !e.lead), e = c[Math.random() * c.length | 0]; e.gold = true; e.spent = false; return e; }
   ungild() { let n = 0; for (const e of this.all) if (e.gold && e.done) { e.gold = false; e.spent = true; n++; } if (this.mirrored) return; this.due = (this.due || 0) + n; this.gt = 60 + Math.random() * 120; }
   blocked(p, q) { for (let i = 1; i < 9; i++) { const t = i / 9; if (sdf(lerp(p.x, q.x, t), lerp(p.y, q.y, t), lerp(p.z, q.z, t)) < -.05) return true; } return false; }
   // tell the player it happened to, here or across the room
   emit(k, e, pl) { if (pl.id) this.out.push([pl.id, k, e.idx]); else this.events(k, e); }
   reach(e, s, p) { const d = e.p.distanceTo(p); return s.head ? Math.min(d, a.set(0, 0, e.sz * .45).applyQuaternion(e.q).add(e.p).distanceTo(p)) : d; }
   // captain: everything near anybody, for the others to mirror
-  snapshot(crew, me, v) { const ids = [me, ...crew.map(c => c.id)], L = this.all.filter(e => !e.lead && crew.some(c => this.reach(e, e.s, c.p) < (e.s.head ? 140 : 95))), ev = this.out; this.out = []; return { v, u: ids, b: pack(L, ids), ev }; }
-  mirror(d, me) { if (!d || typeof d.b !== 'string' || d.b.length > 11000 || !Array.isArray(d.u)) return; if (unpack(d.b, d.u, this.all, me, this.clock)) this.feed = this.clock; for (const x of Array.isArray(d.ev) ? d.ev.slice(0, 20) : []) if (x?.[0] === me && ['hunt', 'bite', 'strike', 'kill'].includes(x[1]) && this.all[x[2]]) this.events(x[1], this.all[x[2]]); }
+  snapshot(crew, me, v) { const ids = [me, ...crew.map(c => c.id)], L = this.all.filter(e => !e.lead && (e.gold || crew.some(c => this.reach(e, e.s, c.p) < (e.s.head ? 140 : 95)))), ev = this.out; this.out = []; return { v, u: ids, b: pack(L, ids), ev }; }
+  mirror(d, me) { if (!d || typeof d.b !== 'string' || d.b.length > 11000 || !Array.isArray(d.u)) return; if (unpack(d.b, d.u, this.all, me, this.clock)) { this.feed = this.clock; for (const e of this.all) if (e.gold && e.net?.at !== this.clock) e.gold = false; } /* the captain names every golden one */ for (const x of Array.isArray(d.ev) ? d.ev.slice(0, 20) : []) if (x?.[0] === me && ['hunt', 'bite', 'strike', 'kill'].includes(x[1]) && this.all[x[2]]) this.events(x[1], this.all[x[2]]); }
   get mirrored() { return this.clock - this.feed < 3; }
   follow(e, s, dt) {
     const m = e.net; if (!m || this.clock - m.at > 2) return; m.x += m.vx * m.sp * dt; m.y += m.vy * m.sp * dt; m.z += m.vz * m.sp * dt; b.set(m.x, m.y, m.z); if (b.distanceTo(e.p) > 14) e.p.copy(b); else e.p.lerp(b, 1 - Math.exp(-dt * 7));

@@ -1,11 +1,11 @@
 // The research pod on the beach: hull, furniture, self-view stand, hologram table and the lobby computer.
 import * as THREE from '../lib/three.module.min.js';
-import { std, mergeGeos, M, tube, makeMaps, fbm, noise, smooth, clamp } from './util.js?v=f7fb287d38';
-import { POD, solid, boxSolid } from './world.js?v=f7fb287d38';
-import { S, save, GEAR, found, open, pending } from './state.js?v=f7fb287d38';
-import { PAINTS } from './sub.js?v=f7fb287d38';
-import { COSMETICS, unlocked, toggled } from './cosmetics.js?v=f7fb287d38';
-import { SPECIES, SEAS, byId } from './species.js?v=f7fb287d38';
+import { std, mergeGeos, M, tube, makeMaps, fbm, noise, smooth, clamp } from './util.js?v=120714004f';
+import { POD, solid, boxSolid } from './world.js?v=120714004f';
+import { S, save, GEAR, found, open, pending } from './state.js?v=120714004f';
+import { PAINTS } from './sub.js?v=120714004f';
+import { COSMETICS, unlocked, toggled } from './cosmetics.js?v=120714004f';
+import { SPECIES, SEAS, byId } from './species.js?v=120714004f';
 
 const F = POD.floor;
 const hullT = makeMaps(512, 512, (u, v) => { const px = Math.min((u * 4) % 1, 1 - (u * 4) % 1), py = Math.min((v * 3) % 1, 1 - (v * 3) % 1), s = Math.min(smooth(0, .02, px), smooth(0, .02, py)), riv = smooth(.022, .012, Math.hypot(((u * 32) % 1 - .5) / 8, py - .045)) + smooth(.022, .012, Math.hypot(((v * 24) % 1 - .5) / 8, px - .045)), n = fbm(u * 5, v * 5, 5, 5), dirt = fbm(u * 3, v * 22, 4, 0) * .09, c = .9 - dirt - (1 - s) * .5 + (n - .5) * .1; return [c, c * .985, c * .95, 0, s * 1.1 + riv * .5 + n * .1]; }, { repeat: true, bump: 1 });
@@ -72,7 +72,7 @@ class Computer {
     if (pg === 'SUB PAINT') { if (o === 1 || o === 2) this.sel = o - 1; if (num >= 0) { S.paint[this.sel > 0 ? 1 : 0] = num; this.onChange(); } }
     if (pg === 'TURNING') { if (o) S.turn = ['SNAP', 'SMOOTH', 'OFF'][o - 1]; if (num >= 0) S.turnAmt = num; this.onChange(); }
     if (pg === 'DIVE MODE') { if (o === 1) S.mode = 'RESEARCH'; if (o === 2) S.mode = 'FREE'; if (num >= 1 && num <= 4) this.travel?.(num); this.onChange(); }
-    if (pg === 'GEAR') { const ks = Object.keys(GEAR); if (num >= 1 && num <= 4) { const g = ks[num - 1], c = GEAR[g].cost[S.gear[g]]; if (c === undefined) this.msg = g + ' IS MAXED OUT'; else if (S.points < c) this.msg = `NEED ${c - S.points} MORE POINTS`; else { S.points -= c; S.gear[g]++; this.msg = g + ' UPGRADED TO LEVEL ' + S.gear[g]; this.onChange(); } } }
+    if (pg === 'GEAR') { const ks = Object.keys(GEAR); if (num >= 1 && num <= ks.length) { const g = ks[num - 1], c = GEAR[g].cost[S.gear[g]]; if (c === undefined) this.msg = g + ' IS MAXED OUT'; else if (S.points < c) this.msg = `NEED ${c - S.points} MORE POINTS`; else { S.points -= c; S.gear[g]++; this.msg = g + ' UPGRADED TO LEVEL ' + S.gear[g]; this.onChange(); } } }
     if (pg === 'RESEARCH') { if (num >= 1 && num <= 4) { this.sel = num - 1; this.item = 0; } const L = SPECIES.filter(s => s.zone === this.sel + 1); if (k === 'ENTER') this.item = ((this.item || 0) + 1) % L.length; if (k === 'DELETE') this.item = ((this.item || 0) + L.length - 1) % L.length; }
     if (pg === 'SETTINGS') { if (num >= 0) S.vol = num; if (o === 1) S.scares = !S.scares; if (o === 2) S.legs = !S.legs; if (o === 3 && this.wipe) { S.points = 0; S.log = {}; for (const g in S.gear) S.gear[g] = 0; this.msg = 'RESEARCH ERASED'; this.wipe = 0; } else if (o === 3) { this.wipe = 1; this.msg = 'PRESS OPT 3 AGAIN TO ERASE ALL RESEARCH'; } else this.wipe = 0; this.onChange(); }
     save();
