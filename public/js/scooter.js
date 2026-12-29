@@ -1,6 +1,6 @@
 // The sea scooter model: held by its two handles, nose towards -Z.
 import * as THREE from '../lib/three.module.min.js';
-import { std, mergeGeos, tube, M } from './util.js?v=1a0b5d5c42';
+import { std, mergeGeos, tube, M } from './util.js?v=2c0b1f7479';
 
 export const SPEED = [5.4, 6.6, 7.8, 9], QUIET = [2, 2, 1, .5]; // by upgrade level; anything over 1 carries to monsters
 export const SIZE = .8, GRIP = .165 * SIZE; // handles sit this far either side of the middle

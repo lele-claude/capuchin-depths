@@ -1,7 +1,7 @@
 // Photos (everywhere) and video (on screens), an album in this browser, and a board of prints in the pod.
 import * as THREE from '../lib/three.module.min.js';
-import { std, mergeGeos, M } from './util.js?v=1a0b5d5c42';
-import { audioGraph } from './audio.js?v=1a0b5d5c42';
+import { std, mergeGeos, M } from './util.js?v=2c0b1f7479';
+import { audioGraph } from './audio.js?v=2c0b1f7479';
 const KEY = 'capuchin-depths-photos', OLD = 'monkey-fathoms-photos', W = 640, H = 360, KEEP = 12;
 export class Camera {
   constructor(R, scene, at) {

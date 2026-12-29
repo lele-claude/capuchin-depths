@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-v="1a0b5d5c42"><head><meta charset="utf-8">
+<html lang="en" data-v="2c0b1f7479"><head><meta charset="utf-8">
 <title>Capuchin Depths</title>
 <link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#04262a"><meta name="description" content="A deep-sea research game for VR, computers and phones. You are a capuchin. The bottom is not friendly."><link rel="icon" href="./icons/icon-192.png"><link rel="apple-touch-icon" href="./icons/icon-192.png">
 <meta name="claude:search" content="A first-person 3D ocean research game. You play a capuchin monkey who leaves a beach research pod, swims through three seas that get scarier with depth, and scans fish, sharks and monsters such as an anglerfish, goblin shark and the kraken. Arm-swing movement in VR, or mouse, keyboard and touch. Has multiplayer lobbies joined from a computer you type on.">
@@ -36,7 +36,7 @@ body:not(.ready) .wait,.ready #loading{display:none}#loading{max-width:460px}#lo
 </head><body>
 <script>
 // Browsers keep old copies of game files for a while. If a newer release is out, fetch the page afresh, once.
-{ const PAGE = '1a0b5d5c42', q = new URLSearchParams(location.search); if (!window.claude && /^http/.test(location.protocol)) fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const v = t.trim(); if (/^\w{10}$/.test(v) && v !== PAGE && q.get('u') !== v && !document.body.classList.contains('playing')) { q.set('u', v); location.replace(location.pathname + '?' + q); } }).catch(() => { }); }
+{ const PAGE = '2c0b1f7479', q = new URLSearchParams(location.search); if (!window.claude && /^http/.test(location.protocol)) fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const v = t.trim(); if (/^\w{10}$/.test(v) && v !== PAGE && q.get('u') !== v && !document.body.classList.contains('playing')) { q.set('u', v); location.replace(location.pathname + '?' + q); } }).catch(() => { }); }
 </script>
 <div id="view"></div><div id="flash"></div>
 <main id="home"><h1>Capuchin Depths</h1>
@@ -64,4 +64,4 @@ body:not(.ready) .wait,.ready #loading{display:none}#loading{max-width:460px}#lo
 <h3>Submarine paint</h3><p>Hull</p><div class="sw" id="paint0"></div><p>Trim</p><div class="sw" id="paint1"></div>
 <h3>Photos and video</h3><p id="albumN"></p><div id="album"></div><div id="film" hidden><video id="filmV" controls playsinline></video><a id="filmA">Save video</a></div>
 <h3>Cosmetics</h3><label><input id="legs" type="checkbox"> Legs</label><div id="wear"></div><button id="panelX">Done</button></section></div>
-<script type="module" src="./js/main.js?v=1a0b5d5c42"></script></body></html>
+<script type="module" src="./js/main.js?v=2c0b1f7479"></script></body></html>

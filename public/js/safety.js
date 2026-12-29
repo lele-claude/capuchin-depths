@@ -1,6 +1,6 @@
 // Reporting and blocking. A blocked player is never shown or heard again on this device.
 // Players are recognised by a random tag each game makes for itself; it says nothing about who they are.
-import { S, save } from './state.js?v=1a0b5d5c42';
+import { S, save } from './state.js?v=2c0b1f7479';
 // Where reports go: a Google Form with one paragraph question. {url: 'https://docs.google.com/forms/d/e/.../formResponse', field: 'entry.123'}
 // While this is null, reports are only kept on the player's own device, and the game says so.
 export const FORM = null;
