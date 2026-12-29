@@ -1,21 +1,25 @@
 // Game loop: input (VR hands, mouse + keyboard, touch), movement, scanning, danger and the HUD.
 import * as THREE from '../lib/three.module.min.js';
-import { buildWorld, height, push, sdf, POD, hullSolid } from './world.js';
-import { buildPod, inPod } from './pod.js';
-import { Fauna } from './fauna.js';
-import { Monkey, label } from './monkey.js';
-import { Net, UID } from './net.js';
-import { Voice } from './voice.js';
-import { S, save, pending, pendingGold, open, depthLimit, lockedSea, upload, found } from './state.js';
-import { SPECIES, SEAS } from './species.js';
-import { Aquarium } from './aquarium.js';
-import { uBark } from './jasmine.js';
-import { Wardrobe } from './wardrobe.js';
-import { ScooterModel, SPEED, QUIET, GRIP, SIZE } from './scooter.js';
-import { Submarine, SubModel, HULL, SEATS, PAINTS } from './sub.js';
-import { COSMETICS } from './cosmetics.js';
-import { startAudio, setVolume, mix, sfx } from './audio.js';
-import { clamp, lerp, smooth, std, mergeGeos, M } from './util.js';
+import { buildWorld, height, push, sdf, POD, hullSolid } from './world.js?v=b50d6baa63';
+import { buildPod, inPod } from './pod.js?v=b50d6baa63';
+import { Fauna } from './fauna.js?v=b50d6baa63';
+import { Monkey, label } from './monkey.js?v=b50d6baa63';
+import { Net, UID } from './net.js?v=b50d6baa63';
+import { Voice } from './voice.js?v=b50d6baa63';
+import { S, save, pending, pendingGold, open, depthLimit, lockedSea, upload, found } from './state.js?v=b50d6baa63';
+import { SPECIES, SEAS } from './species.js?v=b50d6baa63';
+import { Aquarium } from './aquarium.js?v=b50d6baa63';
+import { uBark } from './jasmine.js?v=b50d6baa63';
+import { Wardrobe } from './wardrobe.js?v=b50d6baa63';
+import { ScooterModel, SPEED, QUIET, GRIP, SIZE } from './scooter.js?v=b50d6baa63';
+import { Submarine, SubModel, HULL, SEATS, PAINTS } from './sub.js?v=b50d6baa63';
+import { COSMETICS } from './cosmetics.js?v=b50d6baa63';
+import { startAudio, setVolume, mix, sfx } from './audio.js?v=b50d6baa63';
+import { clamp, lerp, smooth, std, mergeGeos, M } from './util.js?v=b50d6baa63';
+
+// Stop if this script and the page around it come from different releases; a fresh page fixes it.
+const VERSION = 'b50d6baa63';
+if (document.documentElement.dataset.v !== VERSION && !window.claude) { const q = new URLSearchParams(location.search); if (q.get('u') !== VERSION + 'x') { q.set('u', VERSION + 'x'); location.replace(location.pathname + '?' + q); throw new Error('Reloading for the new version'); } }
 
 const $ = id => document.getElementById(id), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion();
 const touch = matchMedia('(pointer:coarse)').matches;
@@ -40,7 +44,7 @@ const veil = new THREE.Mesh(new THREE.SphereGeometry(.12, 24, 16), new THREE.Sha
 // text panels for the headset: messages in front of you, dive computer on the left wrist
 const panel = (w, h, W, Hh) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(W, Hh), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false, toneMapped: false })); m.renderOrder = 30; return { x: c.getContext('2d'), t, m, w, h }; };
 const msg3 = panel(1024, 256, .9, .225); msg3.m.visible = false; scene.add(msg3.m); const wrist = panel(320, 224, .1, .07); wrist.m.material.depthTest = true; wrist.m.renderOrder = 0;
-const micP = panel(320, 96, .2, .06); micP.m.position.set(-.36, -.3, -.95); micP.m.visible = false; cam.add(micP.m); const watch = new THREE.Group(); watch.scale.setScalar(.78); { const g = mergeGeos([[new THREE.BoxGeometry(.112, .082, .014), M(0, 0, -.008), 0x20262a], [new THREE.TorusGeometry(.029, .006, 8, 28), M(0, 0, -.034, 0, Math.PI / 2, 0, 1, 1, 1.6), 0x20262a]]); watch.add(new THREE.Mesh(g, std({ vertexColors: true, roughness: .4 })), wrist.m); } scene.add(watch);
+const micP = panel(640, 96, .4, .06); micP.m.position.set(-.26, -.3, -.95); micP.m.visible = false; cam.add(micP.m); const watch = new THREE.Group(); watch.scale.setScalar(.78); { const g = mergeGeos([[new THREE.BoxGeometry(.112, .082, .014), M(0, 0, -.008), 0x20262a], [new THREE.TorusGeometry(.029, .006, 8, 28), M(0, 0, -.034, 0, Math.PI / 2, 0, 1, 1, 1.6), 0x20262a]]); watch.add(new THREE.Mesh(g, std({ vertexColors: true, roughness: .4 })), wrist.m); } scene.add(watch);
 const gun = new THREE.Mesh(mergeGeos([[new THREE.CylinderGeometry(.012, .015, .07, 14), M(.03, 0, .035, Math.PI / 2), 0x20262a], [new THREE.TorusGeometry(.013, .003, 8, 20), M(.03, 0, 0), 0x53d6e8], [new THREE.TorusGeometry(.028, .006, 8, 28), M(0, 0, .06, 0, 0, 0, 1, 1, 1.8), 0x20262a]]), std({ vertexColors: true, roughness: .35, metalness: .3 })); scene.add(gun);
 // bubbles
 const BN = 90, bub = { p: new Float32Array(BN * 3), v: new Float32Array(BN), s: new Float32Array(BN), i: 0 }, bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.BufferAttribute(bub.p, 3)); bg.setAttribute('s', new THREE.BufferAttribute(bub.s, 1)); const bm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { px: { value: 900 }, l: { value: 1 } }, vertexShader: 'attribute float s; uniform float px; varying float a; void main(){ vec4 q=viewMatrix*vec4(position,1.); gl_Position=projectionMatrix*q; gl_PointSize=min(px*s/max(-q.z,.1),60.); a=step(.0005,s)*smoothstep(.1,.35,-q.z); }', fragmentShader: 'varying float a; uniform float l; void main(){ vec2 u=gl_PointCoord*2.-1.; float r=length(u); if(r>1.) discard; float e=smoothstep(.55,.95,r)*.55+.08+smoothstep(.35,.1,length(u-vec2(-.35,-.4)))*.8; gl_FragColor=vec4(vec3(.75,.95,1.)*l,e*a); }' }); const bubs = new THREE.Points(bg, bm); bubs.frustumCulled = false; bubs.renderOrder = 6; scene.add(bubs);
@@ -76,10 +80,12 @@ const buzz = (h, a, ms) => { try { h.gp?.hapticActuators?.[0]?.pulse(a, ms); } c
 /* ---------- settings panel (screen play) and quick volume (VR) ---------- */
 const voice = new Voice(); async function toggleVoice() { startAudio(); if (voice.on) voice.disable(); else await voice.enable(); S.voice = voice.on; save(); panelSync(); if (pod?.computer) pod.computer.dirty = true; if (playing) say(voice.on ? 'Voice chat on' : 'Voice chat off', voice.on ? 'Everyone nearby in your room can hear you.' : voice.status, 3); }
 // microphone badge, bottom left: off, muted, or live (glows while you talk)
-const micText = () => voice.busy ? 'Starting' : !voice.on ? 'Voice off' : voice.muted ? 'Muted' : 'Mic on';
+const micText = () => voice.busy ? 'Starting' : !voice.on ? 'Voice off' : voice.muted ? 'Muted' : 'Mic on' + (net?.room ? ears() ? `, ${ears()} can hear` : ', nobody on voice yet' : '');
+const ears = () => [...voice.calls.values()].filter(c => c.src).length;
 async function micKey() { if (!voice.on) { await toggleVoice(); return; } voice.mute(!voice.muted); voice.muted ? sfx.no() : sfx.equip(); micBadge(); }
+let inviteAt = 0; const invited = new Set(); function voiceInvite() { if (voice.on || voice.busy || dead || toastT > 0 || time < inviteAt) return; const p = [...net.peers.values()].find(q => q.x && !invited.has(q.x)); if (!p) return; invited.add(p.x); inviteAt = time + 45; say(`${p.name} is on voice chat`, R.xr.isPresenting ? 'Click the left stick to hear them and talk.' : touch ? 'Tap the microphone to hear them and talk.' : 'Press M to hear them and talk.', 5); }
 let micSeen = ''; function micBadge() { const live = voice.on && !voice.muted, talk = live && voice.me > .16, k = micText() + talk; if (k === micSeen) return; micSeen = k; const b = $('mic'); b.className = 'hud ' + (live ? talk ? 'live talk' : 'live' : 'quiet'); $('micT').textContent = micText(); b.ariaLabel = `${micText()}. ${live ? 'Mute' : voice.on ? 'Unmute' : 'Turn voice on'}`;
-  const { x, w, h } = micP, c = live ? talk ? '#5dffa9' : '#e9f3ee' : '#ff7a66'; x.clearRect(0, 0, w, h); x.fillStyle = 'rgba(4,38,40,.72)'; x.beginPath(); x.roundRect(2, 2, w - 4, h - 4, 30); x.fill(); x.strokeStyle = x.fillStyle = c; x.lineWidth = 6; x.lineCap = 'round'; x.beginPath(); x.roundRect(36, 18, 20, 36, 10); x.fill(); x.beginPath(); x.arc(46, 42, 20, .15, Math.PI - .15); x.moveTo(46, 62); x.lineTo(46, 74); x.stroke(); if (!live) { x.strokeStyle = '#06201f'; x.lineWidth = 13; x.beginPath(); x.moveTo(24, 20); x.lineTo(70, 74); x.stroke(); x.strokeStyle = c; x.lineWidth = 6; x.stroke(); } x.font = '700 40px "Chakra Petch",sans-serif'; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillText(micText(), 90, 50); micP.t.needsUpdate = true; }
+  const { x, w, h } = micP, c = live ? talk ? '#5dffa9' : '#e9f3ee' : '#ff7a66'; x.clearRect(0, 0, w, h); x.fillStyle = 'rgba(4,38,40,.72)'; x.beginPath(); x.font = '700 40px "Chakra Petch",sans-serif'; x.roundRect(2, 2, Math.min(w - 4, 116 + x.measureText(micText()).width), h - 4, 30); x.fill(); x.strokeStyle = x.fillStyle = c; x.lineWidth = 6; x.lineCap = 'round'; x.beginPath(); x.roundRect(36, 18, 20, 36, 10); x.fill(); x.beginPath(); x.arc(46, 42, 20, .15, Math.PI - .15); x.moveTo(46, 62); x.lineTo(46, 74); x.stroke(); if (!live) { x.strokeStyle = '#06201f'; x.lineWidth = 13; x.beginPath(); x.moveTo(24, 20); x.lineTo(70, 74); x.stroke(); x.strokeStyle = c; x.lineWidth = 6; x.stroke(); } x.font = '700 40px "Chakra Petch",sans-serif'; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillText(micText(), 90, 50); micP.t.needsUpdate = true; }
 let menu = false; const panelSync = () => { $('vol').value = S.vol; $('volN').textContent = S.vol ? S.vol + ' of 9' : 'Muted'; $('scares').checked = S.scares; $('mouse').value = S.mouse; $('voice').checked = voice.on || voice.busy; [0, 1].forEach(i => [...$('paint' + i).children].forEach((b, k) => b.ariaPressed = S.paint[i] === k)); document.querySelectorAll('#wear input').forEach((b, i) => b.checked = !!(S.wear >> i & 1)); };
 const openMenu = v => { if (menu === v) return; menu = v; $('panel').hidden = !v; for (const k in K) K[k] = 0; scanBtn = false; upBtn = 0; stick.set(0, 0, 0); if (v) { panelSync(); document.exitPointerLock?.(); $('vol').focus(); } else { $('gear').focus({ preventScroll: true }); $('gear').blur(); } };
 $('wear').append(...COSMETICS.map((c, i) => { const l = document.createElement('label'), b = document.createElement('input'); b.type = 'checkbox'; b.id = 'wear' + i; b.onchange = () => { S.wear ^= 1 << i; changed(); }; l.append(b, c); return l; }));
@@ -301,7 +307,7 @@ function frame(now, xf) {
   if (P.under && !inSub && Math.random() < dt * .7) bubble(t1.copy(headW.p).addScaledVector(fwd, .22).add(t2.set(0, -.12, 0)), 4, .05); for (let i = 0; i < BN; i++) if (bub.s[i] > 0) { bub.p[i * 3 + 1] += bub.v[i] * dt; bub.p[i * 3] += Math.sin(time * 5 + i) * dt * .08; if (bub.p[i * 3 + 1] > -.02) bub.s[i] = 0; } bg.attributes.position.needsUpdate = bg.attributes.s.needsUpdate = true; bm.uniforms.px.value = px; bm.uniforms.l.value = clamp(1.1 - dk * .85, .15, 1);
   if (!dead) veilK = Math.max(0, veilK - dt * 1.3); const u = veil.material.uniforms; u.full.value = veilK; const hurt = P.hp < 60 ? (60 - P.hp) / 60 : 0; u.edge.value = Math.max(hurt * .8, mood > .25 ? (mood - .25) * (.75 + .25 * Math.sin(time * 9)) : 0); if (veilK > .01) u.c.value.copy(flash); else u.c.value.setRGB(hurt * .35, 0, 0); veil.visible = veilK > .005 || u.edge.value > .01;
   toastT -= dt; if (toastT < 0) $('toast').classList.remove('on'); msg3.m.visible = xr && toastT > 0; if (msg3.m.visible) { t1.copy(headW.p).addScaledVector(fwd, 1.25).add(t2.set(0, -.12, 0)); msg3.m.position.lerp(t1, msg3.m.position.distanceTo(t1) > 3 ? 1 : Math.min(1, dt * 5)); msg3.m.lookAt(headW.p); msg3.m.material.opacity = clamp(toastT * 2); }
-  if ((hudT -= dt) < 0) { hudT = .2; hud(); micBadge(); } micP.m.visible = xr; if (xr) { const c = !!H[0].gp?.buttons[3]?.pressed; if (c && !P.mDown) micKey(); P.mDown = c; } mix(dt, { under: P.under, depth: Math.max(0, -y), z: headW.p.z, speed: P.speed, notice: mood, scan: mix.scan || 0, motor: ride ? others.get(ride.id)?.sv?.[5] || 0 : inSub ? sub.power : -1, scoot: scoot.on ? scoot.power : -1 }); R.render(scene, cam);
+  if ((hudT -= dt) < 0) { hudT = .2; hud(); micBadge(); voiceInvite(); } micP.m.visible = xr; if (xr) { const c = !!H[0].gp?.buttons[3]?.pressed; if (c && !P.mDown) micKey(); P.mDown = c; } mix(dt, { under: P.under, depth: Math.max(0, -y), z: headW.p.z, speed: P.speed, notice: mood, scan: mix.scan || 0, motor: ride ? others.get(ride.id)?.sv?.[5] || 0 : inSub ? sub.power : -1, scoot: scoot.on ? scoot.power : -1 }); R.render(scene, cam);
 }
 boot().catch(e => { console.error(e); $('load').textContent = 'The game could not start: ' + e.message; });
 if (new URLSearchParams(location.search).has('debug')) window.G = { P, S, H, rig, headW, moveHead, V, get fauna() { return fauna; }, step: () => frame(last + 33), get pod() { return pod; }, get sub() { return sub; }, get wardrobe() { return wardrobe; }, scoot, board, voice, onEvent, get ride() { return ride; }, get dead() { return dead; }, jas, get tank() { return tank; }, help, seaOf: zone, pendingGold, get net() { return net; }, R, cam, scene, pending, travel, K, scan, others, set scanBtn(v) { scanBtn = v; }, play, setTyping, height, sdf };

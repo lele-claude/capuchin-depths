@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "description": "A WebXR deep-sea research game. You are a capuchin.",
-  "scripts": { "start": "node server.mjs" },
+  "scripts": { "start": "node server.mjs", "stamp": "node stamp.mjs" },
   "engines": { "node": ">=18" },
   "dependencies": { "ws": "^8.18.0" }
 }

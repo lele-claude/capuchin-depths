@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en" data-v="b50d6baa63"><head><meta charset="utf-8">
 <title>Monkey Fathoms</title>
 <meta name="claude:search" content="A first-person 3D ocean research game. You play a capuchin monkey who leaves a beach research pod, swims through three seas that get scarier with depth, and scans fish, sharks and monsters such as an anglerfish, goblin shark and the kraken. Arm-swing movement in VR, or mouse, keyboard and touch. Has multiplayer lobbies joined from a computer you type on.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
@@ -32,6 +32,10 @@ body:not(.ready) .wait,.ready #loading{display:none}#loading{max-width:460px}#lo
 .touch #panel .desk,.touch .desk{display:none}body:not(.touch) .tch{display:none}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head><body>
+<script>
+// Browsers keep old copies of game files for a while. If a newer release is out, fetch the page afresh, once.
+{ const PAGE = 'b50d6baa63', q = new URLSearchParams(location.search); if (!window.claude && /^http/.test(location.protocol)) fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const v = t.trim(); if (/^\w{10}$/.test(v) && v !== PAGE && q.get('u') !== v && !document.body.classList.contains('playing')) { q.set('u', v); location.replace(location.pathname + '?' + q); } }).catch(() => { }); }
+</script>
 <div id="view"></div><div id="flash"></div>
 <main id="home"><h1>Monkey Fathoms</h1>
 <p>You are a capuchin with a beach lab and a scanner. Swim out, log what lives there, and go deeper. The shallows are friendly. The bottom is not.</p>
@@ -51,4 +55,4 @@ body:not(.ready) .wait,.ready #loading{display:none}#loading{max-width:460px}#lo
 <label><input id="voice" type="checkbox"> Voice chat</label><p id="voiceS"></p><div id="talk"></div>
 <h3>Submarine paint</h3><p>Hull</p><div class="sw" id="paint0"></div><p>Trim</p><div class="sw" id="paint1"></div>
 <h3>Cosmetics</h3><div id="wear"></div><button id="panelX">Done</button></section></div>
-<script type="module" src="./js/main.js"></script></body></html>
+<script type="module" src="./js/main.js?v=b50d6baa63"></script></body></html>

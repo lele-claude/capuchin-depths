@@ -58,6 +58,10 @@ Parked at Relay 1. Press E (B or Y in VR, Sub on a phone) beside it to get in or
 - Jasmine barks at dangerous animals before you can see them, from the side they are on, and yips when she smells gold.
 - Shallows: nothing hurts you. Midwater: sharks bite, about three bites kills. Abyss: if a monster fully notices you, it kills you. Lamp off, slow movement, distance and rocks all keep you hidden.
 
+## Releasing a change
+
+Run `npm run stamp` before committing. It gives every file the same version, and open pages reload themselves when a newer one is out.
+
 ## Good to know
 
 - With direct rooms, the first player in a room hosts it, and the host and guests can technically see each other's IP address. If the host leaves, the others reopen the room by themselves. Some strict school or work networks block direct connections; a Node server avoids both.

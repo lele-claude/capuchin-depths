@@ -1,7 +1,7 @@
 // Proximity voice chat, in private and public rooms. Off until the player turns it on, and anyone can be silenced.
 // Sound travels directly between the players.
-import { audioGraph } from './audio.js';
-import { loadPeer } from './p2p.js';
+import { audioGraph } from './audio.js?v=b50d6baa63';
+import { loadPeer } from './p2p.js?v=b50d6baa63';
 export class Voice {
   constructor() { this.on = false; this.status = 'Voice is off.'; this.id = null; this.calls = new Map(); this.wait = new Map(); this.level = new Map(); this.muted = false; this.silenced = new Set(); this.me = 0; }
   mute(v) { this.muted = v; this.mic?.getAudioTracks().forEach(t => t.enabled = !v); }
