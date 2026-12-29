@@ -1,8 +1,8 @@
 // The submarine: hull, cockpit, brick-by-brick rebuild and explosion. Driving lives in main.js.
 // Local space: origin at the pilot's head, nose towards -Z.
 import * as THREE from '../lib/three.module.min.js';
-import { std, mergeGeos, makeMaps, tube, M, clamp, lerp, smooth, rng, fbm } from './util.js?v=506132d0f5';
-import { curve } from './fishgeo.js?v=506132d0f5';
+import { std, mergeGeos, makeMaps, tube, M, clamp, lerp, smooth, rng, fbm } from './util.js?v=12708e532f';
+import { curve } from './fishgeo.js?v=12708e532f';
 
 export const PAINTS = [['Yellow', 0xf2b01e], ['Orange', 0xe2571e], ['Red', 0xc41f2a], ['Pink', 0xf078b4], ['Purple', 0x6b3fb8], ['Blue', 0x1f63c9], ['Teal', 0x18a39b], ['Green', 0x3f9a3a], ['White', 0xe9ece8], ['Black', 0x1b1e22]];
 export const SEATS = [[-.64, -.06, .1], [.64, -.06, .1]]; // passengers, either side of the pilot
