@@ -45,7 +45,7 @@ Parked at Relay 1. Press E (B or Y in VR, Sub on a phone) beside it to get in or
 
 - **Ride along:** get close to a friend's submarine while they drive and press E (B or Y in VR). Two passengers fit.
 - **Revive:** when you go down in a room, friends have 25 seconds to reach you. Hold E, hold Revive on a phone, or keep a hand on them in VR, for 3 seconds. A revived player keeps their data.
-- **Voice chat:** off until you turn it on in Settings or on the VOICE page. It is by distance, works only in rooms with a private code, and connects players directly. It needs https and a microphone.
+- **Voice chat:** off until you turn it on in Settings or on the VOICE page. It is by distance, works in private and public rooms, and connects players directly. The badge at the bottom left shows whether you are muted: M, a tap on it, or a click of the left stick in VR switches. Settings has a Mute button for each other player. It needs https and a microphone.
 - **Paint:** pick hull and trim colours on the SUB PAINT page or in Settings.
 
 ## Rules
