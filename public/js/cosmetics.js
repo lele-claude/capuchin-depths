@@ -1,9 +1,13 @@
 // Wearables. Each is a bit in S.wear, so an outfit travels to other players as one small number.
 import * as THREE from '../lib/three.module.min.js';
-import { jasmine } from './jasmine.js?v=0334a2ba81';
-import { std, mergeGeos, M, tube, lerp, smooth, fbm } from './util.js?v=0334a2ba81';
+import { jasmine, helmet } from './jasmine.js?v=007f1bb90a';
+import { wet, std, mergeGeos, M, tube, lerp, smooth, fbm } from './util.js?v=007f1bb90a';
 
-export const COSMETICS = ['Glasses', 'Wizard hat', 'Scarf', 'Pickle', 'Octopus buddy', 'Jasmine Shoulder Bud'];
+export const COSMETICS = ['Glasses', 'Wizard hat', 'Scarf', 'Pickle', 'Octopus buddy', 'Jasmine Shoulder Bud', 'Pirate hat', 'Royal crown', 'Glowing halo'];
+export const SECRET = 6; // from here on, hidden in the caves
+export const unlocked = (i, found) => i < SECRET || !!(found >> (i - SECRET) & 1);
+const HATS = 2 | 64 | 128 | 256; // one at a time
+export const toggled = (w, i) => w >> i & 1 ? w & ~(1 << i) : (HATS >> i & 1 ? w & ~HATS : w) | 1 << i;
 export const wearBits = x => Number.isInteger(x) ? x & (1 << COSMETICS.length) - 1 : 0;
 const tint = (g, fn) => { const P = g.attributes.position, c = []; for (let i = 0; i < P.count; i++) c.push(...fn(P.getX(i), P.getY(i), P.getZ(i))); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); return g; };
 
@@ -58,21 +62,31 @@ function octopus() {
   L.push([tube([[-.0075, .0315, -.0375, .0013], [0, .028, -.039, .0015], [.0075, .0315, -.0375, .0013]], 6, 4), null, 0x4a0f12]); return mergeGeos(L);
 }
 
+function pirate() {
+  const L = [], felt = (x, y, z) => { const n = .7 + fbm(x * 60 + 9, y * 60 + z * 50 + 9, 3) * .6; return [.022 * n, .02 * n, .026 * n]; }, dome = new THREE.SphereGeometry(.108, 36, 18, 0, 6.2832, 0, 1.6).scale(1, .82, 1); L.push([tint(dome, felt)]);
+  const up = a => Math.pow(Math.abs(Math.cos(a * 1.5 + Math.PI / 4 + .785)), .8); for (const s of [0, 1]) { const g = new THREE.RingGeometry(.1, .2, 90, 8).rotateX(-Math.PI / 2 * (s ? -1 : 1)), P = g.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), a = Math.atan2(x, -z), r = Math.hypot(x, z), t = (r - .1) / .1, k = up(a), R = .1 + t * (.1 - .085 * k); P.setXYZ(i, Math.sin(a) * R, t * t * .1 * k + (s ? 0 : .003), -Math.cos(a) * R); } g.computeVertexNormals(); L.push([tint(g, felt)]); }
+  const trim = []; for (let i = 0; i <= 72; i++) { const a = i / 72 * 6.2832, k = up(a), R = .1 + (.1 - .085 * k); trim.push([Math.sin(a) * R, .1 * k + .003, -Math.cos(a) * R, .0035]); } L.push([tube(trim, 6, 1), null, 0xd9a63a]);
+  L.push([new THREE.SphereGeometry(.021, 16, 12), M(0, .062, -.124, 0, 0, 0, 1, .95, .5), 0xf2eee0], [new THREE.BoxGeometry(.021, .013, .01), M(0, .043, -.123), 0xf2eee0]); for (const s of [1, -1]) L.push([new THREE.SphereGeometry(.0052, 8, 6), M(s * .008, .062, -.134), 0x0a0a0c], [new THREE.CapsuleGeometry(.0034, .056, 4, 8), M(0, .036, -.122, 0, 0, s * 1.05), 0xf2eee0]); L.push([tube([[.09, .04, .03, .004], [.15, .1, .07, .013], [.17, .16, .13, .012], [.14, .17, .19, .002]], 8, 5), null, 0xb5231c]); return mergeGeos(L);
+}
+function crown() { const L = [], G = 0xf0b92e, ring = new THREE.CylinderGeometry(.104, .098, .036, 48, 1, true); L.push([ring, null, G], [ring.clone().scale(.95, 1, .95), null, 0x9c6f14], [new THREE.TorusGeometry(.1, .006, 8, 48).rotateX(Math.PI / 2), M(0, -.018, 0), G], [new THREE.TorusGeometry(.106, .005, 8, 48).rotateX(Math.PI / 2), M(0, .017, 0), G]); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, x = Math.sin(a) * .106, z = -Math.cos(a) * .106, t = i % 2; L.push([new THREE.ConeGeometry(.024, t ? .05 : .075, 4), M(x, t ? .04 : .052, z, 0, -a, 0, 1, 1, .35), G], [new THREE.SphereGeometry(t ? .008 : .011, 12, 8), M(x * 1.02, t ? .067 : .093, z * 1.02), t ? 0xfff3d0 : [0xd81f3a, 0x1f63e0, 0x1fae5a, 0xb03fe0][i / 2]], [new THREE.OctahedronGeometry(.011, 0), M(x * 1.02, 0, z * 1.02), t ? 0x3fd0ff : 0xe0253f]); } L.push([new THREE.SphereGeometry(.097, 28, 14, 0, 6.2832, 0, 1.55).scale(1, .5, 1), M(0, -.005, 0), 0x6a1230]); return mergeGeos(L); }
+const halo = () => mergeGeos([[new THREE.TorusGeometry(.098, .011, 14, 60).rotateX(Math.PI / 2), null, 0xffffff], ...Array.from({ length: 10 }, (_, i) => [new THREE.OctahedronGeometry(.0085, 0), M(Math.cos(i * .628) * .128, .012 * Math.sin(i * 2.1), Math.sin(i * .628) * .128), 0xffffff])]);
 let A; const assets = () => A || (A = {
   geo: [glasses, hat, scarf, pickle, octopus].map(f => f()), lens: lenses(),
   mat: [std({ vertexColors: true, roughness: .25, metalness: .3 }), std({ vertexColors: true, roughness: .8, side: THREE.DoubleSide }), std({ vertexColors: true, roughness: .95 }), std({ vertexColors: true, roughness: .22 }),
     std({ vertexColors: true, roughness: .28 }, { key: 'octo', vert: '{ float g=smoothstep(.03,.1,length(position.xz))*smoothstep(.02,-.03,position.y); transformed.x+=sin(uTime*2.1+position.z*50.)*.006*g; transformed.z+=cos(uTime*1.7+position.x*50.)*.006*g; float b=smoothstep(.01,.05,position.y); transformed.y+=sin(uTime*2.4)*.0025*b; transformed.xz*=1.-sin(uTime*2.4)*.03*b; }' })],
+  extra: [pirate(), crown(), halo()], xmat: [std({ vertexColors: true, roughness: .85, side: THREE.DoubleSide }), std({ vertexColors: true, roughness: .22, metalness: .7, side: THREE.DoubleSide }), wet(new THREE.MeshBasicMaterial({ color: new THREE.Color(1.1, 2.1, 1.9) }))],
   glass: std({ color: 0xcfe9ff, transparent: true, opacity: .16, roughness: .05, depthWrite: false })
 });
 // A shop-window copy of one item, centred and scaled to fit
 export function display(i, size) {
-  const a = assets(), g = new THREE.Group(), o = new THREE.Group(); o.add(i < 5 ? new THREE.Mesh(a.geo[i], a.mat[i]) : jasmine()); if (!i) o.add(new THREE.Mesh(a.lens, a.glass));
+  const a = assets(), g = new THREE.Group(), o = new THREE.Group(); o.add(i < 5 ? new THREE.Mesh(a.geo[i], a.mat[i]) : i === 5 ? jasmine() : new THREE.Mesh(a.extra[i - 6], a.xmat[i - 6])); if (!i) o.add(new THREE.Mesh(a.lens, a.glass));
   const b = new THREE.Box3().setFromObject(o), c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3()); o.position.copy(c).negate(); g.add(o); g.scale.setScalar(size / Math.max(s.x, s.y, s.z * .6)); if (i === 5) { g.rotation.y = .7; const w = new THREE.Group(); w.add(g); return w; } if (i === 3) g.rotation.x = .25; return g;
 }
 // Puts everything on a monkey, hidden; returns a function that shows the chosen ones. Your own head items stay hidden from your own eyes.
 export function dress(head, torso, self) {
   const a = assets(), at = [head, head, torso, head, torso], items = a.geo.map((g, i) => { const o = new THREE.Group(), m = new THREE.Mesh(g, a.mat[i]); o.add(m); if (!i) o.add(new THREE.Mesh(a.lens, a.glass)); at[i].add(o); return o; }), dog = new THREE.Group();
-  dog.add(jasmine()); dog.scale.setScalar(1.6); dog.position.set(.186, -.024, -.03); dog.rotation.set(0, -.12, -.1); torso.add(dog); at.push(torso); items.push(dog);
+  dog.add(jasmine()); dog.scale.setScalar(1.6); dog.position.set(.186, -.024, -.03); dog.rotation.set(0, -.12, -.1); torso.add(dog); at.push(torso); items.push(dog); const bubble = helmet(); bubble.visible = false; dog.add(bubble);
+  [[.112, .012, .1], [.128, .014, .12], [.215, .012, 0]].forEach(([y, z, rx], i) => { const o = new THREE.Group(); o.add(new THREE.Mesh(a.extra[i], a.xmat[i])); o.position.set(0, y, z); o.rotation.x = rx; head.add(o); at.push(head); items.push(o); });
   items[1].position.set(0, .096, .012); items[1].rotation.x = .16; items[4].position.set(-.158, -.012, .012); items[4].rotation.y = .22;
-  return bits => items.forEach((o, i) => o.visible = !!(bits >> i & 1) && !(self && at[i] === head));
+  const show = bits => items.forEach((o, i) => o.visible = !!(bits >> i & 1) && !(self && at[i] === head)); show.helmet = v => bubble.visible = v; return show;
 }

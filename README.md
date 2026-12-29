@@ -48,6 +48,13 @@ Parked at Relay 1. Press E (B or Y in VR, Sub on a phone) beside it to get in or
 - **Voice chat:** you hear anyone in your room who is talking, by distance. Your own microphone is off until you turn it on in Settings, on the VOICE page or with M. Voices travel over the room's own connection. The badge at the bottom left shows your state and how many people really received your voice; M, a tap on it, or a click of the left stick in VR mutes. Settings can mute single players or everyone. Talking needs https and a microphone.
 - **Paint:** pick hull and trim colours on the SUB PAINT page or in Settings.
 
+## World
+
+- **Day and night** take 16 minutes, and storms roll in now and then. Both follow the clock, so everyone sees the same sky.
+- **The Sunken City** lies on the left side of the Midwater. Its treasure chests refill every day. A moray guards it.
+- **Secret caves:** three, each with crystals by the entrance and a cosmetic inside.
+- **Camera:** P or the Photo button (right stick click in VR); V or Film records up to a minute on a screen. Photos hang in the pod and are kept in Settings, only in your browser.
+
 ## Rules
 
 - Data only counts once you reach the pod or a relay beacon. Die first and it is gone.
@@ -65,7 +72,7 @@ Run `npm run stamp` before committing. It gives every file the same version, and
 ## Good to know
 
 - With direct rooms, the first player in a room hosts it, and the host and guests can technically see each other's IP address. If the host leaves, the others reopen the room by themselves. Some strict school or work networks block direct connections; a Node server avoids both.
-- Players see each other, but each player's animals are simulated on their own device, so two people may see a shark in different places.
+- One player's game runs the animals for the whole room, so everyone sees the same ones. If that player leaves, someone else's takes over.
 - There is no name filter.
 - The small aquarium fish are drawn 5 to 7 times life size so you can see them. Deep-sea fish are drawn monster size.
 - Animals: `public/js/species.js`. Behaviour: `fauna.js`. Movement: `main.js`. Add `?debug` to the address for a `G` object in the console.

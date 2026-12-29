@@ -70,10 +70,10 @@ causticTex.colorSpace = THREE.NoColorSpace;
 export const water = {
   uTime: { value: 0 }, uUnder: { value: 0 }, uAbs: { value: new THREE.Vector3(.09, .035, .03) },
   uFogC: { value: new THREE.Color() }, uFogUp: { value: new THREE.Color() }, uFogDn: { value: new THREE.Color() },
-  uSun: { value: 1 }, uCaus: { value: causticTex }
+  uSun: { value: 1 }, uHaze: { value: new THREE.Color(.52, .68, .8) }, uZen: { value: new THREE.Color(.09, .27, .6) }, uDay: { value: 1 }, uStorm: { value: 0 }, uFlash: { value: 0 }, uCaus: { value: causticTex }
 };
 export const WATER_PARS = `
-uniform float uTime,uUnder,uSun; uniform vec3 uAbs,uFogC,uFogUp,uFogDn; uniform sampler2D uCaus; varying vec3 vW;
+uniform float uTime,uUnder,uSun,uDay,uStorm,uFlash; uniform vec3 uAbs,uFogC,uFogUp,uFogDn,uHaze,uZen; uniform sampler2D uCaus; varying vec3 vW;
 vec3 waterFog(vec3 d){ return d.y>0. ? mix(uFogC,uFogUp,pow(d.y,1.3)) : mix(uFogC,uFogDn,pow(-d.y,.8)); }
 float caustic(vec3 p){ vec2 q=(p.xz+p.y*vec2(.3,.2))*.11;
   return min(texture2D(uCaus,q+uTime*vec2(.013,.009)).r,texture2D(uCaus,q*1.31-uTime*vec2(.011,.014)).r); }
@@ -81,8 +81,8 @@ vec3 applyWater(vec3 c,float up){
   vec3 v=vW-cameraPosition; float d=length(v); vec3 dir=v/max(d,1e-4);
   if(vW.y<0.) c*=1.+caustic(vW)*5.*uSun*up*exp(vW.y*.07);
   if(uUnder>.5){ vec3 T=exp(-d*uAbs); c=c*T+waterFog(dir)*(1.-T); }
-  else { if(vW.y<0.){ vec3 T=exp(vW.y/max(-dir.y,.18)*vec3(.16,.055,.045)); c=c*T+vec3(.012,.15,.19)*(1.-T); }
-    c=mix(c,vec3(.52,.68,.8),1.-exp(-d*.0016)); }
+  else { if(vW.y<0.){ vec3 T=exp(vW.y/max(-dir.y,.18)*vec3(.16,.055,.045)); c=c*T+vec3(.012,.15,.19)*(uDay+.04)*(1.-T); }
+    c=mix(c,uHaze,1.-exp(-d*(.0016+uStorm*.006))); }
   return c; }`;
 export function wet(mat, { vert, vertPars = '', frag, fragPars = '', uniforms = {}, key = '' } = {}) {
   const lit = !mat.isMeshBasicMaterial;

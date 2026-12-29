@@ -1,7 +1,7 @@
 // The capuchin: shell-fur body, two-bone arms, posable hands. Used for you, your reflection and other players.
 import * as THREE from '../lib/three.module.min.js';
-import { dress } from './cosmetics.js?v=0334a2ba81';
-import { std, mergeGeos, M, tube, lerp, clamp, smooth, fbm } from './util.js?v=0334a2ba81';
+import { dress } from './cosmetics.js?v=007f1bb90a';
+import { std, mergeGeos, M, tube, lerp, clamp, smooth, fbm } from './util.js?v=007f1bb90a';
 
 const C = { dark: [.055, .033, .022], body: [.16, .09, .05], cream: [.74, .53, .3], face: [.72, .42, .3], pink: [.55, .3, .23], hand: [.12, .075, .06] };
 const mixc = (a, b, t) => a.map((q, i) => lerp(q, b[i], t));
@@ -11,7 +11,7 @@ function merge(list) { const furs = list.flatMap(g => [...g.attributes.fur.array
 const ell = (rx, ry, rz, x = 0, y = 0, z = 0, a = 28, b = 20, rot) => { const g = new THREE.SphereGeometry(1, a, b); g.scale(rx, ry, rz); if (rot) g.applyMatrix4(M(0, 0, 0, ...rot)); g.translate(x, y, z); return g; };
 
 // Head faces -Z (camera convention)
-function headGeo() {
+export function headGeo() {
   const g = new THREE.SphereGeometry(1, 56, 42), P = g.attributes.position;
   for (let i = 0; i < P.count; i++) { let x = P.getX(i), y = P.getY(i), z = P.getZ(i); const f = smooth(.1, .95, -z); const brow = Math.exp(-(((y - .3) / .13) ** 2)) * f * .09, sock = [-.36, .36].reduce((s, e) => s + Math.exp(-(((x - e) / .2) ** 2) - ((y - .1) / .17) ** 2), 0) * f * .17, cheek = Math.exp(-(((Math.abs(x) - .62) / .3) ** 2) - ((y + .35) / .35) ** 2) * f * .1; const r = 1 + brow - sock + cheek; P.setXYZ(i, x * r * .118 * (y < 0 ? 1 - .12 * y * y : 1), y * r * .128 + .012, z * r * .128 * (z > 0 ? 1.08 : .92)); }
   g.computeVertexNormals();
@@ -91,7 +91,7 @@ export class Monkey {
   lod(d) { const k = d < 3 ? this.n : d < 8 ? 5 : d < 16 ? 2 : 1; for (const m of this.meshes) m.count = Math.min(k, m.instanceMatrix.count); }
   // pose: {p:Vector3,q:Quaternion, l:{p,q,c}, r:{p,q,c}, swim:0..1}
   update(o, dt) {
-    this.t += dt; this.head.position.copy(o.p); this.head.quaternion.copy(o.q); this.face.position.copy(o.p); this.face.quaternion.copy(o.q); v1.set(0, 0, -1).applyQuaternion(o.q); const up = v2.set(0, 1, 0).applyQuaternion(o.q);
+    this.t += dt; this.head.position.copy(o.p); this.head.quaternion.copy(o.q); this.wear.helmet(o.p.y < -.05); this.face.position.copy(o.p); this.face.quaternion.copy(o.q); v1.set(0, 0, -1).applyQuaternion(o.q); const up = v2.set(0, 1, 0).applyQuaternion(o.q);
     const fy = Math.abs(v1.y) > .85 ? Math.atan2(up.x * Math.sign(v1.y), up.z * Math.sign(v1.y)) : Math.atan2(-v1.x, -v1.z); let d = fy - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); this.yaw += d * Math.min(1, dt * 7); const tp = (o.swim || 0) * -1.05; this.pitch += (tp - this.pitch) * Math.min(1, dt * 3);
     this.torso.position.copy(o.p).add(v3.set(0, -.085, .045).applyQuaternion(o.q)); if (this.self) this.torso.position.add(v3.set(Math.sin(this.yaw) * .07, -.07, Math.cos(this.yaw) * .07)); eu.set(this.pitch, this.yaw, 0, 'YXZ'); this.torso.quaternion.setFromEuler(eu); this.tail.rotation.set(Math.sin(this.t * 1.1) * .08, Math.sin(this.t * .8) * .22, 0);
     this.poseLegs(o.swim || 0, dt);

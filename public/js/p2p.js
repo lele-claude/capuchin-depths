@@ -6,7 +6,7 @@ let lib; const load = () => lib || (lib = window.Peer ? Promise.resolve() : new 
 export const loadPeer = load;
 const wait = ms => new Promise(r => setTimeout(r, ms));
 export class P2P {
-  // on: {joined(room), status(text), hear(id, data) -> clean data or null, bye(id), full(room), voice(id, piece)}
+  // on: {joined(room), status(text), hear(id, data) -> clean data or null, bye(id), full(room), voice(id, piece), animals(snapshot) from the host, ask(id, request) to the host}
   constructor(on) { this.on = on; this.gen = 0; this.conns = new Map(); addEventListener('pagehide', () => this.close()); setInterval(() => this.beat(), 2000); }
   close() { this.gen++; this.room = ''; this.host = null; this.conns.clear(); this.peer?.destroy(); this.peer = null; }
   async join(room) {
@@ -32,7 +32,7 @@ export class P2P {
       q.on('error', () => { if (!inn) { clearTimeout(t); ok('retry'); } });
       c.on('data', m => { if (g !== this.gen || !m) return; this.heard = Date.now(); if (m.t === 'full') { clearTimeout(t); ok('full'); }
         if (m.t === 'in' && !inn) { inn = true; clearTimeout(t); this.host = c; this.room = room; this.on.joined(room); ok('ok'); }
-        if (m.t === 'p' && inn) this.on.hear(String(m.id), m.d); if (m.t === 'v' && inn) this.on.voice?.(String(m.id), m.d); if (m.t === 'bye') this.on.bye(String(m.id)); });
+        if (m.t === 'p' && inn) this.on.hear(String(m.id), m.d); if (m.t === 'a' && inn) this.on.animals?.(m.d); if (m.t === 'v' && inn) this.on.voice?.(String(m.id), m.d); if (m.t === 'bye') this.on.bye(String(m.id)); });
       c.on('close', () => { if (inn) this.lost(room, g); else { clearTimeout(t); ok('retry'); } });
     });
   }
@@ -42,7 +42,7 @@ export class P2P {
     p.on('connection', c => c.on('open', () => {
       if (g !== this.gen) return c.close(); if (this.conns.size >= MAX - 1) { c.send({ t: 'full' }); setTimeout(() => c.close(), 1000); return; }
       const id = c.connectionId; let budget = 70, at = Date.now(); this.conns.set(id, c); c.at = Date.now(); c.send({ t: 'in' });
-      c.on('data', m => { const now = Date.now(); if (now - at > 1000) { at = now; budget = 70; } if (--budget < 0 || !this.conns.has(id) || !m) return; c.at = now; if (m.t === 'v') { const d = m.d; if (typeof d?.b === 'string' && d.b.length <= 1100 && Number.isInteger(d.s)) { this.on.voice?.(id, d); this.tell({ t: 'v', id, d: { s: d.s, b: d.b } }, id); } return; } if (m.t !== 'p') return; const d = this.on.hear(id, m.d); if (d) this.tell({ t: 'p', id, d }, id); });
+      c.on('data', m => { const now = Date.now(); if (now - at > 1000) { at = now; budget = 70; } if (--budget < 0 || !this.conns.has(id) || !m) return; c.at = now; if (m.t === 'q') { this.on.ask?.(id, m.d); return; } if (m.t === 'v') { const d = m.d; if (typeof d?.b === 'string' && d.b.length <= 1100 && Number.isInteger(d.s)) { this.on.voice?.(id, d); this.tell({ t: 'v', id, d: { s: d.s, b: d.b } }, id); } return; } if (m.t !== 'p') return; const d = this.on.hear(id, m.d); if (d) this.tell({ t: 'p', id, d }, id); });
       c.on('close', () => this.drop(id));
     }));
     // Losing the broker does not cut off players already here; it only stops new ones finding us.
@@ -52,6 +52,8 @@ export class P2P {
   drop(id) { if (this.conns.delete(id)) { this.on.bye(id); this.tell({ t: 'bye', id }); } }
   tell(m, not) { for (const [id, c] of this.conns) if (id !== not && c.open && (c.dataChannel?.bufferedAmount || 0) < 65536) c.send(m); }
   send(d) { if (this.host) { if (this.host.open) this.host.send({ t: 'p', d }); } else this.tell({ t: 'p', id: 'host', d }); }
+  share(d) { if (!this.host) this.tell({ t: 'a', d }); }
+  ask(d) { if (this.host?.open) this.host.send({ t: 'q', d }); }
   say(d) { if (this.host) { if (this.host.open) this.host.send({ t: 'v', d }); } else this.tell({ t: 'v', id: 'host', d }); }
   beat() {
     const now = Date.now(), froze = now - (this.last || now) > 5000; this.last = now; // after a stall or a sleeping tab, give everyone a fresh start

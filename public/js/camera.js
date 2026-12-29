@@ -1,0 +1,30 @@
+// Photos (everywhere) and video (on screens), an album in this browser, and a board of prints in the pod.
+import * as THREE from '../lib/three.module.min.js';
+import { std, mergeGeos, M } from './util.js?v=007f1bb90a';
+import { audioGraph } from './audio.js?v=007f1bb90a';
+const KEY = 'monkey-fathoms-photos', W = 640, H = 360, KEEP = 12;
+export class Camera {
+  constructor(R, scene, at) {
+    this.R = R; this.scene = scene; this.album = []; this.want = false; this.cv = document.createElement('canvas'); this.cv.width = W; this.cv.height = H; this.cam = new THREE.PerspectiveCamera(66, W / H, .04, 1200); try { this.album = (JSON.parse(localStorage.getItem(KEY)) || []).filter(p => /^data:image\/jpeg/.test(p?.img)).slice(0, KEEP); } catch { }
+    // cork board by the door
+    const g = this.board = new THREE.Group(); g.position.copy(at); g.rotation.y = Math.PI / 2; scene.add(g); const b = new THREE.Mesh(mergeGeos([[new THREE.BoxGeometry(2.5, 1.36, .04), null, 0xa87a4a], ...[-1, 1].flatMap(s => [[new THREE.BoxGeometry(2.6, .06, .08), M(0, s * .69, 0), 0x3a2c20], [new THREE.BoxGeometry(.06, 1.4, .08), M(s * 1.27, 0, 0), 0x3a2c20]])]), std({ vertexColors: true, roughness: .9 })); b.receiveShadow = true; g.add(b);
+    this.slots = Array.from({ length: 8 }, (_, i) => { const s = new THREE.Group(); s.position.set(-.9 + (i % 4) * .6, .32 - (i >> 2) * .63, .03); s.rotation.z = Math.sin(i * 7.3) * .06; const card = new THREE.Mesh(new THREE.PlaneGeometry(.55, .41), new THREE.MeshBasicMaterial({ color: 0xf4f1e8 })), pic = new THREE.Mesh(new THREE.PlaneGeometry(.51, .287), new THREE.MeshBasicMaterial({ toneMapped: false })), pin = new THREE.Mesh(new THREE.SphereGeometry(.014, 10, 8), new THREE.MeshBasicMaterial({ color: 0xe2571e })), cap = new THREE.Mesh(new THREE.PlaneGeometry(.5, .07), new THREE.MeshBasicMaterial({ transparent: true })); pic.position.set(0, .042, .004); cap.position.set(0, -.15, .004); pin.position.set(0, .195, .014); s.add(card, pic, cap, pin); g.add(s); return { s, pic, cap }; }); this.hang();
+  }
+  hang() { this.slots.forEach((q, i) => { const p = this.album[i]; q.s.visible = !!p; if (!p || q.at === p.at) return; q.at = p.at; const im = new Image(); im.onload = () => { const t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; q.pic.material.map?.dispose(); q.pic.material.map = t; q.pic.material.needsUpdate = true; }; im.src = p.img; const c = document.createElement('canvas'); c.width = 400; c.height = 56; const x = c.getContext('2d'); x.font = '700 32px "Chakra Petch",sans-serif'; x.textAlign = 'center'; x.fillStyle = '#23302f'; x.fillText(p.name, 200, 38, 390); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; q.cap.material.map?.dispose(); q.cap.material.map = t; q.cap.material.needsUpdate = true; }); }
+  save() { for (;;) { try { localStorage.setItem(KEY, JSON.stringify(this.album)); return; } catch { if (this.album.length < 2) return; this.album.pop(); } } }
+  // Call straight after the frame was drawn
+  shoot(name, depth, eye) {
+    this.want = false; const x = this.cv.getContext('2d'), R = this.R;
+    if (R.xr.isPresenting) { if (!this.target) { const n = this.target = new THREE.WebGLRenderTarget(W * 2, H * 2); n.isXRRenderTarget = true; n.texture.colorSpace = THREE.SRGBColorSpace; R.initRenderTarget(n); n.texture.colorSpace = THREE.LinearSRGBColorSpace; } /* the card does the brightness curve once, on storing */ const T = this.target, old = R.getRenderTarget(), w = W * 2, h = H * 2, buf = new Uint8Array(w * h * 4), id = new ImageData(w, h), big = this.big ||= Object.assign(document.createElement('canvas'), { width: w, height: h }); this.cam.position.copy(eye.p); this.cam.quaternion.copy(eye.q); this.cam.updateMatrixWorld(); R.xr.enabled = false; R.setRenderTarget(T); R.clear(); R.render(this.scene, this.cam); R.readRenderTargetPixels(T, 0, 0, w, h, buf); R.setRenderTarget(old); R.xr.enabled = true; for (let y = 0; y < h; y++) id.data.set(buf.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4); for (let i = 3; i < id.data.length; i += 4) id.data[i] = 255; big.getContext('2d').putImageData(id, 0, 0); x.drawImage(big, 0, 0, W, H); }
+    else { const c = R.domElement, k = Math.max(W / c.width, H / c.height), w = c.width * k, h = c.height * k; x.drawImage(c, (W - w) / 2, (H - h) / 2, w, h); }
+    const p = { at: Date.now(), name, depth, img: this.cv.toDataURL('image/jpeg', .82) }; this.album.unshift(p); this.album.length = Math.min(KEEP, this.album.length); this.save(); this.hang(); return p;
+  }
+  remove(at) { this.album = this.album.filter(p => p.at !== at); this.save(); this.hang(); }
+  get filming() { return !!this.rec; }
+  film(done) {
+    const c = this.R.domElement; if (!window.MediaRecorder || !c.captureStream) return 'This browser cannot record video.'; const st = c.captureStream(30), { C, out } = audioGraph(); if (C) { this.tap ||= C.createMediaStreamDestination(); out.connect(this.tap); for (const t of this.tap.stream.getAudioTracks()) st.addTrack(t.clone()); }
+    const type = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)), bits = []; let r; try { r = new MediaRecorder(st, { mimeType: type, videoBitsPerSecond: 6e6 }); } catch { return 'This browser cannot record video.'; }
+    r.ondataavailable = e => e.data.size && bits.push(e.data); r.onstop = () => { this.rec = null; clearTimeout(this.stopT); if (C && this.tap) try { out.disconnect(this.tap); } catch { } st.getTracks().forEach(t => t.stop()); if (this.video) URL.revokeObjectURL(this.video.url); const b = new Blob(bits, { type: r.mimeType }); this.video = { url: URL.createObjectURL(b), ext: /mp4/.test(r.mimeType) ? 'mp4' : 'webm', size: b.size }; done(this.video); }; r.start(1000); this.rec = r; this.from = Date.now(); this.stopT = setTimeout(() => this.cut(), 60000); return '';
+  }
+  cut() { if (this.rec?.state === 'recording') this.rec.stop(); }
+}

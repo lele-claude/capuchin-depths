@@ -1,7 +1,7 @@
 // Every animal in the game: body plan, skin, behaviour numbers and journal entry.
 import * as THREE from '../lib/three.module.min.js';
-import { curve, Builder, SWIM } from './fishgeo.js?v=0334a2ba81';
-import { lerp, smooth, fbm, worley, clamp, M, tube } from './util.js?v=0334a2ba81';
+import { curve, Builder, SWIM } from './fishgeo.js?v=007f1bb90a';
+import { lerp, smooth, fbm, worley, clamp, M, tube } from './util.js?v=007f1bb90a';
 
 const at = (prof, t) => curve(prof)(t);
 const up = (P, t0, t1, h, o = {}) => ({ p0: [0, at(P, t0)[0] - .006, .5 - t0], p1: [0, at(P, t1)[0] - .006, .5 - t1], d0: o.d0 || [0, 1, -.5], d1: o.d1 || [0, 1, -1.1], h, ...o });
@@ -105,6 +105,10 @@ add({ ...shark, id: 'hammerhead', name: 'Great Hammerhead', zone: 2, size: 4.2, 
 const tiP = shP.map(([t, a, b, w], i) => [t, a * (t < .3 ? 1.2 : 1.05), b * (t < .3 ? 1.15 : 1.08), w * (t < .25 ? 1.42 : 1.1)]);
 add({ ...shark, id: 'tiger', name: 'Tiger Shark', zone: 2, size: 4, n: 2, kind: 'hunter', dmg: 34, see: 16, spd: 1.5, dash: 7.5, pts: 70, real: 'up to 5 m', prof: tiP, mouth: { m0: .028, m1: .105, y0: -.03, y1: -.034, chin: .02, jw: .9 }, teeth: { n: 11, len: .014, r: .4, curve: .5 }, fins: [sDors(tiP, .33, .46, .115), sDors(tiP, .76, .82, .04), sPec(tiP, .24, .18), sPec(tiP, .62, .065, { ch: .05 }), sAnal(tiP, .77, .82, .04), sTail(.28)],
   fact: 'Eats almost anything: turtles, birds, even number plates. The stripes fade as it grows old.', skin: { back: '#4f5a55', side: '#7b867d', belly: '#e8e7da', b0: .5, b1: .65, s0: .32, s1: .45, finA: '#5e6963', slits: .19, rough: .2, flesh: 1, roughness: .5, metal: 0, iris: '#20201c', marks: [{ bars: [.2, 1, 15, .22], v: [.42], c: '#1f2826', a: .75, wave: .1 }] } });
+
+const mrP = [[0, .008, -.008, .01], [.03, .03, -.028, .022], [.09, .046, -.044, .032], [.18, .056, -.05, .036], [.4, .05, -.044, .03], [.7, .034, -.03, .018], [.92, .016, -.014, .007], [1, .004, -.004, .002]];
+add({ id: 'moray', name: 'Temple Moray', zone: 2, size: 3.6, n: 1, kind: 'hunter', den: { x: -56, z: -196, r: 13, y: -56.5 }, dmg: 34, see: 9, spd: 1.1, dash: 8, pts: 90, real: 'giant morays reach 3 m', prof: mrP, nl: 60, eye: [.05, .02, .008], mouth: { m0: 0, m1: .1, y0: -.002, y1: -.006, chin: .018 }, teeth: { n: 10, len: .02, r: .14, curve: .3 }, gape: .7, swim: [.12, 1.7, .08, .004], fins: [up(mrP, .13, .99, [.01, .03, .034, .03, .02, .008], { n: 40 }), down(mrP, .45, .99, [.006, .018, .02, .014, .006], { n: 30, cell: 'finA' })],
+  fact: 'Morays have a second set of jaws in the throat that shoot forward to drag prey down. This one guards the drowned king.', skin: { back: '#4a5a24', side: '#7d8a36', belly: '#a8a45c', finA: '#59662a', rough: .3, mottle: .7, roughness: .4, iris: '#e8e0a0', mouth: '#6e2a2c', marks: [{ spots: [40, .34], c: '#23290f', a: .85 }] } });
 
 /* ------------------------------------------------ SEA 3 : THE ABYSS ------------------------------------------------ */
 const anP = [[0, .03, .01, .02], [.03, .13, -.12, .09], [.12, .22, -.22, .17], [.3, .29, -.29, .22], [.5, .27, -.28, .2], [.7, .17, -.18, .12], [.86, .085, -.085, .05], [1, .055, -.055, .018]];

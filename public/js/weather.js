@@ -1,0 +1,10 @@
+// Time of day and storms. Everything comes from the clock, so every player sees the same sky without being told.
+import { smooth } from './util.js?v=007f1bb90a';
+const DAY = 16 * 60e3, SLOT = 7 * 60e3, h = n => { let x = Math.imul(n ^ n >>> 15, 0x2c1b3c6d); x = Math.imul(x ^ x >>> 12, 0x297a2d39); return ((x ^ x >>> 15) >>> 0) / 4294967296; };
+export const force = { day: null, storm: null }; // for testing
+export function weather(now = Date.now()) {
+  const s = Math.sin(now / DAY * 6.28319), k = Math.floor(now / SLOT), x = now % SLOT / SLOT; let storm = h(k) < .34 ? smooth(.03, .2, x) * smooth(.97, .8, x) : 0, day = smooth(-.2, .22, s), dusk = Math.exp(-(((s - .02) / .17) ** 2));
+  if (force.day !== null) { day = force.day; dusk = 0; } if (force.storm !== null) storm = force.storm;
+  const c = Math.floor(now / 8000), at = h(c + 77) * 6500, dt = (now % 8000 - at) / 1000, bolt = storm > .45 && h(c + 991) < .75, flash = bolt && dt > 0 ? Math.max(Math.exp(-dt * 11), dt > .16 ? .8 * Math.exp(-(dt - .16) * 7) : 0) : 0;
+  return { day, dusk, storm, flash, bolt: bolt && dt > 0 ? c : 0, far: h(c + 5), night: 1 - day };
+}
