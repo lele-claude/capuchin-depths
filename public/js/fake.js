@@ -1,8 +1,8 @@
 // The Trench sometimes shows you a friend who is not there. Only you see it.
 import * as THREE from '../lib/three.module.min.js';
-import { Monkey, label } from './monkey.js?v=2c0b1f7479';
-import { height, sdf } from './world.js?v=2c0b1f7479';
-import { smooth, clamp } from './util.js?v=2c0b1f7479';
+import { Monkey, label } from './monkey.js?v=80f0e6464d';
+import { height, sdf } from './world.js?v=80f0e6464d';
+import { smooth, clamp } from './util.js?v=80f0e6464d';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0), NAMES = ['MIKO', 'TATE', 'LULU', 'BONGO', 'PIP', 'NOVA'];
 export class FakeFriend {
   constructor(scene) { this.scene = scene; this.wait = 25 + Math.random() * 30; this.st = 'none'; }

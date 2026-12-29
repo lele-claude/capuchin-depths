@@ -1,12 +1,12 @@
 // The research pod on the beach: hull, furniture, self-view stand, hologram table and the lobby computer.
 import * as THREE from '../lib/three.module.min.js';
-import { std, mergeGeos, M, tube, makeMaps, fbm, noise, smooth, clamp } from './util.js?v=2c0b1f7479';
-import { POD, solid, boxSolid } from './world.js?v=2c0b1f7479';
-import { S, save, GEAR, found, open, pending } from './state.js?v=2c0b1f7479';
-import { PAINTS } from './sub.js?v=2c0b1f7479';
-import { COSMETICS, unlocked, toggled } from './cosmetics.js?v=2c0b1f7479';
-import { REASONS } from './safety.js?v=2c0b1f7479';
-import { SPECIES, SEAS, byId } from './species.js?v=2c0b1f7479';
+import { std, mergeGeos, M, tube, makeMaps, fbm, noise, smooth, clamp } from './util.js?v=80f0e6464d';
+import { POD, solid, boxSolid } from './world.js?v=80f0e6464d';
+import { S, save, GEAR, found, open, pending } from './state.js?v=80f0e6464d';
+import { PAINTS } from './sub.js?v=80f0e6464d';
+import { COSMETICS, unlocked, toggled } from './cosmetics.js?v=80f0e6464d';
+import { REASONS } from './safety.js?v=80f0e6464d';
+import { SPECIES, SEAS, byId } from './species.js?v=80f0e6464d';
 
 const F = POD.floor;
 const hullT = makeMaps(512, 512, (u, v) => { const px = Math.min((u * 4) % 1, 1 - (u * 4) % 1), py = Math.min((v * 3) % 1, 1 - (v * 3) % 1), s = Math.min(smooth(0, .02, px), smooth(0, .02, py)), riv = smooth(.022, .012, Math.hypot(((u * 32) % 1 - .5) / 8, py - .045)) + smooth(.022, .012, Math.hypot(((v * 24) % 1 - .5) / 8, px - .045)), n = fbm(u * 5, v * 5, 5, 5), dirt = fbm(u * 3, v * 22, 4, 0) * .09, c = .9 - dirt - (1 - s) * .5 + (n - .5) * .1; return [c, c * .985, c * .95, 0, s * 1.1 + riv * .5 + n * .1]; }, { repeat: true, bump: 1 });
@@ -71,6 +71,7 @@ class Computer {
     if (pg === 'COSMETICS') { if (num >= 1 && num <= COSMETICS.length) { if (unlocked(num - 1, S.found)) S.wear = toggled(S.wear, num - 1); else this.msg = 'HIDDEN IN A SECRET CAVE'; } if (o === 1) S.wear = 0; this.onChange(); }
     if (pg === 'FRIENDS') { const P = this.pals, q = P.requests[0], f = P.list[num - 1]; P.open = true; P.up(); if (o === 1 && q) P.answer(q.code, true); if (o === 2 && q) P.answer(q.code, false); if (o === 3) this.msg = this.addNear(); if (f) { if (f.on && f.room && !f.here) this.joinPal(f); else this.msg = f.here ? 'ALREADY IN YOUR ROOM' : f.on ? 'NOT IN A ROOM' : 'NOT PLAYING RIGHT NOW'; } }
     if (pg === 'REPORT') { const L = [...n.peers.values()].slice(0, 9); if (this.who && !L.includes(this.who)) this.who = null; if (o === 1) this.who = null; else if (this.who && num >= 1 && num <= REASONS.length) { this.report(this.who, num - 1); this.msg = `${this.who.name} IS MUTED AND HIDDEN`; this.who = null; } else if (!this.who && L[num - 1]) this.who = L[num - 1]; }
+    if (pg === 'HELP') { if (ch && this.buf.length < 20) this.buf += k; if (k === 'DELETE') this.buf = this.buf.slice(0, -1); if (k === 'ENTER' && this.buf) { const b = this.buf; this.buf = ''; this.ownerCode(b).then(ok => { this.msg = ok ? 'OWNER TAG UNLOCKED' : 'THAT CODE DOES NOTHING'; this.dirty = true; }); } if (o === 1 && this.owner.is) S.ownerTag = !this.owner.on; }
     if (pg === 'VOICE' && o === 1) this.toggleVoice?.();
     if (pg === 'SUB PAINT') { if (o === 1 || o === 2) this.sel = o - 1; if (o === 3) { S.beam = (S.beam + 1) % 10; this.onChange(); } if (num >= 0) { S.paint[this.sel > 0 ? 1 : 0] = num; this.onChange(); } }
     if (pg === 'TURNING') { if (o) S.turn = ['SNAP', 'SMOOTH', 'OFF'][o - 1]; if (num >= 0) S.turnAmt = num; this.onChange(); }
@@ -99,7 +100,7 @@ class Computer {
     if (pg === 'GEAR') { wrap(`You have ${S.points} points. Press the number to buy.`, 30); Object.keys(GEAR).forEach((g, i) => { const l = S.gear[g], c = GEAR[g].cost[l]; wrap(`${i + 1}  ${g}   ${g === 'GOLIATH' ? l ? 'yours' : c + ' points, once' : `level ${l} of 3   ${c === undefined ? 'maxed out' : c + ' points'}`}`, 32, c !== undefined && c <= S.points ? A : C, 700); wrap(GEAR[g].txt, 23, D); }); }
     if (pg === 'RESEARCH') { const L = SPECIES.filter(s => s.zone === (this.sel || 0) + 1), s = L[this.item || 0], k = S.log[s.id]; wrap(`${SEAS[s.zone].name}: ${found(s.zone)} of ${L.length} logged`, 30, D); wrap(k ? s.name : 'Not logged yet', 46, C, 700); if (S.gold[s.id]) wrap('Golden one found!', 30, A, 700); if (k) { wrap(`Real size ${s.real}. Scanned ${k} time${k > 1 ? 's' : ''}. Worth ${s.pts} points.`, 28, D); wrap(s.fact, 34); } else wrap(`Something out there matches this entry. Worth ${s.pts} points.`, 34); x.fillStyle = D; font(26); x.fillText('1-5 choose sea    ENTER next    DELETE back', X, H - 100); }
     if (pg === 'SETTINGS') { wrap(`Legs: ${S.legs ? 'ON' : 'OFF'}   (OPT 2)`, 38, C, 700); wrap(`Volume: ${S.vol}   (press 0-9)`, 38, C, 700); wrap(`Jump scares: ${S.scares ? 'ON' : 'OFF'}   (OPT 1)`, 38, C, 700); wrap('With jump scares off, monsters fade you out gently instead.', 28, D); wrap('OPT 3  erase all research', 30); }
-    if (pg === 'HELP') { wrap('Move: push off the ground with your hands. Swim: pull the water back with your palms.', 30); wrap('Sea scooter: squeeze both grips underwater and point where you want to go. Left trigger boosts. You can let go with one hand to scan. Scan: point your right hand and hold the trigger until the ring fills. Bring the data back to the pod to bank it.', 30); wrap('Lamp: A or X. It helps you see, and it helps them see you.', 30); wrap('Shallows are safe. Sharks bite in the Midwater. In the Abyss, if anything notices you, it is over: go slow, go dark, scan from far away.', 30); }
+    if (pg === 'HELP') { if (this.owner.is) wrap(`OPT 1  owner tag: ${this.owner.on ? 'ON' : 'OFF'}`, 32, A, 700); if (this.buf) field('*'.repeat(this.buf.length)); wrap('Move: push off the ground with your hands. Swim: pull the water back with your palms.', 30); wrap('Sea scooter: squeeze both grips underwater and point where you want to go. Left trigger boosts. You can let go with one hand to scan. Scan: point your right hand and hold the trigger until the ring fills. Bring the data back to the pod to bank it.', 30); wrap('Lamp: A or X. It helps you see, and it helps them see you.', 30); wrap('Shallows are safe. Sharks bite in the Midwater. In the Abyss, if anything notices you, it is over: go slow, go dark, scan from far away.', 30); }
     if (this.msg) { y = H - 40; wrap(this.msg, 34, A, 700); } this.tex.needsUpdate = true;
   }
 }

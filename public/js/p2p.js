@@ -31,17 +31,17 @@ export class P2P {
       const c = q.connect(prefix + room.toLowerCase(), { reliable: false, serialization: 'json' }); let inn = false; const t = setTimeout(() => ok('retry'), HOLD);
       q.on('error', () => { if (!inn) { clearTimeout(t); ok('retry'); } });
       c.on('data', m => { if (g !== this.gen || !m) return; this.heard = Date.now(); if (m.t === 'full') { clearTimeout(t); ok('full'); }
-        if (m.t === 'in' && !inn) { inn = true; clearTimeout(t); this.host = c; this.room = room; this.on.joined(room); ok('ok'); }
+        if (m.t === 'in' && !inn) { inn = true; clearTimeout(t); this.host = c; this.room = room; this.on.joined(room, String(m.id || '')); ok('ok'); }
         if (m.t === 'p' && inn) this.on.hear(String(m.id), m.d); if (m.t === 'a' && inn) this.on.animals?.(m.d); if (m.t === 'v' && inn) this.on.voice?.(String(m.id), m.d); if (m.t === 'bye') this.on.bye(String(m.id)); });
       c.on('close', () => { if (inn) this.lost(room, g); else { clearTimeout(t); ok('retry'); } });
     });
   }
   lost(room, g) { if (g !== this.gen) return; this.on.status('The host left. Reopening the room...'); this.join(room); }
   hosting(p, room, g) {
-    this.room = room; this.on.joined(room);
+    this.room = room; this.on.joined(room, 'host');
     p.on('connection', c => c.on('open', () => {
       if (g !== this.gen) return c.close(); if (this.conns.size >= MAX - 1) { c.send({ t: 'full' }); setTimeout(() => c.close(), 1000); return; }
-      const id = c.connectionId; let budget = 70, at = Date.now(); this.conns.set(id, c); c.at = Date.now(); c.send({ t: 'in' });
+      const id = [...crypto.getRandomValues(new Uint8Array(9))].map(b => (b % 36).toString(36)).join(''); /* chosen here, so nobody can pick someone else's */ let budget = 70, at = Date.now(); this.conns.set(id, c); c.at = Date.now(); c.send({ t: 'in', id });
       c.on('data', m => { const now = Date.now(); if (now - at > 1000) { at = now; budget = 70; } if (--budget < 0 || !this.conns.has(id) || !m) return; c.at = now; if (m.t === 'q') { this.on.ask?.(id, m.d); return; } if (m.t === 'v') { const d = m.d; if (typeof d?.b === 'string' && d.b.length <= 1100 && Number.isInteger(d.s)) { this.on.voice?.(id, d); this.tell({ t: 'v', id, d: { s: d.s, b: d.b } }, id); } return; } if (m.t !== 'p') return; const d = this.on.hear(id, m.d); if (d) this.tell({ t: 'p', id, d }, id); });
       c.on('close', () => this.drop(id));
     }));

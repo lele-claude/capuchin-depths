@@ -18,7 +18,7 @@ wss.on('connection', ws => {
   ws.id = randomBytes(6).toString('hex'); ws.alive = true; ws.budget = 100; ws.on('pong', () => ws.alive = true); ws.on('close', () => leave(ws)); ws.on('error', () => { });
   ws.on('message', raw => {
     if (--ws.budget < 0) return; let m; try { m = JSON.parse(raw); } catch { return; } if (!m || typeof m !== 'object') return;
-    if (m.t === 'join') { const c = String(m.room || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12); if (!c || c === ws.room) return; const r = rooms.get(c) || new Set(); if (r.size >= MAX) return tell(ws, { t: 'full', room: c }); leave(ws); r.add(ws); rooms.set(c, r); ws.room = c; tell(ws, { t: 'joined', room: c }); captain(r); if (r.cap !== ws) tell(ws, { t: 'cap', you: false }); }
+    if (m.t === 'join') { const c = String(m.room || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12); if (!c || c === ws.room) return; const r = rooms.get(c) || new Set(); if (r.size >= MAX) return tell(ws, { t: 'full', room: c }); leave(ws); r.add(ws); rooms.set(c, r); ws.room = c; tell(ws, { t: 'joined', room: c, id: ws.id }); captain(r); if (r.cap !== ws) tell(ws, { t: 'cap', you: false }); }
     else if (m.t === 'leave') leave(ws);
     else if (m.t === 'a' && ws.room && rooms.get(ws.room)?.cap === ws) { const s = JSON.stringify({ t: 'a', d: m.d }); for (const o of rooms.get(ws.room)) if (o !== ws && o.readyState === 1 && o.bufferedAmount < 65536) o.send(s); }
     else if (m.t === 'q' && ws.room) { const c = rooms.get(ws.room)?.cap; if (c && c !== ws) tell(c, { t: 'q', id: ws.id, d: m.d }); }
