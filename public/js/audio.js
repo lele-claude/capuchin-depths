@@ -1,6 +1,6 @@
 // All sound is synthesised, so there is nothing to download.
-import { S } from './state.js?v=b6cddf60af';
-import { clamp, smooth } from './util.js?v=b6cddf60af';
+import { S } from './state.js?v=1a0b5d5c42';
+import { clamp, smooth } from './util.js?v=1a0b5d5c42';
 let C, out, nb, L = {};
 const g = (v, to = out) => { const n = C.createGain(); n.gain.value = v; n.connect(to); return n; };
 const flt = (type, f, to, q = .7) => { const n = C.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = q; n.connect(to); return n; };

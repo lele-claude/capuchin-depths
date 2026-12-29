@@ -1,9 +1,9 @@
 // The polar map: ice sheet, islands, floating bergs, the station, and the little aircraft that flies you there.
 import * as THREE from '../lib/three.module.min.js';
-import { ICE, height, solid, boxSolid } from './world.js?v=b6cddf60af';
-import { std, mergeGeos, makeMaps, tube, M, clamp, lerp, smooth, rng, noise, fbm, worley } from './util.js?v=b6cddf60af';
-import { Station } from './station.js?v=b6cddf60af';
-import { label } from './monkey.js?v=b6cddf60af';
+import { ICE, height, solid, boxSolid } from './world.js?v=1a0b5d5c42';
+import { std, mergeGeos, makeMaps, tube, M, clamp, lerp, smooth, rng, noise, fbm, worley } from './util.js?v=1a0b5d5c42';
+import { Station } from './station.js?v=1a0b5d5c42';
+import { label } from './monkey.js?v=1a0b5d5c42';
 
 const snowT = makeMaps(256, 256, (u, v) => { const n = fbm(u * 5, v * 5, 5, 5), r = Math.sin((v * 9 + (fbm(u * 3, v * 3, 3, 3) - .5) * 4) * 6.283), g = noise(u * 128, v * 128, 128), s = .9 + (n - .5) * .12; return [s * .97, s * .99, s * 1.02, 0, r * .4 + n * 1.6 + g * .1]; }, { repeat: true, bump: .7 });
 const iceT = makeMaps(512, 512, (u, v) => { const n = fbm(u * 5, v * 9, 5, 5 * 9), [a, b] = worley(u * 5 + n * .6, v * 5, 5), cr = smooth(.07, 0, b - a), st = .5 + .5 * Math.sin((v * 11 + n * 2.4) * 6.283), s = .72 + n * .3; return [s * (.74 + st * .1) + cr * .2, s * (.9 + st * .05) + cr * .12, s * 1.06, 0, n * 2.2 + cr * 1.1 + st * .35]; }, { repeat: true, bump: 1 });

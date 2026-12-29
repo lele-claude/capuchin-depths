@@ -55,6 +55,7 @@ Press the big red ARCTIC button in the pod to fly to a second map with islands, 
 - **Revive:** when you go down in a room, friends have 25 seconds to reach you. Hold E, hold Revive on a phone, or keep a hand on them in VR, for 3 seconds. A revived player keeps their data.
 - **Friends:** add someone from your room, or swap friend codes in Settings. Both must agree. Friends see when you play and can join your room from Settings or the FRIENDS page. Your list is kept in your browser, not on a server; friends' games connect directly.
 - **Voice chat:** you hear anyone in your room who is talking, by distance. Your own microphone is off until you turn it on in Settings, on the VOICE page or with M. Voices travel over the room's own connection. The badge at the bottom left shows your state and how many people really received your voice; M, a tap on it, or a click of the left stick in VR mutes. Settings can mute single players or everyone. Talking needs https and a microphone.
+- **Reporting:** press Report beside a player in Settings, use the REPORT page of the pod computer, or in VR hold the left stick in anywhere. The player is muted and hidden at once and stays blocked on later visits; Settings can unblock them. Reports are kept on the player's device until a Google Form is set in `public/js/safety.js`.
 - **Paint:** pick hull and trim colours on the SUB PAINT page or in Settings.
 
 ## World
