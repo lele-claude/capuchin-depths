@@ -29,12 +29,13 @@ function hat() {
   for (let i = 0; i < 17; i++) { const y = .05 + (i / 17) * .23, a = i * 2.4 - 1.6, r = lerp(.106, .004, y / .34) + .002, d = O.set(Math.cos(a), .3, Math.sin(a)).normalize().clone(), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), d), s = .013 * (1 - y * 1.7) + (i % 3) * .002; L.push([sg, new THREE.Matrix4().compose(new THREE.Vector3(Math.cos(a) * r + bend(y) * .35, y - bend(y) * .25, Math.sin(a) * r + bend(y)), q, new THREE.Vector3(s, s, s)), i % 4 ? 0xf2cf62 : 0xdfe8ff]); }
   return mergeGeos(L.map(([g, m, c]) => c === undefined ? [g, m] : [g, m, c]));
 }
-// Fat, warty, slightly curved, clamped in the teeth and pointing out of the mouth
+// Fat, warty, slightly curved, held sideways across the mouth
 function pickle() {
-  const g = tube([[.0, -.053, -.118, .008], [.002, -.054, -.13, .0165], [.006, -.057, -.16, .0205], [.013, -.057, -.195, .0215], [.021, -.052, -.228, .0185], [.026, -.047, -.246, .01], [.027, -.046, -.251, .001]], 26, 12), P = g.attributes.position, N = g.attributes.normal, bump = (x, y, z) => { let b = 0; for (let i = 0; i < 64; i++) { const t = (i + .5) / 64, a = i * 2.4, cx = lerp(0, .024, t * t) + Math.cos(a) * .0205, cy = -.055 + Math.sin(a) * .0205, cz = -.125 - t * .118, d = ((x - cx) ** 2 + (y - cy) ** 2 + (z - cz) ** 2) / (.0036 ** 2); b = Math.max(b, Math.exp(-d)); } return b; }, B = [];
+  const g = tube([[-.001, -.0525, -.112, .001], [0, -.053, -.117, .0095], [.002, -.054, -.13, .0165], [.006, -.057, -.16, .0205], [.013, -.057, -.195, .0215], [.021, -.052, -.228, .0185], [.026, -.047, -.246, .01], [.027, -.046, -.251, .001]], 26, 12), P = g.attributes.position, N = g.attributes.normal, bump = (x, y, z) => { let b = 0; for (let i = 0; i < 64; i++) { const t = (i + .5) / 64, a = i * 2.4, cx = lerp(0, .024, t * t) + Math.cos(a) * .0205, cy = -.055 + Math.sin(a) * .0205, cz = -.125 - t * .118, d = ((x - cx) ** 2 + (y - cy) ** 2 + (z - cz) ** 2) / (.0036 ** 2); b = Math.max(b, Math.exp(-d)); } return b; }, B = [];
   for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), b = bump(x, y, z); B.push(b); P.setXYZ(i, x + N.getX(i) * b * .0032, y + N.getY(i) * b * .0032, z + N.getZ(i) * b * .0032); }
   g.computeVertexNormals(); let i = 0; tint(g, (x, y, z) => { const b = B[i++], a = Math.atan2(y + .055, x - .008), s = .5 + .5 * Math.sin(a * 7 + z * 30), n = fbm(x * 160 + 9, z * 160 + 60, 3); return [lerp(.075, .2, s * .6 + n * .4) + b * .05, lerp(.17, .33, s * .6 + n * .4) + b * .07, .025 + b * .02]; });
-  return mergeGeos([[g], [tube([[.026, -.047, -.247, .0035], [.029, -.044, -.257, .003], [.033, -.043, -.262, .0036]], 8, 3), null, 0x6b6a2a]]);
+  const across = M(0, -.056, -.151, 0, Math.PI / 2).multiply(M(-.012, .054, .183)); // turn the long axis from front-back to left-right
+  return mergeGeos([[g, across], [tube([[.026, -.047, -.247, .0035], [.029, -.044, -.257, .003], [.033, -.043, -.262, .0036]], 8, 3), across, 0x6b6a2a]]);
 }
 // Torso space: neck at the origin
 function scarf() {
