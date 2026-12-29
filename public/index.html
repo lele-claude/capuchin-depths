@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-v="b4532e0ed5"><head><meta charset="utf-8">
+<html lang="en" data-v="99c08ddb01"><head><meta charset="utf-8">
 <title>Capuchin Depths</title>
 <meta name="claude:search" content="A first-person 3D ocean research game. You play a capuchin monkey who leaves a beach research pod, swims through three seas that get scarier with depth, and scans fish, sharks and monsters such as an anglerfish, goblin shark and the kraken. Arm-swing movement in VR, or mouse, keyboard and touch. Has multiplayer lobbies joined from a computer you type on.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
@@ -26,7 +26,7 @@ body:not(.ready) .wait,.ready #loading{display:none}#loading{max-width:460px}#lo
 #stick{position:fixed;width:104px;height:104px;margin:-52px;border-radius:50%;border:2px solid #fff6;opacity:0;pointer-events:none}#stick.on{opacity:1}#knob{position:absolute;inset:30px;border-radius:50%;background:#fff9}
 #gear{position:fixed;top:14px;left:14px;min-height:44px;padding:0 18px;background:#04363dcc}#gear:hover{background:#0a4b53}body:not(.ready) #gear{display:none}
 #panel{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:#001a;overflow:auto}#panel[hidden]{display:none}#panel section{margin:auto;width:min(420px,100%);background:#06302f;border-radius:10px;padding:22px 24px}
-#panel h2{margin:0 0 14px;font-size:30px;line-height:1.1}#panel h3{margin:20px 0 4px;font-size:20px;color:#ffc891}#panel label{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}#panel input{accent-color:#e2571e}#panel input[type=checkbox]{width:22px;height:22px;margin:0}#vol,#mouse{width:100%;height:32px;margin:0}#volN{margin-left:auto}#panelX{margin-top:18px;width:100%}
+#panel h2{margin:0 0 14px;font-size:30px;line-height:1.1}#panel h3{margin:20px 0 4px;font-size:20px;color:#ffc891}#panel label{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}#panel input{accent-color:#e2571e}#panel input[type=checkbox]{width:22px;height:22px;margin:0}#turns{border:0;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;column-gap:20px}#turns legend{padding:0}#panel input[type=radio]{width:22px;height:22px;margin:0}#turnN{margin-left:auto}#vol,#mouse,#turnAmt{width:100%;height:32px;margin:0}#volN{margin-left:auto}#panelX{margin-top:18px;width:100%}
 #rooms{display:flex;gap:10px;margin:10px 0}#code{flex:1;min-width:0;font:inherit;font-size:18px;text-transform:uppercase;border:0;border-radius:6px;padding:0 14px;background:#0f4a48;color:#fff}#code::placeholder{color:#a9c4c2;text-transform:none}#panel p{margin:0 0 4px;font-size:15px;overflow-wrap:anywhere}[hidden]{display:none!important}
 #panel .sw{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin-bottom:8px}#panel .sw button{min-height:36px;padding:0;border:2px solid #0000}#panel .sw button[aria-pressed=true]{border-color:#fff}
 #panel :focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -35,7 +35,7 @@ body:not(.ready) .wait,.ready #loading{display:none}#loading{max-width:460px}#lo
 </head><body>
 <script>
 // Browsers keep old copies of game files for a while. If a newer release is out, fetch the page afresh, once.
-{ const PAGE = 'b4532e0ed5', q = new URLSearchParams(location.search); if (!window.claude && /^http/.test(location.protocol)) fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const v = t.trim(); if (/^\w{10}$/.test(v) && v !== PAGE && q.get('u') !== v && !document.body.classList.contains('playing')) { q.set('u', v); location.replace(location.pathname + '?' + q); } }).catch(() => { }); }
+{ const PAGE = '99c08ddb01', q = new URLSearchParams(location.search); if (!window.claude && /^http/.test(location.protocol)) fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const v = t.trim(); if (/^\w{10}$/.test(v) && v !== PAGE && q.get('u') !== v && !document.body.classList.contains('playing')) { q.set('u', v); location.replace(location.pathname + '?' + q); } }).catch(() => { }); }
 </script>
 <div id="view"></div><div id="flash"></div>
 <main id="home"><h1>Capuchin Depths</h1>
@@ -52,10 +52,12 @@ body:not(.ready) .wait,.ready #loading{display:none}#loading{max-width:460px}#lo
 <div id="panel" role="dialog" aria-modal="true" aria-labelledby="panelT" hidden><section><h2 id="panelT">Settings</h2>
 <label for="vol">Volume <span id="volN"></span></label><input id="vol" type="range" min="0" max="9" step="1">
 <label for="mouse" class="desk">Mouse speed</label><input id="mouse" class="desk" type="range" min="1" max="10" step="1">
+<fieldset id="turns"><legend>Turning in VR (right stick)</legend><label><input type="radio" name="turn" value="SMOOTH"> Smooth</label><label><input type="radio" name="turn" value="SNAP"> Snap</label><label><input type="radio" name="turn" value="OFF"> Off</label></fieldset>
+<label for="turnAmt">Turning speed <span id="turnN"></span></label><input id="turnAmt" type="range" min="0" max="9" step="1">
 <label><input id="scares" type="checkbox"> Jump scares</label>
 <h3>Rooms</h3><p id="roomS" role="status"></p><p id="who"></p><p id="shareS"></p><form id="rooms"><input id="code" aria-label="Room code" placeholder="Room code" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Join</button></form><div class="row"><button type="button" class="b" id="pub">Public room</button><button type="button" class="b" id="out" hidden>Leave</button></div>
 <label><input id="voice" type="checkbox"> My microphone</label><label><input id="hear" type="checkbox"> Hear other players</label><p id="voiceS"></p><div id="talk"></div>
 <h3>Submarine paint</h3><p>Hull</p><div class="sw" id="paint0"></div><p>Trim</p><div class="sw" id="paint1"></div>
 <h3>Photos and video</h3><p id="albumN"></p><div id="album"></div><div id="film" hidden><video id="filmV" controls playsinline></video><a id="filmA">Save video</a></div>
 <h3>Cosmetics</h3><label><input id="legs" type="checkbox"> Legs</label><div id="wear"></div><button id="panelX">Done</button></section></div>
-<script type="module" src="./js/main.js?v=b4532e0ed5"></script></body></html>
+<script type="module" src="./js/main.js?v=99c08ddb01"></script></body></html>

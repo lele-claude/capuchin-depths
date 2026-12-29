@@ -1,5 +1,5 @@
 // Everything the player owns or has chosen. Saved in this browser.
-import { SPECIES, SEAS } from './species.js?v=b4532e0ed5';
+import { SPECIES, SEAS } from './species.js?v=99c08ddb01';
 const KEY = 'capuchin-depths-v1', OLD = 'monkey-fathoms-v1'; // the game's first name; saves from then still load
 export const S = { name: 'MONKEY' + (100 + Math.random() * 900 | 0), rgb: [2, 6, 9], turn: 'SNAP', turnAmt: 4, mode: 'RESEARCH', scares: true, vol: 7, mouse: 5, gold: {}, paint: [0, 1], voice: false, muted: false, hear: true, wear: 0, found: 0, radar: true, loot: {}, snaps: {}, legs: true, points: 0, log: {}, gear: { LAMP: 0, SCANNER: 0, GLOVES: 0, SCOOTER: 0, RADAR: 0 }, room: '' };
 try { const o = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem(OLD)); if (o) { Object.assign(S, o); S.gear = { LAMP: 0, SCANNER: 0, GLOVES: 0, SCOOTER: 0, RADAR: 0, ...o.gear }; } } catch { }

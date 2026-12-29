@@ -4,7 +4,7 @@ A deep-sea research game for VR headsets, computers and phones. You are a capuch
 
 ## Play it
 
-**In a headset or browser:** https://lele-claude.github.io/monkey-fathoms/ (rooms included)
+**In a headset or browser:** https://lele-claude.github.io/capuchin-depths/ (rooms included)
 
 Computer (includes lobbies):
 
