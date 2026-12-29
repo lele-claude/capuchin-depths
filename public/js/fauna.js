@@ -1,10 +1,10 @@
 // Spawning, schooling, hunting and stealth for every animal.
 import * as THREE from '../lib/three.module.min.js';
-import { SPECIES } from './species.js?v=80f0e6464d';
-import { buildFish, paintFish, fishMaterial, LOD } from './fishgeo.js?v=80f0e6464d';
-import { height, sdf, hulls } from './world.js?v=80f0e6464d';
-import { pack, unpack } from './shared.js?v=80f0e6464d';
-import { clamp, lerp, smooth, rng, toMaps } from './util.js?v=80f0e6464d';
+import { SPECIES } from './species.js?v=ee7fa148a2';
+import { buildFish, paintFish, fishMaterial, LOD } from './fishgeo.js?v=ee7fa148a2';
+import { height, sdf, hulls } from './world.js?v=ee7fa148a2';
+import { pack, unpack } from './shared.js?v=ee7fa148a2';
+import { clamp, lerp, smooth, rng, toMaps } from './util.js?v=ee7fa148a2';
 
 const R = rng(2024), rr = (a, b) => a + (b - a) * R(), AREA = [, { z: [-16, -104], x: 46 }, { z: [-126, -238], x: 48 }, { z: [-290, -412], x: 56 }, { z: [-470, -598], x: 34 }, { z: [412, 268], x: 78 }], CEIL = [, -.5, -24, -96, -174, -.9];
 const inHull = p => { for (const h of hulls) { if (!h.on) continue; const dx = p.x - h.x, dz = p.z - h.z; if (Math.abs(dx) < 18 && Math.abs(dz) < 18 && h.inside(dx * h.c - dz * h.s, p.y - h.y, dx * h.s + dz * h.c)) return true; } return false; }
@@ -16,7 +16,7 @@ function painter() {
   const feed = w => { if (next < SPECIES.length) { const i = next++; w.job = i; w.postMessage(i); } else w.terminate(); };
   const out = SPECIES.map(() => { let r; const p = new Promise(q => r = q); return { p, r }; });
   const fail = w => { w.dead = true; w.terminate(); if (w.job !== undefined) out[w.job].r(null); if (ws.every(q => q.dead)) out.forEach(o => o.r(null)); };
-  try { for (let k = 0; k < n; k++) { const w = new Worker(new URL('./paint-worker.js?v=80f0e6464d', import.meta.url), { type: 'module' }); ws.push(w); w.onmessage = e => { if (e.data === 'up') up = true; else out[e.data.i].r(e.data.o); feed(w); }; w.onerror = () => fail(w); } } catch { out.forEach(o => o.r(null)); }
+  try { for (let k = 0; k < n; k++) { const w = new Worker(new URL('./paint-worker.js?v=ee7fa148a2', import.meta.url), { type: 'module' }); ws.push(w); w.onmessage = e => { if (e.data === 'up') up = true; else out[e.data.i].r(e.data.o); feed(w); }; w.onerror = () => fail(w); } } catch { out.forEach(o => o.r(null)); }
   setTimeout(() => { if (!up) { ws.forEach(w => w.terminate()); out.forEach(o => o.r(null)); } }, 6000);
   return async i => toMaps((await out[i].p) || here(i));
 }
@@ -42,7 +42,7 @@ export class Fauna {
   calm() { this.hunting = null; for (const e of this.all) if (e.s.see) { e.n = 0; e.st = 'idle'; e.op = 0; if (e.s.kind !== 'kraken') { this.place(e.s, e.p, 40, e); this.place(e.s, e.tgt, 0, e); } else this.home(e); } }
   home(e) { const h = e.s.home; e.p.set(h.x, height(h.x, h.z) + h.lift[0] + 2, h.z); }
   // two golden animals are hiding somewhere at any time
-  gild() { const t = this.sp.filter(o => o.s.kind !== 'kraken'), o = t[Math.random() * t.length | 0], c = o.list.filter(e => !e.lead), e = c[Math.random() * c.length | 0]; e.gold = true; e.spent = false; return e; }
+  gild() { const t = this.sp.filter(o => o.s.kind !== 'kraken' && o.s.id !== 'qalupalik'), o = t[Math.random() * t.length | 0], c = o.list.filter(e => !e.lead), e = c[Math.random() * c.length | 0]; e.gold = true; e.spent = false; return e; }
   ungild() { let n = 0; for (const e of this.all) if (e.gold && e.done) { e.gold = false; e.spent = true; n++; } if (this.mirrored) return; this.due = (this.due || 0) + n; this.gt = 60 + Math.random() * 120; }
   blocked(p, q) { for (let i = 1; i < 9; i++) { const t = i / 9; if (sdf(lerp(p.x, q.x, t), lerp(p.y, q.y, t), lerp(p.z, q.z, t)) < -.05) return true; } return false; }
   // tell the player it happened to, here or across the room

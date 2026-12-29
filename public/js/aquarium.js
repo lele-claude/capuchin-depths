@@ -1,10 +1,10 @@
 // The big tank at the back of the pod. Every species you have banked lives in it, shrunk to fit.
 import * as THREE from '../lib/three.module.min.js';
-import { std, mergeGeos, M, tube, rng, clamp, lerp } from './util.js?v=80f0e6464d';
-import { S } from './state.js?v=80f0e6464d';
-import { SPECIES } from './species.js?v=80f0e6464d';
-import { label } from './monkey.js?v=80f0e6464d';
-import { boxSolid } from './world.js?v=80f0e6464d';
+import { std, mergeGeos, M, tube, rng, clamp, lerp } from './util.js?v=ee7fa148a2';
+import { S } from './state.js?v=ee7fa148a2';
+import { SPECIES } from './species.js?v=ee7fa148a2';
+import { label } from './monkey.js?v=ee7fa148a2';
+import { boxSolid } from './world.js?v=ee7fa148a2';
 
 const W = 4.1, H = 1.62, D = 1.12, Y0 = .36; // inside measurements
 const UP = new THREE.Vector3(0, 1, 0), X = new THREE.Vector3(), Y = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), mt = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
@@ -24,10 +24,10 @@ export class Aquarium {
   }
   // give newly banked species a home
   sync(fauna) {
-    const have = SPECIES.filter(s => S.log[s.id] && s.kind !== 'land'), key = have.length + ':' + Object.keys(S.gold).length; if (key === this.key) return; this.key = key;
+    const have = SPECIES.filter(s => S.log[s.id] && s.kind !== 'land' && s.id !== 'qalupalik'), key = have.length + ':' + Object.keys(S.gold).length; if (key === this.key) return; this.key = key;
     for (const [id, f] of this.live) if (!S.log[id]) { f.m.removeFromParent(); f.m.dispose(); this.live.delete(id); }
     for (const s of have) { let f = this.live.get(s.id); if (!f) { const src = fauna.sp.find(o => o.s === s).L[1].m, geo = new THREE.BufferGeometry(); geo.index = src.geometry.index; for (const k of ['position', 'normal', 'uv', 'aux']) geo.setAttribute(k, src.geometry.attributes[k]); const n = s.kind === 'school' ? 4 : 1, an = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); geo.setAttribute('anim', an); const m = new THREE.InstancedMesh(geo, src.material, n); m.frustumCulled = false; this.group.add(m); const r = rng(SPECIES.indexOf(s) * 31 + 7); f = { s, m, an, n, len: .12 + .095 * Math.sqrt(s.size), w: .16 + r() * .16, ph: r() * 6.28, y: r(), z: r(), d: r() > .5 ? 1 : -1 }; this.live.set(s.id, f); } f.gold = !!S.gold[s.id]; }
-    this.sign?.removeFromParent(); this.sign = label(have.length ? `AQUARIUM  ${have.length} OF ${SPECIES.filter(s => s.kind !== 'land').length}` : 'BANK AN ANIMAL TO FILL THE TANK', '#ffc891'); this.sign.position.set(0, Y0 + H + .32, -D / 2); this.sign.scale.multiplyScalar(2.6); this.group.add(this.sign);
+    this.sign?.removeFromParent(); this.sign = label(have.length ? `AQUARIUM  ${have.length} OF ${SPECIES.filter(s => s.kind !== 'land' && s.id !== 'qalupalik').length}` : 'BANK AN ANIMAL TO FILL THE TANK', '#ffc891'); this.sign.position.set(0, Y0 + H + .32, -D / 2); this.sign.scale.multiplyScalar(2.6); this.group.add(this.sign);
   }
   at(f, i, t, out) { const lag = i * .32, u = (t * f.w + f.ph) * f.d - lag * f.d, rx = W / 2 - f.len * .6 - .08, rz = Math.max(.02, D / 2 - f.len * .5 - .08), low = f.s.kind === 'bottom' || f.s.kind === 'hover', y = low ? .14 + f.len * .22 + .03 * Math.sin(u * 2) : lerp(.35, H - .22, f.y) + .1 * Math.sin(u * 1.7 + f.ph) + (i % 2 ? .05 : -.03) * (i ? 1 : 0); return out.set(Math.sin(u) * rx, Y0 + clamp(y, .14 + f.len * .1, H - .1), (Math.cos(u) * .8 + (f.z - .5) * .3 + (i ? Math.sin(i * 2.4) * .18 : 0)) * rz * .8 - .06); }
   update(dt, t, d) {
