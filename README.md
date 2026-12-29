@@ -43,7 +43,7 @@ Parked at Relay 1. Press E (B or Y in VR, Sub on a phone) beside it to get in or
 
 ## The Goliath
 
-A giant submarine with a glass nose and a deck you can walk around on. It costs 5000 points on the GEAR page, once. Swim to Relay 1 and press E (B or Y in VR, Call on a phone) to have it printed there, or to bring it back from wherever you left it. Climb aboard from any side, walk to the nose to take the helm, or to the ring near the back to dive out. Friends can come aboard, even while it is moving, and walk around on the deck wherever you drive. Nothing can break it. Its giant searchlight points where the pilot looks and shows the Trench two to three times further away; F (A or X in VR, Lamp on a phone) switches it.
+A giant submarine with a glass nose and a deck you can walk around on. It costs 5000 points on the GEAR page, once. Swim to Relay 1 and press E (B or Y in VR, Call on a phone) to have it printed there, or to bring it back from wherever you left it. Climb aboard from any side, walk to the nose to take the helm, or to the ring near the back to dive out. Friends can come aboard, even while it is moving, and walk around on the deck wherever you drive. Nothing can break it. Its giant searchlight points where the pilot looks and shows the Trench two to three times further away; F (A or X in VR, Lamp on a phone) switches it. Its brightness is a slider in Settings, or OPT 3 on the SUB PAINT page.
 
 ## The Arctic
 

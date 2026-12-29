@@ -1,33 +1,33 @@
 // Game loop: input (VR hands, mouse + keyboard, touch), movement, scanning, danger and the HUD.
 import * as THREE from '../lib/three.module.min.js';
-import { weather, force } from './weather.js?v=f0027f158d';
-import { buildWorld, height, waveY, push, sdf, POD, hullSolid, hulls, polar, ICE } from './world.js?v=f0027f158d';
-import { buildPod, inPod } from './pod.js?v=f0027f158d';
-import { Fauna } from './fauna.js?v=f0027f158d';
-import { Monkey, label } from './monkey.js?v=f0027f158d';
-import { Friends, pretty } from './friends.js?v=f0027f158d';
-import { Net, UID } from './net.js?v=f0027f158d';
-import { Voice } from './voice.js?v=f0027f158d';
-import { S, save, pending, pendingGold, open, depthLimit, lockedSea, upload, found } from './state.js?v=f0027f158d';
-import { SPECIES, SEAS } from './species.js?v=f0027f158d';
-import { Aquarium } from './aquarium.js?v=f0027f158d';
-import { uBark } from './jasmine.js?v=f0027f158d';
-import { Radar } from './radar.js?v=f0027f158d';
-import { Camera } from './camera.js?v=f0027f158d';
-import { FakeFriend } from './fake.js?v=f0027f158d';
-import { Ruins } from './ruins.js?v=f0027f158d';
-import { Wardrobe } from './wardrobe.js?v=f0027f158d';
-import { ScooterModel, SPEED, QUIET, GRIP, SIZE } from './scooter.js?v=f0027f158d';
-import { Submarine, SubModel, HULL, SEATS, PAINTS } from './sub.js?v=f0027f158d';
-import { inStation } from './station.js?v=f0027f158d';
-import { Goliath, BigModel, drawScreens, DECK, LIGHT, HATCH, bigSdf, bigInside, outside } from './bigsub.js?v=f0027f158d';
-import { buildPolar, Button, Flyer } from './polar.js?v=f0027f158d';
-import { COSMETICS, unlocked, toggled } from './cosmetics.js?v=f0027f158d';
-import { startAudio, setVolume, mix, sfx } from './audio.js?v=f0027f158d';
-import { clamp, lerp, smooth, std, mergeGeos, M, water } from './util.js?v=f0027f158d';
+import { weather, force } from './weather.js?v=0ddf4a38cc';
+import { buildWorld, height, waveY, push, sdf, POD, hullSolid, hulls, polar, ICE } from './world.js?v=0ddf4a38cc';
+import { buildPod, inPod } from './pod.js?v=0ddf4a38cc';
+import { Fauna } from './fauna.js?v=0ddf4a38cc';
+import { Monkey, label } from './monkey.js?v=0ddf4a38cc';
+import { Friends, pretty } from './friends.js?v=0ddf4a38cc';
+import { Net, UID } from './net.js?v=0ddf4a38cc';
+import { Voice } from './voice.js?v=0ddf4a38cc';
+import { S, save, pending, pendingGold, open, depthLimit, lockedSea, upload, found } from './state.js?v=0ddf4a38cc';
+import { SPECIES, SEAS } from './species.js?v=0ddf4a38cc';
+import { Aquarium } from './aquarium.js?v=0ddf4a38cc';
+import { uBark } from './jasmine.js?v=0ddf4a38cc';
+import { Radar } from './radar.js?v=0ddf4a38cc';
+import { Camera } from './camera.js?v=0ddf4a38cc';
+import { FakeFriend } from './fake.js?v=0ddf4a38cc';
+import { Ruins } from './ruins.js?v=0ddf4a38cc';
+import { Wardrobe } from './wardrobe.js?v=0ddf4a38cc';
+import { ScooterModel, SPEED, QUIET, GRIP, SIZE } from './scooter.js?v=0ddf4a38cc';
+import { Submarine, SubModel, HULL, SEATS, PAINTS } from './sub.js?v=0ddf4a38cc';
+import { inStation } from './station.js?v=0ddf4a38cc';
+import { Goliath, BigModel, drawScreens, DECK, LIGHT, HATCH, bigSdf, bigInside, outside } from './bigsub.js?v=0ddf4a38cc';
+import { buildPolar, Button, Flyer } from './polar.js?v=0ddf4a38cc';
+import { COSMETICS, unlocked, toggled } from './cosmetics.js?v=0ddf4a38cc';
+import { startAudio, setVolume, mix, sfx } from './audio.js?v=0ddf4a38cc';
+import { clamp, lerp, smooth, std, mergeGeos, M, water } from './util.js?v=0ddf4a38cc';
 
 // Stop if this script and the page around it come from different releases; a fresh page fixes it.
-const VERSION = 'f0027f158d';
+const VERSION = '0ddf4a38cc';
 if (document.documentElement.dataset.v !== VERSION && !window.claude) { const q = new URLSearchParams(location.search); if (q.get('u') !== VERSION + 'x') { q.set('u', VERSION + 'x'); location.replace(location.pathname + '?' + q); throw new Error('Reloading for the new version'); } }
 
 const $ = id => document.getElementById(id), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion();
@@ -99,12 +99,12 @@ const micText = () => { if (voice.busy) return 'Starting mic'; if (!voice.on) re
 async function micKey() { if (!voice.on) { await toggleVoice(); return; } voice.mute(!voice.muted); S.muted = voice.muted; save(); voice.muted ? sfx.no() : sfx.equip(); micBadge(); }
 let micSeen = ''; function micBadge() { talkT = voice.on && performance.now() - voice.sent < 400 && ears() && !heardBy() ? talkT + .2 : 0; const live = voice.on && !voice.muted, talk = live && performance.now() - voice.sent < 250, k = micText() + talk; if (k === micSeen) return; micSeen = k; const b = $('mic'); b.className = 'hud ' + (live ? talk ? 'live talk' : 'live' : 'quiet'); $('micT').textContent = micText(); b.ariaLabel = `${micText()}. ${live ? 'Mute' : voice.on ? 'Unmute' : 'Turn voice on'}`;
   const { x, w, h } = micP, c = live ? talk ? '#5dffa9' : '#e9f3ee' : '#ff7a66'; x.clearRect(0, 0, w, h); x.fillStyle = 'rgba(4,38,40,.72)'; x.beginPath(); x.font = '700 40px "Chakra Petch",sans-serif'; x.roundRect(2, 2, Math.min(w - 4, 116 + x.measureText(micText()).width), h - 4, 30); x.fill(); x.strokeStyle = x.fillStyle = c; x.lineWidth = 6; x.lineCap = 'round'; x.beginPath(); x.roundRect(36, 18, 20, 36, 10); x.fill(); x.beginPath(); x.arc(46, 42, 20, .15, Math.PI - .15); x.moveTo(46, 62); x.lineTo(46, 74); x.stroke(); if (!live) { x.strokeStyle = '#06201f'; x.lineWidth = 13; x.beginPath(); x.moveTo(24, 20); x.lineTo(70, 74); x.stroke(); x.strokeStyle = c; x.lineWidth = 6; x.stroke(); } x.font = '700 40px "Chakra Petch",sans-serif'; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillText(micText(), 90, 50); micP.t.needsUpdate = true; }
-let menu = false; const panelSync = () => { $('vol').value = S.vol; $('volN').textContent = S.vol ? S.vol + ' of 9' : 'Muted'; $('scares').checked = S.scares; $('mouse').value = S.mouse; $('voice').checked = voice.on || voice.busy; $('hear').checked = S.hear; $('shareRoom').checked = S.shareRoom; document.querySelectorAll('#turns input').forEach(b => b.checked = b.value === S.turn); $('turnAmt').value = S.turnAmt; $('turnAmt').disabled = S.turn === 'OFF'; $('turnN').textContent = S.turn === 'OFF' ? '' : S.turn === 'SNAP' ? `${15 + S.turnAmt * 5}° each time` : `${Math.round((.6 + S.turnAmt * .35) * 57.3)}° a second`; $('legs').checked = S.legs; [0, 1].forEach(i => [...$('paint' + i).children].forEach((b, k) => b.ariaPressed = S.paint[i] === k)); document.querySelectorAll('#wear input').forEach((b, i) => { b.checked = !!(S.wear >> i & 1); b.disabled = !unlocked(i, S.found); b.nextSibling.textContent = b.disabled ? '? ? ? (hidden in a secret cave)' : COSMETICS[i]; }); };
+let menu = false; const panelSync = () => { $('vol').value = S.vol; $('volN').textContent = S.vol ? S.vol + ' of 9' : 'Muted'; $('scares').checked = S.scares; $('mouse').value = S.mouse; $('beam').value = S.beam; $('beamN').textContent = S.beam + ' of 9'; $('voice').checked = voice.on || voice.busy; $('hear').checked = S.hear; $('shareRoom').checked = S.shareRoom; document.querySelectorAll('#turns input').forEach(b => b.checked = b.value === S.turn); $('turnAmt').value = S.turnAmt; $('turnAmt').disabled = S.turn === 'OFF'; $('turnN').textContent = S.turn === 'OFF' ? '' : S.turn === 'SNAP' ? `${15 + S.turnAmt * 5}° each time` : `${Math.round((.6 + S.turnAmt * .35) * 57.3)}° a second`; $('legs').checked = S.legs; [0, 1].forEach(i => [...$('paint' + i).children].forEach((b, k) => b.ariaPressed = S.paint[i] === k)); document.querySelectorAll('#wear input').forEach((b, i) => { b.checked = !!(S.wear >> i & 1); b.disabled = !unlocked(i, S.found); b.nextSibling.textContent = b.disabled ? '? ? ? (hidden in a secret cave)' : COSMETICS[i]; }); };
 const openMenu = v => { if (menu === v) return; menu = v; $('panel').hidden = !v; for (const k in K) K[k] = 0; scanBtn = false; upBtn = 0; stick.set(0, 0, 0); if (pals) { pals.open = v || pals.open; pals.up(); } if (v) { $('palS').textContent = ''; panelSync(); drawPals(); document.exitPointerLock?.(); $('vol').focus(); } else { $('gear').focus({ preventScroll: true }); $('gear').blur(); } };
 $('wear').append(...COSMETICS.map((c, i) => { const l = document.createElement('label'), b = document.createElement('input'); b.type = 'checkbox'; b.id = 'wear' + i; b.onchange = () => { wearIt(i); }; l.append(b, c); return l; }));
 const changed = () => { save(); setVolume(); if (pod?.computer) { pod.computer.dirty = true; pod.computer.onChange(); } };
 [0, 1].forEach(i => $('paint' + i).append(...PAINTS.map(([n, c], k) => { const b = document.createElement('button'); b.type = 'button'; b.title = b.ariaLabel = n; b.style.background = '#' + c.toString(16).padStart(6, '0'); b.onclick = () => { S.paint[i] = k; changed(); }; return b; })));
-$('voice').onchange = () => toggleVoice(); $('turns').onchange = e => { S.turn = e.target.value; changed(); }; $('turnAmt').oninput = e => { S.turnAmt = +e.target.value; changed(); }; $('legs').onchange = e => { S.legs = e.target.checked; changed(); }; $('hear').onchange = e => { startAudio(); voice.hear = S.hear = e.target.checked; save(); }; $('mic').onclick = e => { e.stopPropagation(); micKey(); $('mic').blur(); }; $('vol').oninput = e => { startAudio(); S.vol = +e.target.value; changed(); sfx.key(); }; $('mouse').oninput = e => { S.mouse = +e.target.value; save(); }; $('scares').onchange = e => { S.scares = e.target.checked; changed(); };
+$('voice').onchange = () => toggleVoice(); $('beam').oninput = e => { S.beam = +e.target.value; changed(); }; $('turns').onchange = e => { S.turn = e.target.value; changed(); }; $('turnAmt').oninput = e => { S.turnAmt = +e.target.value; changed(); }; $('legs').onchange = e => { S.legs = e.target.checked; changed(); }; $('hear').onchange = e => { startAudio(); voice.hear = S.hear = e.target.checked; save(); }; $('mic').onclick = e => { e.stopPropagation(); micKey(); $('mic').blur(); }; $('vol').oninput = e => { startAudio(); S.vol = +e.target.value; changed(); sfx.key(); }; $('mouse').oninput = e => { S.mouse = +e.target.value; save(); }; $('scares').onchange = e => { S.scares = e.target.checked; changed(); };
 $('gear').onclick = () => openMenu(true); $('panelX').onclick = () => openMenu(false); $('panel').addEventListener('pointerdown', e => { if (e.target === $('panel')) openMenu(false); });
 addEventListener('keydown', e => { if (menu) { if (e.key === 'Escape' || (e.code === 'KeyO' && !e.repeat && e.target !== $('code') && e.target !== $('palCode'))) { e.preventDefault(); openMenu(false); } e.stopImmediatePropagation(); } else if (e.code === 'KeyO' && playing && !typing && !e.ctrlKey && !e.metaKey) { e.stopImmediatePropagation(); openMenu(true); } }, true);
 $('rooms').onsubmit = e => { e.preventDefault(); if ($('code').value.trim()) { net.join($('code').value); $('code').value = ''; $('code').blur(); } }; $('pub').onclick = () => net.join('PUBLIC1'); $('out').onclick = () => net.leave();
@@ -245,9 +245,9 @@ function shift(a, h, out) { const up = V(0, 1, 0), q = Q().setFromAxisAngle(up, 
 // The searchlight. There is one real light in the scene; it goes to the lit Goliath you are in, or else the nearest one.
 function floodTick(dt) {
   big.glow += ((big.light && big.state === 'ready' ? 1 : 0) - big.glow) * Math.min(1, dt * 5); if (big.in) big.tilt += (clamp(Math.asin(clamp(fwd.y, -1, 1)), -.95, .5) - big.tilt) * Math.min(1, dt * 4); const dark = smooth(8, 70, -headW.p.y); let best = null, bd = 150;
-  const look = (m, v, tilt, on, mine) => { const d = mine ? 0 : Math.hypot(v[0] - headW.p.x, v[1] - headW.p.y, v[2] - headW.p.z); m.beam(on, tilt, mine, .25 + .75 * dark); if (on > .02 && d < bd) { bd = d; best = [v, tilt, on, mine]; } };
+  const look = (m, v, tilt, on, mine) => { const d = mine ? 0 : Math.hypot(v[0] - headW.p.x, v[1] - headW.p.y, v[2] - headW.p.z); m.beam(on * (.25 + .75 * S.beam / 9), tilt, mine, .25 + .75 * dark); if (on > .02 && d < bd) { bd = d; best = [v, tilt, on, mine]; } };
   if (big.state === 'ready') look(big.model, [big.p.x, big.p.y, big.p.z, big.yaw], big.tilt, big.glow, big.in || aboard?.id === null); for (const [id, p] of net.peers) { const o = others.get(id); if (p.v && p.o && o?.sub?.beam && o.sv) look(o.sub, o.sv, clamp(p.v[4], -1, 1), p.v[4] > 5 ? 0 : 1, aboard?.id === id); }
-  if (!best) { flood.intensity = 0; world.flood = 0; return; } const [v, tilt, on, mine] = best, up = V(0, 1, 0), dir = V(0, Math.sin(tilt), -Math.cos(tilt)).applyAxisAngle(up, v[3]); flood.position.set(...LIGHT).applyAxisAngle(up, v[3]).add(V(v[0], v[1], v[2])).addScaledVector(dir, .9); flood.target.position.copy(flood.position).addScaledVector(dir, 20); flood.target.updateMatrixWorld(); flood.intensity = on * 420 * (.05 + .95 * dark * dark); world.flood = on * (mine ? 1 : smooth(110, 35, bd));
+  if (!best) { flood.intensity = 0; world.flood = 0; return; } const [v, tilt, on, mine] = best, up = V(0, 1, 0), dir = V(0, Math.sin(tilt), -Math.cos(tilt)).applyAxisAngle(up, v[3]); flood.position.set(...LIGHT).applyAxisAngle(up, v[3]).add(V(v[0], v[1], v[2])).addScaledVector(dir, .9); flood.target.position.copy(flood.position).addScaledVector(dir, 20); flood.target.updateMatrixWorld(); const b = S.beam / 9; flood.intensity = on * (18 + 402 * b ** 1.3) * (.05 + .95 * dark * dark); world.flood = on * (.82 + .18 * b) * (mine ? 1 : smooth(110, 35, bd));
 }
 function bigTick(dt) {
   glide(dt);
@@ -387,7 +387,7 @@ let wave1 = null; function tsunamiTick(dt, xr) {
 let shareT = 0; const crew = () => net.room && net.captain ? [...net.peers.values()].filter(p => p.u).map(p => ({ id: p.u, uid: p.u, p: V(p.a[0], p.a[1], p.a[2]), under: p.a[1] < 0, alive: !p.d && p.e !== undefined && p.f[3] < 2, speed: p.f[0], lamp: !!p.f[1], noise: p.f[2], sub: p.f[3] === 1 })) : [];
 const everyone = () => net.room ? [...net.peers.values()].filter(p => p.u && !p.d).map(p => ({ p: V(p.a[0], p.a[1], p.a[2]), under: p.a[1] < 0, alive: true })) : [];
 // asleep: the screen is hidden, minimised or the headset is off, but the room still needs its animals
-let awakeAt = 0, sleepAt = 0, lastSent = null; try { const w = new Worker(new URL('./ticker.js?v=f0027f158d', import.meta.url)); w.onmessage = () => { const n = performance.now(); if (!fauna?.uPx || !net?.room || n - awakeAt < 600) { sleepAt = n; return; } let dt = Math.min(.5, (n - sleepAt) / 1000); sleepAt = n; for (; dt > .005; dt -= .034) animals(Math.min(dt, .034), { p: headW.p, under: false, alive: false, speed: 0, lamp: false, noise: 0 }, 900); if (lastSent) net.send(lastSent[0], .1, { ...lastSent[1], x: null, f: [0, 0, 0, 2] }); }; } catch { }
+let awakeAt = 0, sleepAt = 0, lastSent = null; try { const w = new Worker(new URL('./ticker.js?v=0ddf4a38cc', import.meta.url)); w.onmessage = () => { const n = performance.now(); if (!fauna?.uPx || !net?.room || n - awakeAt < 600) { sleepAt = n; return; } let dt = Math.min(.5, (n - sleepAt) / 1000); sleepAt = n; for (; dt > .005; dt -= .034) animals(Math.min(dt, .034), { p: headW.p, under: false, alive: false, speed: 0, lamp: false, noise: 0 }, 900); if (lastSent) net.send(lastSent[0], .1, { ...lastSent[1], x: null, f: [0, 0, 0, 2] }); }; } catch { }
 function shareInfo() { if (!net.room || !net.peers.size) return ''; const old = [...net.peers.values()].filter(p => p.z !== VERSION).map(p => p.name); if (old.length) return `Animals are not shared with ${old.join(', ')}: they need to reload the game to get the newest version.`; return net.captain ? 'Animals are shared. Your game is running them for the room.' : fauna.mirrored ? 'Animals are shared. Everyone sees the same ones.' : 'Waiting for the shared animals...'; }
 const toldOld = new Set(); function versionCheck() { for (const p of net.peers.values()) if (p.at0 === undefined) p.at0 = time; else if (p.z !== VERSION && time - p.at0 > 4 && !toldOld.has(p.u || p.name) && toastT <= 0) { toldOld.add(p.u || p.name); say(`${p.name} has a different version`, 'Both of you: reload the page to see the same animals.', 6); } }
 function animals(dt, pl, px) { const c = crew(); pl.uid = UID; if (net.captain) fauna.feed = -99; fauna.update(dt, pl, px, c, everyone()); if (c.length && (shareT -= dt) < 0) { shareT = .2; net.share(fauna.snapshot(c, UID, VERSION)); } }
