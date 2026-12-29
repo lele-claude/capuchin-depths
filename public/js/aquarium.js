@@ -1,10 +1,10 @@
 // The big tank at the back of the pod. Every species you have banked lives in it, shrunk to fit.
 import * as THREE from '../lib/three.module.min.js';
-import { std, mergeGeos, M, tube, rng, clamp, lerp } from './util.js?v=f11b4e5206';
-import { S } from './state.js?v=f11b4e5206';
-import { SPECIES } from './species.js?v=f11b4e5206';
-import { label } from './monkey.js?v=f11b4e5206';
-import { boxSolid } from './world.js?v=f11b4e5206';
+import { std, mergeGeos, M, tube, rng, clamp, lerp } from './util.js?v=b6cddf60af';
+import { S } from './state.js?v=b6cddf60af';
+import { SPECIES } from './species.js?v=b6cddf60af';
+import { label } from './monkey.js?v=b6cddf60af';
+import { boxSolid } from './world.js?v=b6cddf60af';
 
 const W = 4.1, H = 1.62, D = 1.12, Y0 = .36; // inside measurements
 const UP = new THREE.Vector3(0, 1, 0), X = new THREE.Vector3(), Y = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), mt = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3();

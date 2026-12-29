@@ -1,7 +1,7 @@
 // Terrain, water surface, sky, scenery and the collision field.
 import * as THREE from '../lib/three.module.min.js';
-import { clamp, lerp, smooth, rng, noise, fbm, worley, makeMaps, water, WATER_PARS, wet, std, mergeGeos, M, tube } from './util.js?v=f11b4e5206';
-import { curve } from './fishgeo.js?v=f11b4e5206';
+import { clamp, lerp, smooth, rng, noise, fbm, worley, makeMaps, water, WATER_PARS, wet, std, mergeGeos, M, tube } from './util.js?v=b6cddf60af';
+import { curve } from './fishgeo.js?v=b6cddf60af';
 
 export const POD = { x: 0, z: 25, floor: 3, half: 5.2, R: 3.7, y0: 1, th: .2 }; // z range = z +- half
 const X0 = -140, Z0 = -640, CELL = 2, NX = 140, NZ = 350;

@@ -1,11 +1,11 @@
 // The research pod on the beach: hull, furniture, self-view stand, hologram table and the lobby computer.
 import * as THREE from '../lib/three.module.min.js';
-import { std, mergeGeos, M, tube, makeMaps, fbm, noise, smooth, clamp } from './util.js?v=f11b4e5206';
-import { POD, solid, boxSolid } from './world.js?v=f11b4e5206';
-import { S, save, GEAR, found, open, pending } from './state.js?v=f11b4e5206';
-import { PAINTS } from './sub.js?v=f11b4e5206';
-import { COSMETICS, unlocked, toggled } from './cosmetics.js?v=f11b4e5206';
-import { SPECIES, SEAS, byId } from './species.js?v=f11b4e5206';
+import { std, mergeGeos, M, tube, makeMaps, fbm, noise, smooth, clamp } from './util.js?v=b6cddf60af';
+import { POD, solid, boxSolid } from './world.js?v=b6cddf60af';
+import { S, save, GEAR, found, open, pending } from './state.js?v=b6cddf60af';
+import { PAINTS } from './sub.js?v=b6cddf60af';
+import { COSMETICS, unlocked, toggled } from './cosmetics.js?v=b6cddf60af';
+import { SPECIES, SEAS, byId } from './species.js?v=b6cddf60af';
 
 const F = POD.floor;
 const hullT = makeMaps(512, 512, (u, v) => { const px = Math.min((u * 4) % 1, 1 - (u * 4) % 1), py = Math.min((v * 3) % 1, 1 - (v * 3) % 1), s = Math.min(smooth(0, .02, px), smooth(0, .02, py)), riv = smooth(.022, .012, Math.hypot(((u * 32) % 1 - .5) / 8, py - .045)) + smooth(.022, .012, Math.hypot(((v * 24) % 1 - .5) / 8, px - .045)), n = fbm(u * 5, v * 5, 5, 5), dirt = fbm(u * 3, v * 22, 4, 0) * .09, c = .9 - dirt - (1 - s) * .5 + (n - .5) * .1; return [c, c * .985, c * .95, 0, s * 1.1 + riv * .5 + n * .1]; }, { repeat: true, bump: 1 });

@@ -1,0 +1,18 @@
+{
+  "id": "/capuchin-depths/public/",
+  "name": "Capuchin Depths",
+  "short_name": "Capuchin Depths",
+  "description": "You are a capuchin with a beach lab and a scanner. Swim out, log what lives there, and go deeper. The shallows are friendly. The bottom is not.",
+  "start_url": "./?app=quest",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#04262a",
+  "theme_color": "#04262a",
+  "categories": ["games"],
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

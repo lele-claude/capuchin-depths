@@ -1,5 +1,5 @@
 // Paints animal skins off the main thread.
-import { SPECIES } from './species.js?v=f11b4e5206';
-import { paintFish } from './fishgeo.js?v=f11b4e5206';
+import { SPECIES } from './species.js?v=b6cddf60af';
+import { paintFish } from './fishgeo.js?v=b6cddf60af';
 onmessage = e => { const i = e.data, o = paintFish(SPECIES[i], i * 13 + 5); postMessage({ i, o }, [o.col.buffer, o.n.buffer]); };
 postMessage('up');

@@ -1,33 +1,33 @@
 // Game loop: input (VR hands, mouse + keyboard, touch), movement, scanning, danger and the HUD.
 import * as THREE from '../lib/three.module.min.js';
-import { weather, force } from './weather.js?v=f11b4e5206';
-import { buildWorld, height, waveY, push, sdf, POD, hullSolid, hulls, polar, ICE } from './world.js?v=f11b4e5206';
-import { buildPod, inPod } from './pod.js?v=f11b4e5206';
-import { Fauna } from './fauna.js?v=f11b4e5206';
-import { Monkey, label } from './monkey.js?v=f11b4e5206';
-import { Friends, pretty } from './friends.js?v=f11b4e5206';
-import { Net, UID } from './net.js?v=f11b4e5206';
-import { Voice } from './voice.js?v=f11b4e5206';
-import { S, save, pending, pendingGold, open, depthLimit, lockedSea, upload, found } from './state.js?v=f11b4e5206';
-import { SPECIES, SEAS } from './species.js?v=f11b4e5206';
-import { Aquarium } from './aquarium.js?v=f11b4e5206';
-import { uBark } from './jasmine.js?v=f11b4e5206';
-import { Radar } from './radar.js?v=f11b4e5206';
-import { Camera } from './camera.js?v=f11b4e5206';
-import { FakeFriend } from './fake.js?v=f11b4e5206';
-import { Ruins } from './ruins.js?v=f11b4e5206';
-import { Wardrobe } from './wardrobe.js?v=f11b4e5206';
-import { ScooterModel, SPEED, QUIET, GRIP, SIZE } from './scooter.js?v=f11b4e5206';
-import { Submarine, SubModel, HULL, SEATS, PAINTS } from './sub.js?v=f11b4e5206';
-import { inStation } from './station.js?v=f11b4e5206';
-import { Goliath, BigModel, drawScreens, DECK, LIGHT, HATCH, bigSdf, bigInside, outside } from './bigsub.js?v=f11b4e5206';
-import { buildPolar, Button, Flyer } from './polar.js?v=f11b4e5206';
-import { COSMETICS, unlocked, toggled } from './cosmetics.js?v=f11b4e5206';
-import { startAudio, setVolume, mix, sfx } from './audio.js?v=f11b4e5206';
-import { clamp, lerp, smooth, std, mergeGeos, M, water } from './util.js?v=f11b4e5206';
+import { weather, force } from './weather.js?v=b6cddf60af';
+import { buildWorld, height, waveY, push, sdf, POD, hullSolid, hulls, polar, ICE } from './world.js?v=b6cddf60af';
+import { buildPod, inPod } from './pod.js?v=b6cddf60af';
+import { Fauna } from './fauna.js?v=b6cddf60af';
+import { Monkey, label } from './monkey.js?v=b6cddf60af';
+import { Friends, pretty } from './friends.js?v=b6cddf60af';
+import { Net, UID } from './net.js?v=b6cddf60af';
+import { Voice } from './voice.js?v=b6cddf60af';
+import { S, save, pending, pendingGold, open, depthLimit, lockedSea, upload, found } from './state.js?v=b6cddf60af';
+import { SPECIES, SEAS } from './species.js?v=b6cddf60af';
+import { Aquarium } from './aquarium.js?v=b6cddf60af';
+import { uBark } from './jasmine.js?v=b6cddf60af';
+import { Radar } from './radar.js?v=b6cddf60af';
+import { Camera } from './camera.js?v=b6cddf60af';
+import { FakeFriend } from './fake.js?v=b6cddf60af';
+import { Ruins } from './ruins.js?v=b6cddf60af';
+import { Wardrobe } from './wardrobe.js?v=b6cddf60af';
+import { ScooterModel, SPEED, QUIET, GRIP, SIZE } from './scooter.js?v=b6cddf60af';
+import { Submarine, SubModel, HULL, SEATS, PAINTS } from './sub.js?v=b6cddf60af';
+import { inStation } from './station.js?v=b6cddf60af';
+import { Goliath, BigModel, drawScreens, DECK, LIGHT, HATCH, bigSdf, bigInside, outside } from './bigsub.js?v=b6cddf60af';
+import { buildPolar, Button, Flyer } from './polar.js?v=b6cddf60af';
+import { COSMETICS, unlocked, toggled } from './cosmetics.js?v=b6cddf60af';
+import { startAudio, setVolume, mix, sfx } from './audio.js?v=b6cddf60af';
+import { clamp, lerp, smooth, std, mergeGeos, M, water } from './util.js?v=b6cddf60af';
 
 // Stop if this script and the page around it come from different releases; a fresh page fixes it.
-const VERSION = 'f11b4e5206';
+const VERSION = 'b6cddf60af';
 if (document.documentElement.dataset.v !== VERSION && !window.claude) { const q = new URLSearchParams(location.search); if (q.get('u') !== VERSION + 'x') { q.set('u', VERSION + 'x'); location.replace(location.pathname + '?' + q); throw new Error('Reloading for the new version'); } }
 
 const $ = id => document.getElementById(id), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion();
@@ -346,12 +346,17 @@ async function boot() {
   bar(.03, 'Raising the seabed'); await tick(); world = buildWorld(scene); bar(.3, 'Building the pod'); await tick(); buildPolar(scene, world); btnOut = new Button(scene, POD.x + 1.7, POD.floor, POD.z - 3.9, 'ARCTIC', 0xd8362a); btnOut.to = 5; { const x = ICE.base.x + 3.9, z = ICE.base.z - 2.6; btnHome = new Button(world.ice, x, height(x, z) - .03, z, 'HOME', 0x1f7fd8); btnHome.to = 1; } flyer = new Flyer(scene); pod = buildPod(scene); net = new Net(); pals = new Friends({ room: () => net.room, count: () => net.peers.size + 1, say: (a, b) => { if (playing) { say(a, b, 4); sfx.equip(); } }, changed: drawPals }); pod.computer.pals = pals; pod.computer.joinPal = joinPal; pod.computer.addNear = () => { const p = [...net.peers.values()].filter(p => p.u).sort((a, b) => Math.hypot(a.a[0] - headW.p.x, a.a[2] - headW.p.z) - Math.hypot(b.a[0] - headW.p.x, b.a[2] - headW.p.z))[0]; if (!p) return 'NOBODY ELSE IS IN THIS ROOM'; pals.meetAsk(p.u); return `ASKED ${p.name}`; }; net.onAnimals = d => { if (d?.v === VERSION && fauna?.uPx) fauna.mirror(d, UID); }; net.onAsk = (id, q) => { const p = net.peers.get(id); if (p && q?.k === 'daze' && fauna) fauna.daze(V(p.a[0], p.a[1], p.a[2]), Math.min(60, +q.r || 0), Math.min(10, +q.t || 0)); }; net.onVoice = (id, d) => { if (net.peers.has(id)) voice.receive(id, d); }; pod.computer.net = net; pod.computer.onKey = sfx.key; await tick();
   fauna = new Fauna(scene); await fauna.build((k, n) => bar(.35 + k * .6, 'Releasing: ' + n)); fauna.events = onEvent; makeSub(); big = new Goliath(scene); big.built = () => { sfx.built(); bubble(big.p, 60, 5); say('The Goliath is ready', 'Swim up to it and climb aboard.', 5); }; me = new Monkey(S.rgb, { n: 8, self: true, wear: S.wear, legs: S.legs }); twin = new Monkey(S.rgb, { n: 9, wear: S.wear, legs: S.legs }); scene.add(me.group, twin.group); twin.torso.scale.x = twin.face.scale.x = twin.head.scale.x = -1; /* a true reflection */ wardrobe = new Wardrobe(scene, pod.stand); ruins = new Ruins(scene); photo = new Camera(R, scene, V(POD.x - 3.46, POD.floor + 1.02, POD.z - 2.9)); fake = new FakeFriend(scene); radar = new Radar(scene, $('radar')); album(); tank = new Aquarium(scene, pod.tank); tank.sync(fauna); pod.computer.onChange = () => { for (const m of [me, twin]) { m.color(S.rgb); m.wear(S.wear); m.legs(S.legs); } sub.paint(S.paint); big.model?.paint(S.paint); panelSync(); }; pod.computer.travel = travel; pod.computer.voice = voice; pod.computer.shareInfo = shareInfo; pod.computer.toggleVoice = toggleVoice;
   holo = new THREE.InstancedMesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial(), 1); holo.setMatrixAt(0, new THREE.Matrix4()); holo.frustumCulled = false; holo.visible = false; pod.holo.add(holo); R.shadowMap.needsUpdate = true; spawn(); bar(1, ''); document.body.classList.add('ready'); R.setAnimationLoop(frame);
-  let ok = false; try { ok = await navigator.xr?.isSessionSupported('immersive-vr'); } catch { } $('vr').disabled = !ok; $('vrnote').textContent = ok ? '' : window.claude ? 'This claude.ai page cannot open a headset. For VR, run the game from its own web address.' : isSecureContext ? 'No VR headset found in this browser. Open this page in your headset’s browser to play in VR.' : 'VR needs an https address. This page was opened over http.';
+  let ok = false; try { ok = await navigator.xr?.isSessionSupported('immersive-vr'); } catch { } $('vr').disabled = !ok; $('vrnote').textContent = ok ? '' : window.claude ? 'This claude.ai page cannot open a headset. For VR, run the game from its own web address.' : isSecureContext ? 'No VR headset found in this browser. Open this page in your headset’s browser to play in VR.' : 'VR needs an https address. This page was opened over http.'; if (ok) appStart();
 }
 function travel(z) { if (z === 5) { if (polar(headW.p.z)) pod.computer.msg = 'YOU ARE ALREADY HERE'; else startTrip(5); return; } if (!open(z)) { pod.computer.msg = 'YOU ARE NOT CLEARED FOR THAT SEA YET'; sfx.no(); return; } setTyping(false); if (sub?.in) getOut(); if (big?.in) leaveHelm(); aboard = null; if (ride) rideOut(); calmDown(); const [x, zz] = z === 4 ? [5, -444] : z === 3 ? [4, -268] : z === 2 ? [-3, -118] : [0, -14]; P.vel.set(0, 0, 0); P.yaw = 0; P.pitch = -.15; P.home = V(x, height(x, zz) + (z === 1 ? 1 : 3.5), zz); moveHead(P.home); fresh = true; veilK = 1; flash.set(0, 0, 0); say(SEAS[z].name, z === 4 ? 'Something down here is very, very big.' : z === 3 ? 'Go slow. Go dark. Do not let them notice you.' : z === 2 ? 'The sharks here bite.' : 'Everything here is friendly.'); }
 let holoK = '', holoT = 0; function hologram(dt) { holoT += dt; const pick = pod.computer.species, L = SPECIES.filter(s => S.log[s.id]), s = pick || (L.length ? L[Math.floor(holoT / 6) % L.length] : null), known = s && S.log[s.id], key = s ? s.id + !!known : ''; if (key !== holoK) { holoK = key; holo.visible = !!known; if (known) { const o = fauna.sp.find(q => q.s === s), g = new THREE.BufferGeometry(); g.index = o.m.geometry.index; for (const k of ['position', 'normal', 'uv', 'aux']) g.setAttribute(k, o.m.geometry.attributes[k]); g.setAttribute('anim', new THREE.InstancedBufferAttribute(new Float32Array(4), 4)); holo.geometry = g; holo.material = o.m.material; } } if (holo.visible) { const a = holo.geometry.attributes.anim; a.array[0] = time * 2.6; a.array[1] = .6; a.array[2] = .15 + .15 * Math.sin(time); a.needsUpdate = true; holo.rotation.y = time * .5; holo.scale.setScalar(.95); } }
 const hv = $('home'); function play() { startAudio(); title = false; playing = true; document.body.classList.add('playing'); spawn(); say('Welcome to the pod', 'The sea is ahead. The computer is on your left, the dressing mirror on your right.', 6); }
-const rejoinVoice = () => { if (S.voice && !voice.on) return voice.enable().then(() => { if (voice.on) voice.mute(S.muted); panelSync(); if (voice.on) say(S.muted ? 'You are muted' : 'Your microphone is on', R.xr.isPresenting ? 'Click the left stick to switch it.' : touch ? 'Tap the microphone to switch it.' : 'Press M to switch it.', 4); }); }; $('go').onclick = () => { play(); if (!touch) lock(); rejoinVoice(); }; $('vr').onclick = async () => { startAudio(); try { const s = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor', 'layers'] }); s.addEventListener('end', () => { size(); fresh = true; }); setTimeout(rejoinVoice, 500); await R.xr.setSession(s); play(); } catch (e) { $('vrnote').textContent = 'The headset did not start: ' + e.message; } };
+const rejoinVoice = () => { if (S.voice && !voice.on) return voice.enable().then(() => { if (voice.on) voice.mute(S.muted); panelSync(); if (voice.on) say(S.muted ? 'You are muted' : 'Your microphone is on', R.xr.isPresenting ? 'Click the left stick to switch it.' : touch ? 'Tap the microphone to switch it.' : 'Press M to switch it.', 4); }); }; $('go').onclick = () => { play(); if (!touch) lock(); rejoinVoice(); }; $('vr').onclick = () => enterVR(); let entering = false; async function enterVR(quiet) {
+  if (entering || R.xr.isPresenting) return true; entering = true; startAudio();
+  try { const s = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor', 'layers'] }); s.addEventListener('end', () => { size(); fresh = true; }); for (const k of ['selectstart', 'squeezestart']) s.addEventListener(k, startAudio); setTimeout(rejoinVoice, 500); await R.xr.setSession(s); play(); return true; } catch (e) { if (!quiet) $('vrnote').textContent = 'The headset did not start: ' + e.message; return false; } finally { entering = false; }
+}
+// Opened from the headset's app library: go straight into VR once the sea is ready. The Enter VR button stays as a fallback.
+const APP = new URLSearchParams(location.search).get('app') === 'quest'; async function appStart() { navigator.xr?.addEventListener?.('sessiongranted', () => enterVR(true)); if (!APP) return; for (let i = 0; i < 4 && !(await enterVR(true)); i++) await new Promise(r => setTimeout(r, 700)); }
 
 /* ---------- photos and video ---------- */
 let photo = null, fake = null, radar = null; function radarTick(dt, xr) { const has = radar.level > 0 && S.radar && playing && !trip; $('radar').style.display = has && !xr ? 'block' : 'none'; radar.group.visible = has && xr; if (!has) return; const p = radar.draw(dt, headW.p, fwd, fauna.all); if (p) sfx.ping(p === 'gold'); if (xr) { radar.group.position.copy(H[1].pos).add(t1.set(.036, 0, .115).applyQuaternion(H[1].wq)); radar.group.quaternion.copy(H[1].wq).multiply(tq.setFromAxisAngle(t1.set(0, 1, 0), Math.PI / 2)); } }
@@ -387,7 +392,7 @@ let wave1 = null; function tsunamiTick(dt, xr) {
 let shareT = 0; const crew = () => net.room && net.captain ? [...net.peers.values()].filter(p => p.u).map(p => ({ id: p.u, uid: p.u, p: V(p.a[0], p.a[1], p.a[2]), under: p.a[1] < 0, alive: !p.d && p.e !== undefined && p.f[3] < 2, speed: p.f[0], lamp: !!p.f[1], noise: p.f[2], sub: p.f[3] === 1 })) : [];
 const everyone = () => net.room ? [...net.peers.values()].filter(p => p.u && !p.d).map(p => ({ p: V(p.a[0], p.a[1], p.a[2]), under: p.a[1] < 0, alive: true })) : [];
 // asleep: the screen is hidden, minimised or the headset is off, but the room still needs its animals
-let awakeAt = 0, sleepAt = 0, lastSent = null; try { const w = new Worker(new URL('./ticker.js?v=f11b4e5206', import.meta.url)); w.onmessage = () => { const n = performance.now(); if (!fauna?.uPx || !net?.room || n - awakeAt < 600) { sleepAt = n; return; } let dt = Math.min(.5, (n - sleepAt) / 1000); sleepAt = n; for (; dt > .005; dt -= .034) animals(Math.min(dt, .034), { p: headW.p, under: false, alive: false, speed: 0, lamp: false, noise: 0 }, 900); if (lastSent) net.send(lastSent[0], .1, { ...lastSent[1], x: null, f: [0, 0, 0, 2] }); }; } catch { }
+let awakeAt = 0, sleepAt = 0, lastSent = null; try { const w = new Worker(new URL('./ticker.js?v=b6cddf60af', import.meta.url)); w.onmessage = () => { const n = performance.now(); if (!fauna?.uPx || !net?.room || n - awakeAt < 600) { sleepAt = n; return; } let dt = Math.min(.5, (n - sleepAt) / 1000); sleepAt = n; for (; dt > .005; dt -= .034) animals(Math.min(dt, .034), { p: headW.p, under: false, alive: false, speed: 0, lamp: false, noise: 0 }, 900); if (lastSent) net.send(lastSent[0], .1, { ...lastSent[1], x: null, f: [0, 0, 0, 2] }); }; } catch { }
 function shareInfo() { if (!net.room || !net.peers.size) return ''; const old = [...net.peers.values()].filter(p => p.z !== VERSION).map(p => p.name); if (old.length) return `Animals are not shared with ${old.join(', ')}: they need to reload the game to get the newest version.`; return net.captain ? 'Animals are shared. Your game is running them for the room.' : fauna.mirrored ? 'Animals are shared. Everyone sees the same ones.' : 'Waiting for the shared animals...'; }
 const toldOld = new Set(); function versionCheck() { for (const p of net.peers.values()) if (p.at0 === undefined) p.at0 = time; else if (p.z !== VERSION && time - p.at0 > 4 && !toldOld.has(p.u || p.name) && toastT <= 0) { toldOld.add(p.u || p.name); say(`${p.name} has a different version`, 'Both of you: reload the page to see the same animals.', 6); } }
 function animals(dt, pl, px) { const c = crew(); pl.uid = UID; if (net.captain) fauna.feed = -99; fauna.update(dt, pl, px, c, everyone()); if (c.length && (shareT -= dt) < 0) { shareT = .2; net.share(fauna.snapshot(c, UID, VERSION)); } }
@@ -425,5 +430,6 @@ let orcaT = 5; function frame(now, xf) {
   toastT -= dt; if (toastT < 0) $('toast').classList.remove('on'); msg3.m.visible = xr && toastT > 0; if (msg3.m.visible) { t1.copy(headW.p).addScaledVector(fwd, 1.25).add(t2.set(0, -.12, 0)); msg3.m.position.lerp(t1, msg3.m.position.distanceTo(t1) > 3 ? 1 : Math.min(1, dt * 5)); msg3.m.lookAt(headW.p); msg3.m.material.opacity = clamp(toastT * 2); }
   if ((hudT -= dt) < 0) { hudT = .2; hud(); micBadge(); versionCheck(); for (const p of net.peers.values()) if (p.j) pals.room(p); } micP.m.visible = xr; if (xr) { const c = !!H[0].gp?.buttons[3]?.pressed; if (c && !P.mDown) micKey(); P.mDown = c; const s = !!H[1].gp?.buttons[3]?.pressed; if (s && !P.sDown) snap(); P.sDown = s; } mix(dt, { under: P.under || !!aboard, depth: Math.max(0, -y), z: headW.p.z, polar: polar(headW.p.z) && !inStation(headW.p), speed: P.speed, notice: mood, scan: mix.scan || 0, motor: trip ? .85 : ride ? others.get(ride.id)?.sv?.[5] || 0 : inSub ? craft().power : aboard ? others.get(aboard.id)?.sv?.[5] || 0 : -1, scoot: scoot.on ? scoot.power : -1, storm: inStation(headW.p) ? .08 : sky.storm, night: sky.night, roar: P.roar || 0 }); radarTick(dt, xr); fake.update(dt, time, { down: P.alive && !dead && P.under && headW.p.y < -168 && !inSub && fauna.notice < .5, p: headW.p, q: headW.q, f: fwd, lamp: P.lamp, mates: [...net.peers.values()], scares: S.scares }, onFake); if (photo.filming) $('recT').textContent = Math.floor((Date.now() - photo.from) / 1000) + ' s'; R.render(scene, cam); if (photo.want) takePhoto();
 }
+if (APP && !window.claude) navigator.serviceWorker?.register('./sw.js').catch(() => { });
 boot().catch(e => { console.error(e); $('load').textContent = 'The game could not start: ' + e.message; });
 if (new URLSearchParams(location.search).has('debug')) window.G = { P, S, H, rig, headW, moveHead, V, get fauna() { return fauna; }, step: () => frame(last + 33), get pod() { return pod; }, get sub() { return sub; }, get big() { return big; }, get aboard() { return aboard; }, get trip() { return trip; }, startTrip, tripTick, nearBtn, canCall, hulls, get flyer() { return flyer; }, others, get wardrobe() { return wardrobe; }, scoot, force, get pals() { return pals; }, get world() { return world; }, get radar() { return radar; }, get photo() { return photo; }, shareInfo, get fake() { return fake; }, snap, filmKey, get ruins() { return ruins; }, get sky() { return sky; }, board, voice, get me() { return me; }, get twin() { return twin; }, onEvent, get ride() { return ride; }, get dead() { return dead; }, jas, get tank() { return tank; }, help, seaOf: zone, pendingGold, get net() { return net; }, R, cam, scene, pending, travel, K, scan, set scanBtn(v) { scanBtn = v; }, play, setTyping, height, sdf };

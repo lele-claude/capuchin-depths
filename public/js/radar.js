@@ -1,8 +1,8 @@
 // The radar upgrade: a round scope with caves (cyan) and golden animals (gold). Up is where you are facing.
 import * as THREE from '../lib/three.module.min.js';
-import { std, mergeGeos, M } from './util.js?v=f11b4e5206';
-import { S } from './state.js?v=f11b4e5206';
-import { caves } from './world.js?v=f11b4e5206';
+import { std, mergeGeos, M } from './util.js?v=b6cddf60af';
+import { S } from './state.js?v=b6cddf60af';
+import { caves } from './world.js?v=b6cddf60af';
 export const RANGE = [0, 60, 130, 300];
 const N = 288, C = N / 2, RAD = C - 14;
 export class Radar {
