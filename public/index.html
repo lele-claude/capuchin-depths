@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-v="b50d6baa63"><head><meta charset="utf-8">
+<html lang="en" data-v="e66557a7a1"><head><meta charset="utf-8">
 <title>Monkey Fathoms</title>
 <meta name="claude:search" content="A first-person 3D ocean research game. You play a capuchin monkey who leaves a beach research pod, swims through three seas that get scarier with depth, and scans fish, sharks and monsters such as an anglerfish, goblin shark and the kraken. Arm-swing movement in VR, or mouse, keyboard and touch. Has multiplayer lobbies joined from a computer you type on.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
@@ -34,7 +34,7 @@ body:not(.ready) .wait,.ready #loading{display:none}#loading{max-width:460px}#lo
 </head><body>
 <script>
 // Browsers keep old copies of game files for a while. If a newer release is out, fetch the page afresh, once.
-{ const PAGE = 'b50d6baa63', q = new URLSearchParams(location.search); if (!window.claude && /^http/.test(location.protocol)) fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const v = t.trim(); if (/^\w{10}$/.test(v) && v !== PAGE && q.get('u') !== v && !document.body.classList.contains('playing')) { q.set('u', v); location.replace(location.pathname + '?' + q); } }).catch(() => { }); }
+{ const PAGE = 'e66557a7a1', q = new URLSearchParams(location.search); if (!window.claude && /^http/.test(location.protocol)) fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const v = t.trim(); if (/^\w{10}$/.test(v) && v !== PAGE && q.get('u') !== v && !document.body.classList.contains('playing')) { q.set('u', v); location.replace(location.pathname + '?' + q); } }).catch(() => { }); }
 </script>
 <div id="view"></div><div id="flash"></div>
 <main id="home"><h1>Monkey Fathoms</h1>
@@ -43,7 +43,7 @@ body:not(.ready) .wait,.ready #loading{display:none}#loading{max-width:460px}#lo
 <div class="wait"><div class="row"><button id="vr" disabled>Enter VR</button><button id="go" class="b">Play on this screen</button></div>
 <p id="vrnote" role="status"></p><p id="keys"><span class="desk">WASD to move, mouse to look, Space up, C down, Shift for the sea scooter, hold left mouse to scan, F lamp, E computer or submarine, M mute, O settings.</span><span class="tch">Left thumb moves, right thumb looks. You swim where you look.</span></p></div></main>
 <div class="hud" id="gauge"><div id="depth">0 m</div><div id="sea"></div><div id="data"></div><div id="hpw"><div id="hp"></div></div></div>
-<button class="hud quiet" id="mic" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/><path class="slash" d="M4 3l16 18"/></svg><span id="micT">Voice off</span></button>
+<button class="hud quiet" id="mic" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/><path class="slash" d="M4 3l16 18"/></svg><span id="micT">Mic off</span></button>
 <div class="hud" id="dot"></div><div class="hud" id="tip"></div><div class="hud" id="toast" role="status"><b></b><span></span></div><div class="hud" id="eye">Noticed<i></i></div>
 <div id="pad"><button id="bScan">Scan</button><button id="bUp">Up</button><button id="bLamp">Lamp</button><button id="bSub" hidden>Sub</button><button id="bHelp" hidden>Revive</button><button id="bScoot" hidden>Scooter</button></div><div id="stick"><div id="knob"></div></div>
 <button id="gear">Settings</button>
@@ -52,7 +52,7 @@ body:not(.ready) .wait,.ready #loading{display:none}#loading{max-width:460px}#lo
 <label for="mouse" class="desk">Mouse speed</label><input id="mouse" class="desk" type="range" min="1" max="10" step="1">
 <label><input id="scares" type="checkbox"> Jump scares</label>
 <h3>Rooms</h3><p id="roomS" role="status"></p><p id="who"></p><form id="rooms"><input id="code" aria-label="Room code" placeholder="Room code" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Join</button></form><div class="row"><button type="button" class="b" id="pub">Public room</button><button type="button" class="b" id="out" hidden>Leave</button></div>
-<label><input id="voice" type="checkbox"> Voice chat</label><p id="voiceS"></p><div id="talk"></div>
+<label><input id="voice" type="checkbox"> My microphone</label><label><input id="hear" type="checkbox"> Hear other players</label><p id="voiceS"></p><div id="talk"></div>
 <h3>Submarine paint</h3><p>Hull</p><div class="sw" id="paint0"></div><p>Trim</p><div class="sw" id="paint1"></div>
 <h3>Cosmetics</h3><div id="wear"></div><button id="panelX">Done</button></section></div>
-<script type="module" src="./js/main.js?v=b50d6baa63"></script></body></html>
+<script type="module" src="./js/main.js?v=e66557a7a1"></script></body></html>

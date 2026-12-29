@@ -1,13 +1,13 @@
 // Lobbies. Uses the bundled Node server when there is one, the claude.ai artifact room when published there,
 // and otherwise (GitHub Pages, itch.io) direct connections between players.
-import { P2P } from './p2p.js?v=b50d6baa63';
-import { S, save } from './state.js?v=b50d6baa63';
-import { wearBits } from './cosmetics.js?v=b50d6baa63';
+import { P2P } from './p2p.js?v=e66557a7a1';
+import { S, save } from './state.js?v=e66557a7a1';
+import { wearBits } from './cosmetics.js?v=e66557a7a1';
 const num = (x, m = 2000) => typeof x === 'number' && isFinite(x) ? Math.max(-m, Math.min(m, x)) : 0;
 export const UID = Math.random().toString(36).slice(2, 10).padEnd(8, 'x'); // names this visit to other players, nothing more
 const idOk = (s, re) => typeof s === 'string' && re.test(s) ? s : null;
-// Everything besides the pose: v submarine, k scooter, y paint, u visitor id, x voice id, r seat in someone's sub, h who I am reviving, d down, b explosions
-const extras = d => { const pair = q => Array.isArray(q) && q.length === 2 && idOk(q[0], /^[a-z0-9]{8,10}$/) ? [q[0], num(q[1], 1)] : null; return { w: wearBits(d.w), k: d.k ? 1 : 0, v: Array.isArray(d.v) && d.v.length === 7 ? d.v.map(x => num(x)) : null, y: [0, 1].map(i => Math.max(0, Math.min(9, Math.round(num(d.y?.[i]))))), u: idOk(d.u, /^[a-z0-9]{8,10}$/), x: idOk(d.x, /^[\w-]{6,64}$/), r: pair(d.r), h: pair(d.h), d: d.d ? 1 : 0, b: Math.round(Math.abs(num(d.b, 99))) }; };
+// Everything besides the pose: v submarine, k scooter, y paint, u visitor id, x set while the mic is on, e hears voices, l whose voices arrived just now, r seat in someone's sub, h who I am reviving, d down, b explosions
+const extras = d => { const pair = q => Array.isArray(q) && q.length === 2 && idOk(q[0], /^[a-z0-9]{8,10}$/) ? [q[0], num(q[1], 1)] : null; return { w: wearBits(d.w), k: d.k ? 1 : 0, v: Array.isArray(d.v) && d.v.length === 7 ? d.v.map(x => num(x)) : null, y: [0, 1].map(i => Math.max(0, Math.min(9, Math.round(num(d.y?.[i]))))), u: idOk(d.u, /^[a-z0-9]{8,10}$/), x: idOk(d.x, /^[\w-]{6,64}$/), r: pair(d.r), h: pair(d.h), d: d.d ? 1 : 0, e: d.e ? 1 : 0, l: idOk(d.l, /^[a-z0-9,]{8,110}$/), b: Math.round(Math.abs(num(d.b, 99))) }; };
 const clean = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12) || 'DIVER';
 export class Net {
   constructor() { this.peers = new Map(); this.room = ''; this.status = 'Connecting...'; this.kind = null; this.t = 0; this.want = 'PUBLIC1'; this.start(); }
@@ -23,7 +23,7 @@ export class Net {
     try { this.dial(url); } catch { this.direct(); }
   }
   direct() {
-    this.kind = 'p2p'; this.want = ''; this.status = 'Rooms are ready. Players in a room connect to each other directly.'; this.p2p = new P2P({ joined: r => { this.room = r; this.peers.clear(); this.status = 'Online. Friends can type this code.'; }, status: t => { this.room = ''; this.peers.clear(); this.status = t; }, full: r => this.full(r), bye: id => this.peers.delete(id), hear: (id, d) => this.hear(id, d) });
+    this.kind = 'p2p'; this.want = ''; this.status = 'Rooms are ready. Players in a room connect to each other directly.'; this.p2p = new P2P({ joined: r => { this.room = r; this.peers.clear(); this.status = 'Online. Friends can type this code.'; }, status: t => { this.room = ''; this.peers.clear(); this.status = t; }, full: r => this.full(r), voice: (id, d) => this.onVoice?.(id, d), bye: id => this.peers.delete(id), hear: (id, d) => this.hear(id, d) });
   }
   full(r) { const n = /^PUBLIC(\d)$/.exec(r); if (n && +n[1] < 9) this.join('PUBLIC' + (+n[1] + 1)); else this.status = `Room ${r} is full.`; }
   dial(url) {
@@ -32,7 +32,7 @@ export class Net {
     w.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; }
       if (m.t === 'joined') { this.room = m.room; this.peers.clear(); this.status = 'Online. Friends can type this code.'; }
       if (m.t === 'full') this.full(m.room);
-      if (m.t === 'p') this.hear(m.id, m.d); if (m.t === 'bye') this.peers.delete(m.id); };
+      if (m.t === 'p') this.hear(m.id, m.d); if (m.t === 'v') this.onVoice?.(m.id, m.d); if (m.t === 'bye') this.peers.delete(m.id); };
     w.onclose = () => { if (!this.met && !this.set) return this.direct(); this.kind = null; this.room = ''; this.peers.clear(); this.fails = (this.fails || 0) + 1; this.status = this.fails > 3 ? 'No lobby server found. Playing solo.' : 'Reconnecting...'; if (this.fails < 8) setTimeout(() => this.dial(url), Math.min(30000, 2000 * this.fails)); };
   }
   hear(id, d) {
@@ -51,5 +51,6 @@ export class Net {
     } else this.status = 'No lobby server connected, so you are playing solo.';
   }
   leave() { this.want = ''; if (this.kind === 'ws') this.ws.send('{"t":"leave"}'); this.p2p?.close(); this.off?.(); this.nr?.leave().catch(() => { }); this.nr = null; this.room = ''; this.peers.clear(); this.status = 'You left the room. Playing solo.'; }
+  say(d) { if (!this.room) return; if (this.kind === 'ws' && this.ws.readyState === 1) this.ws.send(JSON.stringify({ t: 'v', d })); else if (this.kind === 'p2p') this.p2p.say(d); }
   send(a, dt, more) { this.t -= dt; if (this.t > 0 || !this.room) return; this.t = 1 / 14; const d = { n: S.name, c: S.rgb, w: S.wear, y: S.paint, u: UID, ...more, a: a.map(x => Math.round(x * 1000) / 1000) }; if (this.kind === 'ws' && this.ws.readyState === 1) this.ws.send(JSON.stringify({ t: 'p', d })); else if (this.kind === 'p2p') this.p2p.send(d); else this.nr?.presence(d).catch(() => { }); for (const [id, p] of this.peers) if (this.kind !== 'claude' && performance.now() - p.at > 15000) this.peers.delete(id); }
 }

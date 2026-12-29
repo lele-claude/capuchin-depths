@@ -13,13 +13,14 @@ const rooms = new Map(), wss = new WebSocketServer({ server, path: '/ws', maxPay
 const tell = (ws, m) => ws.readyState === 1 && ws.send(JSON.stringify(m));
 const leave = ws => { const r = rooms.get(ws.room); if (r) { r.delete(ws); for (const o of r) tell(o, { t: 'bye', id: ws.id }); if (!r.size) rooms.delete(ws.room); } ws.room = null; };
 wss.on('connection', ws => {
-  ws.id = randomBytes(6).toString('hex'); ws.alive = true; ws.budget = 60; ws.on('pong', () => ws.alive = true); ws.on('close', () => leave(ws)); ws.on('error', () => { });
+  ws.id = randomBytes(6).toString('hex'); ws.alive = true; ws.budget = 80; ws.on('pong', () => ws.alive = true); ws.on('close', () => leave(ws)); ws.on('error', () => { });
   ws.on('message', raw => {
     if (--ws.budget < 0) return; let m; try { m = JSON.parse(raw); } catch { return; } if (!m || typeof m !== 'object') return;
     if (m.t === 'join') { const c = String(m.room || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12); if (!c || c === ws.room) return; const r = rooms.get(c) || new Set(); if (r.size >= MAX) return tell(ws, { t: 'full', room: c }); leave(ws); r.add(ws); rooms.set(c, r); ws.room = c; tell(ws, { t: 'joined', room: c }); }
     else if (m.t === 'leave') leave(ws);
+    else if (m.t === 'v' && ws.room) { const d = m.d; if (typeof d?.b !== 'string' || d.b.length > 1100 || !Number.isInteger(d.s)) return; const s = JSON.stringify({ t: 'v', id: ws.id, d: { s: d.s, b: d.b } }); for (const o of rooms.get(ws.room) || []) if (o !== ws && o.readyState === 1 && o.bufferedAmount < 65536) o.send(s); }
     else if (m.t === 'p' && ws.room) { const s = JSON.stringify({ t: 'p', id: ws.id, d: m.d }); for (const o of rooms.get(ws.room) || []) if (o !== ws && o.readyState === 1 && o.bufferedAmount < 65536) o.send(s); }
   });
 });
-setInterval(() => { for (const ws of wss.clients) ws.budget = 60; }, 1000); setInterval(() => { for (const ws of wss.clients) { if (!ws.alive) { ws.terminate(); continue; } ws.alive = false; ws.ping(); } }, 20000);
+setInterval(() => { for (const ws of wss.clients) ws.budget = 80; }, 1000); setInterval(() => { for (const ws of wss.clients) { if (!ws.alive) { ws.terminate(); continue; } ws.alive = false; ws.ping(); } }, 20000);
 server.listen(PORT, () => console.log(`Monkey Fathoms is running at ${tls ? 'https' : 'http'}://localhost:${PORT}`));
