@@ -1,18 +1,18 @@
 // The research pod on the beach: hull, furniture, self-view stand, hologram table and the lobby computer.
 import * as THREE from '../lib/three.module.min.js';
-import { std, mergeGeos, M, tube, makeMaps, fbm, noise, smooth, clamp } from './util.js?v=19e0901715';
-import { POD, solid, boxSolid } from './world.js?v=19e0901715';
-import { S, save, GEAR, found, open, pending } from './state.js?v=19e0901715';
-import { PAINTS } from './sub.js?v=19e0901715';
-import { COSMETICS, unlocked, toggled } from './cosmetics.js?v=19e0901715';
-import { SPECIES, SEAS, byId } from './species.js?v=19e0901715';
+import { std, mergeGeos, M, tube, makeMaps, fbm, noise, smooth, clamp } from './util.js?v=7dac30d8f9';
+import { POD, solid, boxSolid } from './world.js?v=7dac30d8f9';
+import { S, save, GEAR, found, open, pending } from './state.js?v=7dac30d8f9';
+import { PAINTS } from './sub.js?v=7dac30d8f9';
+import { COSMETICS, unlocked, toggled } from './cosmetics.js?v=7dac30d8f9';
+import { SPECIES, SEAS, byId } from './species.js?v=7dac30d8f9';
 
 const F = POD.floor;
 const hullT = makeMaps(512, 512, (u, v) => { const px = Math.min((u * 4) % 1, 1 - (u * 4) % 1), py = Math.min((v * 3) % 1, 1 - (v * 3) % 1), s = Math.min(smooth(0, .02, px), smooth(0, .02, py)), riv = smooth(.022, .012, Math.hypot(((u * 32) % 1 - .5) / 8, py - .045)) + smooth(.022, .012, Math.hypot(((v * 24) % 1 - .5) / 8, px - .045)), n = fbm(u * 5, v * 5, 5, 5), dirt = fbm(u * 3, v * 22, 4, 0) * .09, c = .9 - dirt - (1 - s) * .5 + (n - .5) * .1; return [c, c * .985, c * .95, 0, s * 1.1 + riv * .5 + n * .1]; }, { repeat: true, bump: 1 });
 const floorT = makeMaps(256, 256, (u, v) => { const a = (u * 8) % 1 - .5, b = (v * 8) % 1 - .5, o = (Math.floor(u * 8) + Math.floor(v * 8)) % 2, p = (a + b) * .7, q = (a - b) * .7, d = o ? Math.hypot(p * 3.4, q) : Math.hypot(p, q * 3.4), e = smooth(.42, .3, d), n = noise(u * 90, v * 90, 90) * .06; const c = .26 + e * .13 + n; return [c, c * 1.03, c * 1.06, 0, e]; }, { repeat: true });
 
 export function buildPod(scene) {
-  const { x: cx, z: cz, half: L, R, y0, th } = POD, G = new THREE.Group(); G.position.set(cx, F, cz); scene.add(G); const out = {};
+  const { x: cx, z: cz, half: L, R, y0, th } = POD, G = new THREE.Group(); G.position.set(cx, F, cz); scene.add(G); const out = { group: G };
   const add = (g, m, sh = true) => { const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = sh; G.add(o); return o; };
   const arch = (r, z0, z1, extra) => { const s = new THREE.Shape(), ro = r + th / 2, ri = r - th / 2; s.moveTo(ro, -.3); s.lineTo(ro, y0); s.absarc(0, y0, ro, 0, Math.PI, false); s.lineTo(-ro, -.3); if (extra !== 'solid') { s.lineTo(-ri, -.3); s.lineTo(-ri, y0); s.absarc(0, y0, ri, Math.PI, 0, true); s.lineTo(ri, -.3); } const g = new THREE.ExtrudeGeometry(s, { depth: z1 - z0, bevelEnabled: false, curveSegments: 40 }); g.translate(0, 0, z0); const U = g.attributes.uv, P = g.attributes.position, N = g.attributes.normal; for (let i = 0; i < U.count; i++) { if (Math.abs(N.getZ(i)) > .5) U.setXY(i, P.getX(i) * .25, P.getY(i) * .25); else { const a = P.getY(i) > y0 ? Math.atan2(P.getY(i) - y0, P.getX(i)) * r : P.getX(i) > 0 ? P.getY(i) - y0 : Math.PI * r + y0 - P.getY(i); U.setXY(i, P.getZ(i) * .2, a * .25); } } return g; };
   const hull = std({ map: hullT.map, normalMap: hullT.normalMap, roughness: .5, metalness: .1, side: THREE.DoubleSide }), trim = std({ color: 0xe2571e, roughness: .45, side: THREE.DoubleSide }), dark = std({ color: 0x23282c, roughness: .55, metalness: .4 }), mv = std({ vertexColors: true, roughness: .5, metalness: .2 });

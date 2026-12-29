@@ -1,7 +1,7 @@
 // Terrain, water surface, sky, scenery and the collision field.
 import * as THREE from '../lib/three.module.min.js';
-import { clamp, lerp, smooth, rng, noise, fbm, worley, makeMaps, water, WATER_PARS, wet, std, mergeGeos, M, tube } from './util.js?v=19e0901715';
-import { curve } from './fishgeo.js?v=19e0901715';
+import { clamp, lerp, smooth, rng, noise, fbm, worley, makeMaps, water, WATER_PARS, wet, std, mergeGeos, M, tube } from './util.js?v=7dac30d8f9';
+import { curve } from './fishgeo.js?v=7dac30d8f9';
 
 export const POD = { x: 0, z: 25, floor: 3, half: 5.2, R: 3.7, y0: 1, th: .2 }; // z range = z +- half
 const X0 = -140, Z0 = -640, CELL = 2, NX = 140, NZ = 350;
@@ -24,7 +24,7 @@ const iceCurve = curve([[230, -30], [250, -44], [290, -42], [340, -31], [385, -1
 const iceRaw = (x, z) => {
   let h = iceCurve(z)[0]; const d = -h; h += (fbm(x * .06 + 20, z * .06 + 11, 4) - .5) * lerp(.5, 11, smooth(3, 30, d)) + Math.pow(1 - Math.abs(fbm(x * .035 + 3, z * .035, 3) * 2 - 1), 6) * 9 * smooth(12, 34, d);
   for (const [X, Z, r] of ICE.isles) { const a = Math.atan2(z - Z, x - X), t = Math.hypot(x - X, z - Z) - r - (noise(Math.cos(a) * 2 + X + 60, Math.sin(a) * 2 + 40) - .5) * 5, top = lerp(1 + noise(x * .2 + 50, z * .2) * .5, -1.3, smooth(-2, 4.5, t)); h = lerp(top, h, smooth(4, 11, t)); }
-  h = lerp(1.75, h, smooth(10, 17, Math.hypot(x, z - 442)));
+  h = lerp(1.75, h, smooth(10, 17, Math.hypot(x, z - 442))); h = lerp(1.75, h, smooth(0, 4.5, Math.max(Math.abs(x) - 12.4, Math.abs(z - 455) - 9)));
   const e = Math.max(Math.abs(x) - 88 - 10 * noise(z * .05, 3), 262 - z - 8 * noise(x * .06 + 40, 9)), rim = 12 + 8 * noise(x * .09 + 70, z * .09); return lerp(h, Math.max(h, rim), smooth(0, 14, e));
 };
 const HI = new Float32Array((ICE.n + 1) ** 2); for (let j = 0; j <= ICE.n; j++) for (let i = 0; i <= ICE.n; i++) HI[j * (ICE.n + 1) + i] = iceRaw(ICE.x0 + i * 2, ICE.z0 + j * 2);
@@ -231,7 +231,7 @@ export function buildWorld(scene) {
 
   /* rain */
   const uWet = { value: 0 }, RN = 1100, rp = new Float32Array(RN * 6), re = new Float32Array(RN * 2); for (let i = 0; i < RN; i++) { const x = R(), y = R(), z = R(); rp.set([x, y, z, x, y, z], i * 6); re[i * 2 + 1] = 1; } const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.BufferAttribute(rp, 3)); rg.setAttribute('e', new THREE.BufferAttribute(re, 1)); const rCam = { value: new THREE.Vector3() };
-  const rain = new THREE.LineSegments(rg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { ...water, uWet, rCam, uPolar }, vertexShader: `attribute float e; uniform float uTime,uPolar; uniform vec3 rCam; varying float a; void main(){ vec3 L=vec3(26.,16.,26.),s=mix(vec3(1.6,-19.,.9),vec3(1.5,-1.9,.8)*(.7+position.y*.6),uPolar),q=position*L+s*uTime; q.xz+=uPolar*.4*vec2(sin(uTime*1.3+position.y*40.),cos(uTime+position.x*50.)); q=mod(q-rCam,L)-L*.5; vec3 w=q+rCam+s*e*.028; a=(1.-e*.7)*smoothstep(13.,6.,length(q.xz)); if(w.y<0.||(abs(w.x-${POD.x.toFixed(1)})<3.9&&abs(w.z-${POD.z.toFixed(1)})<${(POD.half + .1).toFixed(1)}&&w.y<${(POD.floor + POD.y0 + POD.R).toFixed(1)})) a=0.; gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`, fragmentShader: 'uniform float uWet; uniform vec3 uHaze; varying float a; void main(){ gl_FragColor=vec4(uHaze*1.7+.25,a*uWet*.85); }' })); rain.frustumCulled = false; rain.renderOrder = 8; rain.visible = false; scene.add(rain);
+  const rain = new THREE.LineSegments(rg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { ...water, uWet, rCam, uPolar }, vertexShader: `attribute float e; uniform float uTime,uPolar; uniform vec3 rCam; varying float a; void main(){ vec3 L=vec3(26.,16.,26.),s=mix(vec3(1.6,-19.,.9),vec3(1.5,-1.9,.8)*(.7+position.y*.6),uPolar),q=position*L+s*uTime; q.xz+=uPolar*.4*vec2(sin(uTime*1.3+position.y*40.),cos(uTime+position.x*50.)); q=mod(q-rCam,L)-L*.5; vec3 w=q+rCam+s*e*.028; a=(1.-e*.7)*smoothstep(13.,6.,length(q.xz)); if(w.y<0.||(uPolar>.5&&abs(w.x)<11.4&&abs(w.z-456.)<7.1&&w.y<5.5&&(abs(w.x)<4.7||length(vec3(abs(w.x)-8.,w.y-1.8,w.z-456.))<3.5||w.y<4.))||(abs(w.x-${POD.x.toFixed(1)})<3.9&&abs(w.z-${POD.z.toFixed(1)})<${(POD.half + .1).toFixed(1)}&&w.y<${(POD.floor + POD.y0 + POD.R).toFixed(1)})) a=0.; gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`, fragmentShader: 'uniform float uWet; uniform vec3 uHaze; varying float a; void main(){ gl_FragColor=vec4(uHaze*1.7+.25,a*uWet*.85); }' })); rain.frustumCulled = false; rain.renderOrder = 8; rain.visible = false; scene.add(rain);
 
   /* drifting particles that always surround the camera */
   const uCam = { value: new THREE.Vector3() }, uDeep = { value: 0 }, uDry = { value: 0 }, NP = 1500, pp = new Float32Array(NP * 3).map(() => R()), pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pp, 3)); const uPx = { value: 900 };

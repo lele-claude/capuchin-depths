@@ -47,7 +47,7 @@ A giant submarine with a glass nose and a deck you can walk around on. It costs 
 
 ## The Arctic
 
-Press the big red ARCTIC button in the pod to fly to a second map with islands, icebergs and a station. Eleven species live there, from both ends of the Earth: orca, beluga, narwhal, harp seal, leopard seal, gentoo and emperor penguins, walrus, polar bear, Arctic cod and lion's mane jellyfish. Animals on the ice can be scanned from the ice. Leopard seals bite, and polar bears chase you until you jump in the water or get far enough away. Relay 4 at the station banks your data; the blue HOME button flies you back.
+Press the big red ARCTIC button in the pod to fly to a second map with islands, icebergs and a station. Eleven species live there, from both ends of the Earth: orca, beluga, narwhal, harp seal, leopard seal, gentoo and emperor penguins, walrus, polar bear, Arctic cod and lion's mane jellyfish. Animals on the ice can be scanned from the ice. Leopard seals bite, and polar bears chase you until you jump in the water or get far enough away. The polar station has a main hall with a full computer (the same one as in the pod), a live map table that shows every big animal, and a board of the species you have found; a glass dome with a telescope for the northern lights; and a dome with bunks and a kitchen. Walking in banks your data, and so does Relay 4 outside. The blue HOME button flies you back.
 
 ## Playing together
 

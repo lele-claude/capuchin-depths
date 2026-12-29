@@ -136,3 +136,11 @@ export function tube(pts, sides = 8, sub = 4) {
   }
   g.computeVertexNormals(); return g;
 }
+
+// a box with rounded edges, w by h by d
+export function rbox(w, h, d, r = .04) {
+  r = Math.min(r, w / 2, h / 2, d / 2); if (r < .016) return new THREE.BoxGeometry(w, h, d); const g = new THREE.BoxGeometry(1, 1, 1, 4, 4, 4), p = g.attributes.position, N = g.attributes.normal, H = [w / 2, h / 2, d / 2], q = [0, 0, 0], c = [0, 0, 0];
+  for (let i = 0; i < p.count; i++) { let l = 0; for (let k = 0; k < 3; k++) { const t = p.getComponent(i, k), a = Math.abs(t), s = Math.sign(t), e = H[k] - r; c[k] = a < .1 ? 0 : s * e; q[k] = a < .1 ? 0 : a > .4 ? s : s * .42; } for (let k = 0; k < 3; k++) l += q[k] * q[k]; l = Math.sqrt(l) || 1; for (let k = 0; k < 3; k++) { N.setComponent(i, k, q[k] / l); p.setComponent(i, k, c[k] + q[k] / l * r); } } return g;
+}
+// texture coordinates from position, so one panel texture fits every part at the same size
+export function worldUV(g, k = .17) { const p = g.attributes.position, n = g.attributes.normal, U = g.attributes.uv; for (let i = 0; i < p.count; i++) { const x = Math.abs(n.getX(i)), y = Math.abs(n.getY(i)), z = Math.abs(n.getZ(i)); x > y && x > z ? U.setXY(i, p.getZ(i) * k, p.getY(i) * k) : y > z ? U.setXY(i, p.getX(i) * k, p.getZ(i) * k) : U.setXY(i, p.getX(i) * k, p.getY(i) * k); } return g; }
