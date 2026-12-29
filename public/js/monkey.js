@@ -1,7 +1,7 @@
 // The capuchin: shell-fur body, two-bone arms, posable hands. Used for you, your reflection and other players.
 import * as THREE from '../lib/three.module.min.js';
-import { dress } from './cosmetics.js?v=e66557a7a1';
-import { std, mergeGeos, M, tube, lerp, clamp, smooth, fbm } from './util.js?v=e66557a7a1';
+import { dress } from './cosmetics.js?v=3563380e78';
+import { std, mergeGeos, M, tube, lerp, clamp, smooth, fbm } from './util.js?v=3563380e78';
 
 const C = { dark: [.055, .033, .022], body: [.16, .09, .05], cream: [.74, .53, .3], face: [.72, .42, .3], pink: [.55, .3, .23], hand: [.12, .075, .06] };
 const mixc = (a, b, t) => a.map((q, i) => lerp(q, b[i], t));
@@ -33,11 +33,11 @@ function headGeo() {
   return merge(parts);
 }
 // Torso hangs from the neck (origin), fur body with haunches and feet
-function torsoGeo() {
+function torsoGeo(legs = true) {
   const g = new THREE.SphereGeometry(1, 40, 36), P = g.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), k = .82 + .2 * smooth(.3, -.75, y) + .14 * Math.exp(-(((y - .45) / .28) ** 2)); P.setXYZ(i, x * .145 * k, y * .235 - .235, z * .118 * k + .02 * y * y); } g.computeVertexNormals();
   paint(g, (x, y, z) => { const n = (fbm(x * 40 + 9, y * 30 + z * 20 + 9, 3) - .5) * .12, ch = smooth(-.2, -.06, y + n) * smooth(.13, .0, z + n * .5), be = smooth(-.01, -.09, z) * .35; return [mixc(mixc(C.body, C.cream, be * .5), C.cream, ch), 1.15 + (y < -.35 ? .3 : 0)]; });
   const parts = [g], fur = (g, c = C.body, l = 1) => paint(g, () => [c, l]);
-  for (const m of [1, -1]) { parts.push(fur(ell(.054, .052, .05, m * .15, -.345, -.155, 18, 14)), fur(tube([[m * .075, -.37, .02, .075], [m * .135, -.36, -.08, .066], [m * .15, -.35, -.155, .048]], 14, 4)), fur(tube([[m * .15, -.34, -.155, .05], [m * .15, -.42, -.09, .036], [m * .145, -.49, -.03, .024]], 12, 4), mixc(C.body, C.dark, .6), .7)); parts.push(paint(ell(.024, .014, .058, m * .145, -.497, -.065, 16, 10), () => [C.hand, .1])); for (let t = 0; t < 4; t++) parts.push(paint(tube([[m * (.128 + t * .012), -.497, -.115, .0078], [m * (.124 + t * .014), -.493, -.137, .0072], [m * (.122 + t * .0155), -.505, -.155, .005]], 7, 3), () => [C.hand, 0])); parts.push(paint(tube([[m * .122, -.497, -.06, .009], [m * .1, -.497, -.085, .006]], 7, 3), () => [C.hand, 0])); parts.push(fur(ell(.062, .058, .062, m * .125, -.075, 0, 18, 14), C.cream, 1)); }
+  for (const m of [1, -1]) { if (legs) { parts.push(fur(ell(.054, .052, .05, m * .15, -.345, -.155, 18, 14)), fur(tube([[m * .075, -.37, .02, .075], [m * .135, -.36, -.08, .066], [m * .15, -.35, -.155, .048]], 14, 4)), fur(tube([[m * .15, -.34, -.155, .05], [m * .15, -.42, -.09, .036], [m * .145, -.49, -.03, .024]], 12, 4), mixc(C.body, C.dark, .6), .7)); parts.push(paint(ell(.024, .014, .058, m * .145, -.497, -.065, 16, 10), () => [C.hand, .1])); for (let t = 0; t < 4; t++) parts.push(paint(tube([[m * (.128 + t * .012), -.497, -.115, .0078], [m * (.124 + t * .014), -.493, -.137, .0072], [m * (.122 + t * .0155), -.505, -.155, .005]], 7, 3), () => [C.hand, 0])); parts.push(paint(tube([[m * .122, -.497, -.06, .009], [m * .1, -.497, -.085, .006]], 7, 3), () => [C.hand, 0])); } parts.push(fur(ell(.062, .058, .062, m * .125, -.075, 0, 18, 14), C.cream, 1)); }
   parts.push(fur(ell(.062, .07, .066, 0, .0, .01, 20, 14), C.body, 1)); return merge(parts);
 }
 const tailGeo = () => { const pts = []; for (let i = 0; i <= 16; i++) { const t = i / 16, a = Math.max(0, t - .5) * 2 * 5.2, r = .085 * (1 - Math.max(0, t - .5) * .9); pts.push(t < .5 ? [0, -.4 + .16 * Math.sin(t * 3.1), .08 + t * .78, .026 - t * .008] : [0, -.24 + r - r * Math.cos(a), .47 + r * Math.sin(a), .022 - (t - .5) * .024]); } return paint(tube(pts, 10, 3), (x, y, z) => [mixc(C.body, C.dark, smooth(.2, .5, z)), .95]); };
@@ -52,7 +52,7 @@ function handPose(cl) {
 const handGeo = () => { const a = handPose(0), b = handPose(1); a.morphAttributes.position = [b.attributes.position]; a.morphAttributes.normal = [b.attributes.normal]; return a; };
 function gearGeo() { const L = [], w = 0xffffff, d = 0x15171a; for (const m of [1, -1]) { L.push([tube([[m * .06, -.02, .1, .011], [m * .1, .0, .02, .012], [m * .085, -.09, -.108, .012], [m * .06, -.2, -.132, .011]], 6, 5), M(0, 0, 0, 0, 0, 0, 1.08), w]); L.push([new THREE.CapsuleGeometry(.04, .17, 6, 16), M(m * .043, -.17, .165), w], [new THREE.CylinderGeometry(.014, .02, .035, 10), M(m * .043, -.04, .165), 0x888c90]); } const belt = new THREE.TorusGeometry(.148, .013, 8, 36); belt.scale(1, .86, 1.3); L.push([belt, M(0, -.24, .008, Math.PI / 2), w], [new THREE.BoxGeometry(.046, .034, .014), M(0, -.24, -.128), 0xb9bdc2], [new THREE.BoxGeometry(.13, .05, .05), M(0, -.17, .145), d], [tube([[.04, -.03, .165, .007], [.13, .03, .1, .007], [.1, -.02, -.09, .007], [.03, -.05, -.115, .012]], 7, 6), null, d]); return mergeGeos(L); }
 
-let G; const geos = () => G || (G = { head: headGeo(), torso: torsoGeo(), tail: tailGeo(), up: armGeo(.047, .036, .29, C.cream, C.body), fore: armGeo(.039, .022, .3, C.body, C.dark), hand: handGeo(), gear: gearGeo() });
+let G; const geos = () => G || (G = { head: headGeo(), torso: torsoGeo(), tail: tailGeo(), up: armGeo(.047, .036, .29, C.cream, C.body), fore: armGeo(.039, .022, .3, C.body, C.dark), hand: handGeo(), gear: gearGeo(), bare: null });
 const furMat = (len) => std({ vertexColors: true, roughness: .82, side: THREE.DoubleSide }, {
   key: 'fur', uniforms: { uFur: { value: len } }, vertPars: 'attribute float fur; attribute float layer; uniform float uFur; varying float vL; varying float vF; varying vec3 vB;',
   vert: 'vL=layer; vF=fur; vB=position; transformed+=objectNormal*uFur*fur*layer; transformed.y-=uFur*fur*layer*layer*.55; transformed.x+=sin(uTime*2.+position.y*30.)*.0012*layer*fur;',
@@ -64,10 +64,10 @@ function shells(geo, mat, n) { const g = new THREE.BufferGeometry(); g.index = g
 
 const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3(), el = new THREE.Vector3(), Z = new THREE.Vector3(0, 0, 1), eu = new THREE.Euler();
 export class Monkey {
-  constructor(rgb, { n = 9, self = false, wear = 0 } = {}) {
+  constructor(rgb, { n = 9, self = false, wear = 0, legs = true } = {}) {
     const g = geos(), m = materials(); this.group = new THREE.Group(); this.n = n; this.meshes = [];
     const mk = (geo, mat, k = n) => { const o = shells(geo, mat, k); this.meshes.push(o); this.group.add(o); return o; };
-    this.head = mk(g.head, m.fur); this.torso = new THREE.Group(); this.group.add(this.torso); const t = mk(g.torso, m.fur); this.torso.add(t); this.tail = mk(g.tail, m.fur); this.torso.add(this.tail);
+    this.head = mk(g.head, m.fur); this.torso = new THREE.Group(); this.group.add(this.torso); const t = mk(legs ? g.torso : g.bare ||= torsoGeo(false), m.fur); this.torso.add(t); this.tail = mk(g.tail, m.fur); this.torso.add(this.tail);
     this.gearMat = std({ vertexColors: true, roughness: .38, metalness: .25 }); this.torso.add(new THREE.Mesh(g.gear, this.gearMat)); this.color(rgb);
     this.arm = [-1, 1].map(s => { const h = shells(g.hand, m.short, Math.min(n, 5)); h.morphTargetInfluences = [0]; this.meshes.push(h); const hg = new THREE.Group(); hg.add(h); if (s < 0) h.scale.x = -1; this.group.add(hg); return { s, up: mk(g.up, m.fur), fore: mk(g.fore, m.fur), hand: hg, hm: h }; });
     this.face = new THREE.Group(); this.group.add(this.face); this.wear = dress(this.face, this.torso, self); this.wear(wear); this.self = self; if (self) this.head.visible = false; this.yaw = 0; this.pitch = 0; this.t = Math.random() * 9;

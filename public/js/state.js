@@ -1,5 +1,5 @@
 // Everything the player owns or has chosen. Saved in this browser.
-import { SPECIES, SEAS } from './species.js?v=e66557a7a1';
+import { SPECIES, SEAS } from './species.js?v=3563380e78';
 const KEY = 'monkey-fathoms-v1';
 export const S = { name: 'MONKEY' + (100 + Math.random() * 900 | 0), rgb: [2, 6, 9], turn: 'SNAP', turnAmt: 4, mode: 'RESEARCH', scares: true, vol: 7, mouse: 5, gold: {}, paint: [0, 1], voice: false, muted: false, hear: true, wear: 0, points: 0, log: {}, gear: { LAMP: 0, SCANNER: 0, GLOVES: 0, SCOOTER: 0 }, room: '' };
 try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) { Object.assign(S, o); S.gear = { LAMP: 0, SCANNER: 0, GLOVES: 0, SCOOTER: 0, ...o.gear }; } } catch { }

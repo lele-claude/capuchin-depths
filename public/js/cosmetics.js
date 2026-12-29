@@ -1,7 +1,7 @@
 // Wearables. Each is a bit in S.wear, so an outfit travels to other players as one small number.
 import * as THREE from '../lib/three.module.min.js';
-import { jasmine } from './jasmine.js?v=e66557a7a1';
-import { std, mergeGeos, M, tube, lerp, smooth, fbm } from './util.js?v=e66557a7a1';
+import { jasmine } from './jasmine.js?v=3563380e78';
+import { std, mergeGeos, M, tube, lerp, smooth, fbm } from './util.js?v=3563380e78';
 
 export const COSMETICS = ['Glasses', 'Wizard hat', 'Scarf', 'Pickle', 'Octopus buddy', 'Jasmine Shoulder Bud'];
 export const wearBits = x => Number.isInteger(x) ? x & (1 << COSMETICS.length) - 1 : 0;

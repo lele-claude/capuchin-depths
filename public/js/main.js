@@ -1,24 +1,24 @@
 // Game loop: input (VR hands, mouse + keyboard, touch), movement, scanning, danger and the HUD.
 import * as THREE from '../lib/three.module.min.js';
-import { buildWorld, height, push, sdf, POD, hullSolid } from './world.js?v=e66557a7a1';
-import { buildPod, inPod } from './pod.js?v=e66557a7a1';
-import { Fauna } from './fauna.js?v=e66557a7a1';
-import { Monkey, label } from './monkey.js?v=e66557a7a1';
-import { Net, UID } from './net.js?v=e66557a7a1';
-import { Voice } from './voice.js?v=e66557a7a1';
-import { S, save, pending, pendingGold, open, depthLimit, lockedSea, upload, found } from './state.js?v=e66557a7a1';
-import { SPECIES, SEAS } from './species.js?v=e66557a7a1';
-import { Aquarium } from './aquarium.js?v=e66557a7a1';
-import { uBark } from './jasmine.js?v=e66557a7a1';
-import { Wardrobe } from './wardrobe.js?v=e66557a7a1';
-import { ScooterModel, SPEED, QUIET, GRIP, SIZE } from './scooter.js?v=e66557a7a1';
-import { Submarine, SubModel, HULL, SEATS, PAINTS } from './sub.js?v=e66557a7a1';
-import { COSMETICS } from './cosmetics.js?v=e66557a7a1';
-import { startAudio, setVolume, mix, sfx } from './audio.js?v=e66557a7a1';
-import { clamp, lerp, smooth, std, mergeGeos, M } from './util.js?v=e66557a7a1';
+import { buildWorld, height, push, sdf, POD, hullSolid } from './world.js?v=3563380e78';
+import { buildPod, inPod } from './pod.js?v=3563380e78';
+import { Fauna } from './fauna.js?v=3563380e78';
+import { Monkey, label } from './monkey.js?v=3563380e78';
+import { Net, UID } from './net.js?v=3563380e78';
+import { Voice } from './voice.js?v=3563380e78';
+import { S, save, pending, pendingGold, open, depthLimit, lockedSea, upload, found } from './state.js?v=3563380e78';
+import { SPECIES, SEAS } from './species.js?v=3563380e78';
+import { Aquarium } from './aquarium.js?v=3563380e78';
+import { uBark } from './jasmine.js?v=3563380e78';
+import { Wardrobe } from './wardrobe.js?v=3563380e78';
+import { ScooterModel, SPEED, QUIET, GRIP, SIZE } from './scooter.js?v=3563380e78';
+import { Submarine, SubModel, HULL, SEATS, PAINTS } from './sub.js?v=3563380e78';
+import { COSMETICS } from './cosmetics.js?v=3563380e78';
+import { startAudio, setVolume, mix, sfx } from './audio.js?v=3563380e78';
+import { clamp, lerp, smooth, std, mergeGeos, M } from './util.js?v=3563380e78';
 
 // Stop if this script and the page around it come from different releases; a fresh page fixes it.
-const VERSION = 'e66557a7a1';
+const VERSION = '3563380e78';
 if (document.documentElement.dataset.v !== VERSION && !window.claude) { const q = new URLSearchParams(location.search); if (q.get('u') !== VERSION + 'x') { q.set('u', VERSION + 'x'); location.replace(location.pathname + '?' + q); throw new Error('Reloading for the new version'); } }
 
 const $ = id => document.getElementById(id), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion();
