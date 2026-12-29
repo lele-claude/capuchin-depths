@@ -4,7 +4,7 @@ A deep-sea research game for VR headsets, computers and phones. You are a capuch
 
 ## Play it
 
-**In a headset or browser:** https://lele-claude.github.io/monkey-fathoms/ (solo; works once GitHub Pages is on: Settings, Pages, Deploy from a branch, `main`, `/ (root)`)
+**In a headset or browser:** https://lele-claude.github.io/monkey-fathoms/ (rooms included)
 
 Computer (includes lobbies):
 
@@ -15,9 +15,9 @@ Then open http://localhost:8080.
 
 Headset: VR in a browser needs an **https** address.
 
-- **VR only:** upload the contents of `public/` to any static https host (itch.io, Netlify, GitHub Pages). You play solo.
-- **VR with lobbies:** deploy this whole folder to a host that runs Node (start command `npm start`). One address serves the game and its lobbies.
-- **Both, split:** host `public/` anywhere and add `?server=wss://your-node-host/ws` to the address.
+- **Static host** (GitHub Pages, itch.io, Netlify): upload `public/`. Rooms connect players directly, using the free PeerJS broker (0.peerjs.com) to find each other.
+- **Your own server:** deploy this folder to a host that runs Node (start command `npm start`). One address serves the game and its lobbies, and players never connect to each other.
+- **Split:** host `public/` anywhere and add `?server=wss://your-node-host/ws` to the address.
 - **Home network:** put `cert.pem` and `key.pem` beside `server.mjs` and it serves https itself.
 
 ## Controls
@@ -44,6 +44,7 @@ Glasses, wizard hat, scarf, pickle and octopus buddy. Put them on from the COSME
 
 ## Good to know
 
+- With direct rooms, the first player in a room hosts it, and the host and guests can technically see each other's IP address. If the host leaves, the others reopen the room by themselves. Some strict school or work networks block direct connections; a Node server avoids both.
 - Players see each other, but each player's animals are simulated on their own device, so two people may see a shark in different places.
 - There is no voice chat and no name filter.
 - The small aquarium fish are drawn 5 to 7 times life size so you can see them. Deep-sea fish are drawn monster size.

@@ -63,7 +63,7 @@ class Computer {
     this.onKey(); this.dirty = true; this.msg = ''; const pg = PAGES[this.page], ch = k.length === 1, n = this.net;
     if (k === 'UP' || k === 'DOWN') { this.page = (this.page + (k === 'UP' ? PAGES.length - 1 : 1)) % PAGES.length; this.buf = ''; this.sel = 0; return; }
     const o = +k.slice(4) || 0; const num = ch && k >= '0' && k <= '9' ? +k : -1;
-    if (pg === 'ROOM') { if (ch && this.buf.length < 10) this.buf += k; if (k === 'DELETE') this.buf = this.buf.slice(0, -1); if (k === 'ENTER' && this.buf) { n.join(this.buf, true); this.buf = ''; } if (o === 1) n.leave(); if (o === 2) n.join('PUBLIC' + (1 + Math.random() * 3 | 0)); if (o === 3) n.join(Array.from({ length: 5 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random() * 32 | 0]).join(''), true); }
+    if (pg === 'ROOM') { if (ch && this.buf.length < 10) this.buf += k; if (k === 'DELETE') this.buf = this.buf.slice(0, -1); if (k === 'ENTER' && this.buf) { n.join(this.buf, true); this.buf = ''; } if (o === 1) n.leave(); if (o === 2) n.join('PUBLIC1'); if (o === 3) n.join(Array.from({ length: 5 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random() * 32 | 0]).join(''), true); }
     if (pg === 'NAME') { if (ch && this.buf.length < 12) this.buf += k; if (k === 'DELETE') this.buf = this.buf.slice(0, -1); if (k === 'ENTER' && this.buf) { S.name = this.buf; this.buf = ''; this.msg = 'NAME SAVED'; this.onChange(); } }
     if (pg === 'COLOR') { if (o) this.sel = o - 1; if (num >= 0) { S.rgb[this.sel] = num; this.sel = (this.sel + 1) % 3; this.onChange(); } }
     if (pg === 'COSMETICS') { if (num >= 1 && num <= COSMETICS.length) S.wear ^= 1 << num - 1; if (o === 1) S.wear = 0; this.onChange(); }

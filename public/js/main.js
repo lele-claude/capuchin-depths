@@ -69,7 +69,9 @@ $('wear').append(...COSMETICS.map((c, i) => { const l = document.createElement('
 const changed = () => { save(); setVolume(); if (pod?.computer) { pod.computer.dirty = true; pod.computer.onChange(); } };
 $('vol').oninput = e => { startAudio(); S.vol = +e.target.value; changed(); sfx.key(); }; $('scares').onchange = e => { S.scares = e.target.checked; changed(); };
 $('gear').onclick = () => openMenu(true); $('panelX').onclick = () => openMenu(false); $('panel').addEventListener('pointerdown', e => { if (e.target === $('panel')) openMenu(false); });
-addEventListener('keydown', e => { if (menu) { if (e.key === 'Escape' || (e.code === 'KeyO' && !e.repeat)) { e.preventDefault(); openMenu(false); } e.stopImmediatePropagation(); } else if (e.code === 'KeyO' && playing && !typing && !e.ctrlKey && !e.metaKey) { e.stopImmediatePropagation(); openMenu(true); } }, true);
+addEventListener('keydown', e => { if (menu) { if (e.key === 'Escape' || (e.code === 'KeyO' && !e.repeat && e.target !== $('code'))) { e.preventDefault(); openMenu(false); } e.stopImmediatePropagation(); } else if (e.code === 'KeyO' && playing && !typing && !e.ctrlKey && !e.metaKey) { e.stopImmediatePropagation(); openMenu(true); } }, true);
+$('rooms').onsubmit = e => { e.preventDefault(); if ($('code').value.trim()) { net.join($('code').value); $('code').value = ''; $('code').blur(); } }; $('pub').onclick = () => net.join('PUBLIC1'); $('out').onclick = () => net.leave();
+setInterval(() => { if (menu && net) { $('roomS').textContent = (net.room ? `In room ${net.room}. ` : '') + net.status; $('who').textContent = net.room ? `Divers here (${net.list().length}): ${net.list().join(', ')}` : ''; $('out').hidden = !net.room; } }, 300);
 let volReady = true; function vrVolume() { const a = H[0].gp?.axes, y = a ? a[3] || a[1] || 0 : 0; if (Math.abs(y) < .3) volReady = true; else if (Math.abs(y) > .8 && volReady) { volReady = false; S.vol = clamp(S.vol - Math.sign(y), 0, 9); changed(); sfx.key(); say(S.vol ? `Volume ${S.vol} of 9` : 'Muted', '', 1.5); } }
 
 /* ---------- messages ---------- */
