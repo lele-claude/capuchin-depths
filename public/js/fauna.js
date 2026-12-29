@@ -1,10 +1,10 @@
 // Spawning, schooling, hunting and stealth for every animal.
 import * as THREE from '../lib/three.module.min.js';
-import { SPECIES } from './species.js?v=007f1bb90a';
-import { buildFish, paintFish, fishMaterial, LOD } from './fishgeo.js?v=007f1bb90a';
-import { height, sdf } from './world.js?v=007f1bb90a';
-import { pack, unpack } from './shared.js?v=007f1bb90a';
-import { clamp, lerp, smooth, rng, toMaps } from './util.js?v=007f1bb90a';
+import { SPECIES } from './species.js?v=f7fb287d38';
+import { buildFish, paintFish, fishMaterial, LOD } from './fishgeo.js?v=f7fb287d38';
+import { height, sdf } from './world.js?v=f7fb287d38';
+import { pack, unpack } from './shared.js?v=f7fb287d38';
+import { clamp, lerp, smooth, rng, toMaps } from './util.js?v=f7fb287d38';
 
 const R = rng(2024), rr = (a, b) => a + (b - a) * R(), AREA = [, { z: [-16, -104], x: 46 }, { z: [-126, -238], x: 48 }, { z: [-290, -412], x: 56 }, { z: [-470, -598], x: 34 }], CEIL = [, -.5, -24, -96, -174];
 const a = new THREE.Vector3(), b = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), X = new THREE.Vector3(), Y = new THREE.Vector3(), mt = new THREE.Matrix4(), q0 = new THREE.Quaternion(), sc = new THREE.Vector3();
@@ -15,7 +15,7 @@ function painter() {
   const feed = w => { if (next < SPECIES.length) { const i = next++; w.job = i; w.postMessage(i); } else w.terminate(); };
   const out = SPECIES.map(() => { let r; const p = new Promise(q => r = q); return { p, r }; });
   const fail = w => { w.dead = true; w.terminate(); if (w.job !== undefined) out[w.job].r(null); if (ws.every(q => q.dead)) out.forEach(o => o.r(null)); };
-  try { for (let k = 0; k < n; k++) { const w = new Worker(new URL('./paint-worker.js?v=007f1bb90a', import.meta.url), { type: 'module' }); ws.push(w); w.onmessage = e => { if (e.data === 'up') up = true; else out[e.data.i].r(e.data.o); feed(w); }; w.onerror = () => fail(w); } } catch { out.forEach(o => o.r(null)); }
+  try { for (let k = 0; k < n; k++) { const w = new Worker(new URL('./paint-worker.js?v=f7fb287d38', import.meta.url), { type: 'module' }); ws.push(w); w.onmessage = e => { if (e.data === 'up') up = true; else out[e.data.i].r(e.data.o); feed(w); }; w.onerror = () => fail(w); } } catch { out.forEach(o => o.r(null)); }
   setTimeout(() => { if (!up) { ws.forEach(w => w.terminate()); out.forEach(o => o.r(null)); } }, 6000);
   return async i => toMaps((await out[i].p) || here(i));
 }
@@ -55,11 +55,11 @@ export class Fauna {
     e.v.lerp(b.set(m.vx, m.vy, m.vz), Math.min(1, dt * 8)).normalize(); e.sp = m.sp; e.op += (m.op - e.op) * Math.min(1, dt * 9); e.n = m.n; e.st = m.st; if (e.gold && !m.gold) e.spent = false; e.gold = m.gold && !e.spent; e.ph += dt * (s.kind === 'bottom' && m.sp < .1 ? .8 : 2.4 / Math.pow(e.sz, .45) + e.sp * 3.2 / (e.sz + .35)); this.orient(e, s, dt);
   }
   // crew: the other players, when this game is the one running the animals
-  update(dt, pl, px, crew = []) {
+  update(dt, pl, px, crew = [], all = crew) {
     this.clock += dt; const mir = this.mirrored;
     this.pl = pl; if (!mir && this.due > 0 && (this.gt -= dt) < 0) { this.due--; this.gt = 60; this.gild(); } if (this.hunting && this.hunting.near > 60) { this.hunting.st = 'idle'; this.hunting.n = 0; this.hunting = null; } let top = 0, gi = 0, best = 1e9; this.lureLight.intensity = 0; this.uPx.value = px;
     for (const o of this.sp) { const s = o.s, [hi, lo] = o.L; hi.k = lo.k = 0;
-      for (const e of o.list) { const d = e.d = this.reach(e, s, pl.p); if (e.puppet > 0) e.puppet -= dt; else if (mir && !e.lead) this.follow(e, s, dt); else { let who = pl, dd = d; for (const c of crew) { const q = this.reach(e, s, c.p); if (q < dd && (c.alive || !pl.alive)) { dd = q; who = c; } } e.near = dd; if (dd < (s.head ? 130 : 85)) { if (e.foe !== who.uid) { e.foe = who.uid; } this.think(e, s, dt, who, dd); } } if (e.n > top && (mir || e.foe === pl.uid)) top = e.n; if (d > (pl.wet === false ? 32 : VIS) + s.size * .5) continue;
+      for (const e of o.list) { const d = e.d = this.reach(e, s, pl.p); if (e.puppet > 0) e.puppet -= dt; else if (mir && !e.lead) this.follow(e, s, dt); else { let who = pl, dd = d; for (const c of e.lead ? all : crew) { const q = this.reach(e, s, c.p); if (q < dd && (c.alive || !pl.alive)) { dd = q; who = c; } } e.near = dd; if (dd < (s.head ? 130 : 85)) { if (e.foe !== who.uid) { e.foe = who.uid; } this.think(e, s, dt, who, dd); } } if (e.n > top && (mir || e.foe === pl.uid)) top = e.n; if (d > (pl.wet === false ? 32 : VIS) + s.size * .5) continue;
         mt.compose(e.p, e.q, sc.setScalar(e.sz)); const l = d < o.cut * (pl.xr ? .55 : 1) ? hi : lo, k = l.k++; l.m.setMatrixAt(k, mt); const an = l.an.array; an[k * 4] = e.ph; an[k * 4 + 1] = clamp(.35 + e.sp / (s.size * 1.5 + .6) * .5, .3, 1.5); an[k * 4 + 2] = e.op; an[k * 4 + 3] = e.seed + (e.gold ? 2 : 0); if (e.gold && gi < 38) { const tw = .5 + .5 * Math.sin(e.ph * 3 + e.seed * 9); this.gp.setXYZ(gi, e.p.x, e.p.y + e.sz * .1, e.p.z); this.gc.setXYZW(gi++, .5 * tw + .25, .32 * tw + .16, .06, .5 + e.sz * .5); }
         if (s.head && gi < 36) for (const m of [1, -1]) { a.set(m * .0405, .0275, .4625).applyMatrix4(mt); this.gp.setXYZ(gi, a.x, a.y, a.z); this.gc.setXYZW(gi++, .55, 1, .75, 1.5 + e.n * 1.3); }
         if (s.lure && gi < 38) { a.set(...s.lure).applyMatrix4(mt); const pul = .75 + .25 * Math.sin(e.ph * .6 + e.seed * 9), c = s.id === 'dragonfish' ? [1, .16, .1] : s.id === 'viperfish' ? [.25, .75, 1] : [.4, .95, 1]; this.gp.setXYZ(gi, a.x, a.y, a.z); this.gc.setXYZW(gi++, c[0] * pul, c[1] * pul, c[2] * pul, s.id === 'angler' ? 1.5 : .45); if (d < best && s.id === 'angler') { best = d; this.lureLight.position.copy(a); this.lureLight.intensity = 7 * pul; } } }
@@ -69,7 +69,7 @@ export class Fauna {
   think(e, s, dt, pl, d) {
     e.t -= dt; e.cool = (e.cool || 0) - dt; const pad = pl.sub ? 1.3 : 0, near = pl.alive && pl.under, want = a.copy(e.tgt).sub(e.p); let spd = s.spd || .55 + s.size * .35, turn = 1.6, L = want.length(), attack = false, gape = 0;
     switch (s.kind) {
-      case 'school': case 'solo': if (e.lead) { const l = e.lead, w = l.ph * .06; want.copy(l.p).addScaledVector(l.v, .6).add(b.copy(e.off).applyAxisAngle(UP, Math.sin(w + e.seed * 6) * .5)).sub(e.p); L = want.length(); if (L < .9) want.lerp(b.copy(l.v).multiplyScalar(1.5), .7); spd = l.sp * clamp(.75 + L * .5, .7, 2.6); turn = 3.5; } else if (L < 1.4 || e.t < 0) { this.near(e, s, 16); e.t = rr(8, 18); }
+      case 'school': case 'solo': if (e.lead) { const l = e.lead, w = Date.now() / 1000 % 6283 * .2 + l.idx; want.copy(l.p).addScaledVector(l.v, .6).add(b.copy(e.off).applyAxisAngle(UP, Math.sin(w + e.seed * 6) * .5)).sub(e.p); L = want.length(); if (L < .9) want.lerp(b.copy(l.v).multiplyScalar(1.5), .7); spd = l.sp * clamp(.75 + L * .5, .7, 2.6); turn = 3.5; } else if (L < 1.4 || e.t < 0) { this.near(e, s, 16); e.t = rr(8, 18); }
         if (near && d < 1.7 + pad) { want.copy(e.p).sub(pl.p).addScaledVector(e.v, .4); want.y *= .4; spd = 3 + s.size * 2; turn = 9; } break;
       case 'bottom': { if (near && d < 1.7 + pad && e.st !== 'dart') { e.st = 'dart'; e.t = 1.6; e.tgt.copy(e.p).sub(pl.p).setY(0).normalize().multiplyScalar(9).add(e.p); } else if (e.t < 0) { if (e.st === 'idle') { e.st = 'move'; e.t = rr(2, 4); this.near(e, s, 6); } else { e.st = 'idle'; e.t = rr(6, 16); } } spd = e.st === 'dart' ? 4.5 : e.st === 'move' ? .6 : 0; want.copy(e.tgt).sub(e.p).setY(0); if (want.lengthSq() < .2) want.copy(e.v); break; }
       case 'hover': case 'cruise': if (L < 2 || e.t < 0) { this.near(e, s, s.kind === 'cruise' ? 34 : 12); e.t = rr(10, 24); } if (s.kind === 'hover') spd = .28 + s.size * .1; if (near && d < 1.4 + pad) { want.copy(e.p).sub(pl.p); spd = 1.6; turn = 4; } break;

@@ -1,11 +1,11 @@
 // The research pod on the beach: hull, furniture, self-view stand, hologram table and the lobby computer.
 import * as THREE from '../lib/three.module.min.js';
-import { std, mergeGeos, M, tube, makeMaps, fbm, noise, smooth, clamp } from './util.js?v=007f1bb90a';
-import { POD, solid, boxSolid } from './world.js?v=007f1bb90a';
-import { S, save, GEAR, found, open, pending } from './state.js?v=007f1bb90a';
-import { PAINTS } from './sub.js?v=007f1bb90a';
-import { COSMETICS, unlocked, toggled } from './cosmetics.js?v=007f1bb90a';
-import { SPECIES, SEAS, byId } from './species.js?v=007f1bb90a';
+import { std, mergeGeos, M, tube, makeMaps, fbm, noise, smooth, clamp } from './util.js?v=f7fb287d38';
+import { POD, solid, boxSolid } from './world.js?v=f7fb287d38';
+import { S, save, GEAR, found, open, pending } from './state.js?v=f7fb287d38';
+import { PAINTS } from './sub.js?v=f7fb287d38';
+import { COSMETICS, unlocked, toggled } from './cosmetics.js?v=f7fb287d38';
+import { SPECIES, SEAS, byId } from './species.js?v=f7fb287d38';
 
 const F = POD.floor;
 const hullT = makeMaps(512, 512, (u, v) => { const px = Math.min((u * 4) % 1, 1 - (u * 4) % 1), py = Math.min((v * 3) % 1, 1 - (v * 3) % 1), s = Math.min(smooth(0, .02, px), smooth(0, .02, py)), riv = smooth(.022, .012, Math.hypot(((u * 32) % 1 - .5) / 8, py - .045)) + smooth(.022, .012, Math.hypot(((v * 24) % 1 - .5) / 8, px - .045)), n = fbm(u * 5, v * 5, 5, 5), dirt = fbm(u * 3, v * 22, 4, 0) * .09, c = .9 - dirt - (1 - s) * .5 + (n - .5) * .1; return [c, c * .985, c * .95, 0, s * 1.1 + riv * .5 + n * .1]; }, { repeat: true, bump: 1 });
@@ -83,7 +83,7 @@ class Computer {
     PAGES.forEach((p, i) => { const y = 50 + i * 59; if (i === this.page) { x.fillStyle = A; x.fillRect(0, y - 37, 330, 50); } x.fillStyle = i === this.page ? '#06201f' : C; font(34, i === this.page ? 700 : 500); x.fillText(p, 28, y); }); font(28); x.fillStyle = D; x.fillText(`${S.points} points`, 28, H - 30);
     let y = 78; const X = 375, wrap = (t, s, c = C, w = 500) => { font(s, w); x.fillStyle = c; let l = ''; for (const q of t.split(' ')) { if (x.measureText(l + q).width > W - X - 40) { x.fillText(l, X, y); y += s * 1.28; l = ''; } l += q + ' '; } x.fillText(l, X, y); y += s * 1.5; }, field = t => { x.fillStyle = '#0f3d3a'; x.fillRect(X, y - 44, 560, 66); x.fillStyle = '#fff'; font(46, 700); x.fillText(t + (Date.now() % 1000 < 600 ? '_' : ''), X + 16, y + 4); y += 74; };
     const n = this.net; wrap(pg, 56, A, 700); y += 8;
-    if (pg === 'ROOM') { wrap(n.room ? `In room ${n.room}` : 'Not in a room', 42, C, 700); wrap(n.status, 27, D); wrap('Type a room code, then ENTER to join:', 30); field(this.buf); wrap('OPT 1  leave room', 30); wrap('OPT 2  join a public room', 30); wrap('OPT 3  make a private room', 30); y += 6; const L = n.list(); wrap(`Divers here (${L.length}): ${L.join(', ')}`, 28, D); }
+    if (pg === 'ROOM') { wrap(n.room ? `In room ${n.room}` : 'Not in a room', 42, C, 700); wrap(n.status, 27, D); wrap('Type a room code, then ENTER to join:', 30); field(this.buf); wrap('OPT 1  leave room', 30); wrap('OPT 2  join a public room', 30); wrap('OPT 3  make a private room', 30); y += 6; const L = n.list(); wrap(`Divers here (${L.length}): ${L.join(', ')}`, 28, D); const sh = this.shareInfo?.(); if (sh) wrap(sh, 26, D); }
     if (pg === 'NAME') { wrap(`Your name is ${S.name}`, 42, C, 700); wrap('Type a new name, then ENTER:', 30); field(this.buf); }
     if (pg === 'COLOR') { wrap('Colour of your dive harness. Pick a channel with OPT 1-3, then a number 0-9.', 30); ['RED', 'GREEN', 'BLUE'].forEach((c, i) => { font(42, 700); x.fillStyle = this.sel === i ? A : C; x.fillText(`${c}  ${S.rgb[i]}`, X, y + 14); x.fillStyle = '#0f3d3a'; x.fillRect(X + 270, y - 20, 500, 36); x.fillStyle = ['#e2483a', '#4db75a', '#3f86e0'][i]; x.fillRect(X + 270, y - 20, 500 * S.rgb[i] / 9, 36); y += 74; }); x.fillStyle = `rgb(${S.rgb.map(c => 20 + c * 26).join()})`; x.fillRect(X, y, 770, 110); }
     if (pg === 'COSMETICS') { wrap('Press a number to put it on or take it off. Wear as many as you like.', 30); y += 10; COSMETICS.forEach((c, i) => { const on = S.wear >> i & 1; wrap(`${i + 1}  ${unlocked(i, S.found) ? c : '? ? ?'}${on ? '   (wearing)' : ''}`, 34, on ? A : C, 700); }); wrap('OPT 1  take everything off', 30); wrap('Or touch them at the mirror behind you.', 28, D); }

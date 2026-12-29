@@ -72,7 +72,7 @@ Run `npm run stamp` before committing. It gives every file the same version, and
 ## Good to know
 
 - With direct rooms, the first player in a room hosts it, and the host and guests can technically see each other's IP address. If the host leaves, the others reopen the room by themselves. Some strict school or work networks block direct connections; a Node server avoids both.
-- One player's game runs the animals for the whole room, so everyone sees the same ones. If that player leaves, someone else's takes over.
+- One player's game runs the animals for the whole room, so everyone sees the same ones. It keeps going if they switch tabs or take their headset off, and if they leave, someone else's takes over. Settings says whether sharing is working.
 - There is no name filter.
 - The small aquarium fish are drawn 5 to 7 times life size so you can see them. Deep-sea fish are drawn monster size.
 - Animals: `public/js/species.js`. Behaviour: `fauna.js`. Movement: `main.js`. Add `?debug` to the address for a `G` object in the console.
