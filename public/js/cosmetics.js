@@ -64,6 +64,11 @@ let A; const assets = () => A || (A = {
     std({ vertexColors: true, roughness: .28 }, { key: 'octo', vert: '{ float g=smoothstep(.03,.1,length(position.xz))*smoothstep(.02,-.03,position.y); transformed.x+=sin(uTime*2.1+position.z*50.)*.006*g; transformed.z+=cos(uTime*1.7+position.x*50.)*.006*g; float b=smoothstep(.01,.05,position.y); transformed.y+=sin(uTime*2.4)*.0025*b; transformed.xz*=1.-sin(uTime*2.4)*.03*b; }' })],
   glass: std({ color: 0xcfe9ff, transparent: true, opacity: .16, roughness: .05, depthWrite: false })
 });
+// A shop-window copy of one item, centred and scaled to fit
+export function display(i, size) {
+  const a = assets(), g = new THREE.Group(), o = new THREE.Group(); o.add(i < 5 ? new THREE.Mesh(a.geo[i], a.mat[i]) : jasmine()); if (!i) o.add(new THREE.Mesh(a.lens, a.glass));
+  const b = new THREE.Box3().setFromObject(o), c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3()); o.position.copy(c).negate(); g.add(o); g.scale.setScalar(size / Math.max(s.x, s.y, s.z * .6)); if (i === 5) { g.rotation.y = .7; const w = new THREE.Group(); w.add(g); return w; } if (i === 3) g.rotation.x = .25; return g;
+}
 // Puts everything on a monkey, hidden; returns a function that shows the chosen ones. Your own head items stay hidden from your own eyes.
 export function dress(head, torso, self) {
   const a = assets(), at = [head, head, torso, head, torso], items = a.geo.map((g, i) => { const o = new THREE.Group(), m = new THREE.Mesh(g, a.mat[i]); o.add(m); if (!i) o.add(new THREE.Mesh(a.lens, a.glass)); at[i].add(o); return o; }), dog = new THREE.Group();
