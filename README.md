@@ -26,6 +26,7 @@ Headset: VR in a browser needs an **https** address.
 |---|---|---|---|
 | Move on land | Push off the ground with your hands | WASD, Shift to run, Space to jump | Left thumb |
 | Swim | Pull water back with your palms | WASD towards where you look, Space up, C down | Left thumb, look with right |
+| Sea scooter | Squeeze both grips and point; left trigger boosts | Hold Shift, steer by looking, Space boosts | Scooter button, Up boosts |
 | Scan | Hold right trigger | Hold left mouse | Scan |
 | Lamp | A or X | F | Lamp |
 | Turn | Right stick | Mouse | Right thumb |

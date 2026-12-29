@@ -33,7 +33,7 @@ export class Net {
   }
   hear(id, d) {
     if (!d || !Array.isArray(d.a) || d.a.length < 24) return null; const o = this.peers.get(id) || { id }; if (!this.peers.has(id) && this.peers.size >= 11) return null;
-    o.name = clean(d.n); o.rgb = [0, 1, 2].map(i => Math.max(0, Math.min(9, Math.round(num(d.c?.[i]))))); o.wear = wearBits(d.w); o.v = Array.isArray(d.v) && d.v.length === 6 ? d.v.map(x => num(x)) : null; o.a = d.a.slice(0, 24).map(x => num(x)); o.at = performance.now(); this.peers.set(id, o); return { n: o.name, c: o.rgb, w: o.wear, v: o.v, a: o.a };
+    o.name = clean(d.n); o.rgb = [0, 1, 2].map(i => Math.max(0, Math.min(9, Math.round(num(d.c?.[i]))))); o.wear = wearBits(d.w); o.k = d.k ? 1 : 0; o.v = Array.isArray(d.v) && d.v.length === 6 ? d.v.map(x => num(x)) : null; o.a = d.a.slice(0, 24).map(x => num(x)); o.at = performance.now(); this.peers.set(id, o); return { n: o.name, c: o.rgb, w: o.wear, v: o.v, k: o.k, a: o.a };
   }
   async join(code) {
     code = clean(code); this.want = code;
@@ -47,5 +47,5 @@ export class Net {
     } else this.status = 'No lobby server connected, so you are playing solo.';
   }
   leave() { this.want = ''; if (this.kind === 'ws') this.ws.send('{"t":"leave"}'); this.p2p?.close(); this.off?.(); this.nr?.leave().catch(() => { }); this.nr = null; this.room = ''; this.peers.clear(); this.status = 'You left the room. Playing solo.'; }
-  send(a, dt, sub) { this.t -= dt; if (this.t > 0 || !this.room) return; this.t = 1 / 14; const d = { n: S.name, c: S.rgb, w: S.wear, v: sub, a: a.map(x => Math.round(x * 1000) / 1000) }; if (this.kind === 'ws' && this.ws.readyState === 1) this.ws.send(JSON.stringify({ t: 'p', d })); else if (this.kind === 'p2p') this.p2p.send(d); else this.nr?.presence(d).catch(() => { }); for (const [id, p] of this.peers) if (this.kind !== 'claude' && performance.now() - p.at > 15000) this.peers.delete(id); }
+  send(a, dt, sub, k) { this.t -= dt; if (this.t > 0 || !this.room) return; this.t = 1 / 14; const d = { n: S.name, c: S.rgb, w: S.wear, v: sub, k, a: a.map(x => Math.round(x * 1000) / 1000) }; if (this.kind === 'ws' && this.ws.readyState === 1) this.ws.send(JSON.stringify({ t: 'p', d })); else if (this.kind === 'p2p') this.p2p.send(d); else this.nr?.presence(d).catch(() => { }); for (const [id, p] of this.peers) if (this.kind !== 'claude' && performance.now() - p.at > 15000) this.peers.delete(id); }
 }
