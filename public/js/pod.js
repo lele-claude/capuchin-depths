@@ -1,11 +1,11 @@
 // The research pod on the beach: hull, furniture, self-view stand, hologram table and the lobby computer.
 import * as THREE from '../lib/three.module.min.js';
-import { std, mergeGeos, M, tube, makeMaps, fbm, noise, smooth, clamp } from './util.js?v=3563380e78';
-import { POD, solid, boxSolid } from './world.js?v=3563380e78';
-import { S, save, GEAR, found, open, pending } from './state.js?v=3563380e78';
-import { PAINTS } from './sub.js?v=3563380e78';
-import { COSMETICS } from './cosmetics.js?v=3563380e78';
-import { SPECIES, SEAS, byId } from './species.js?v=3563380e78';
+import { std, mergeGeos, M, tube, makeMaps, fbm, noise, smooth, clamp } from './util.js?v=0334a2ba81';
+import { POD, solid, boxSolid } from './world.js?v=0334a2ba81';
+import { S, save, GEAR, found, open, pending } from './state.js?v=0334a2ba81';
+import { PAINTS } from './sub.js?v=0334a2ba81';
+import { COSMETICS } from './cosmetics.js?v=0334a2ba81';
+import { SPECIES, SEAS, byId } from './species.js?v=0334a2ba81';
 
 const F = POD.floor;
 const hullT = makeMaps(512, 512, (u, v) => { const px = Math.min((u * 4) % 1, 1 - (u * 4) % 1), py = Math.min((v * 3) % 1, 1 - (v * 3) % 1), s = Math.min(smooth(0, .02, px), smooth(0, .02, py)), riv = smooth(.022, .012, Math.hypot(((u * 32) % 1 - .5) / 8, py - .045)) + smooth(.022, .012, Math.hypot(((v * 24) % 1 - .5) / 8, px - .045)), n = fbm(u * 5, v * 5, 5, 5), dirt = fbm(u * 3, v * 22, 4, 0) * .09, c = .9 - dirt - (1 - s) * .5 + (n - .5) * .1; return [c, c * .985, c * .95, 0, s * 1.1 + riv * .5 + n * .1]; }, { repeat: true, bump: 1 });
@@ -74,7 +74,7 @@ class Computer {
     if (pg === 'DIVE MODE') { if (o === 1) S.mode = 'RESEARCH'; if (o === 2) S.mode = 'FREE'; if (num >= 1 && num <= 4) this.travel?.(num); this.onChange(); }
     if (pg === 'GEAR') { const ks = Object.keys(GEAR); if (num >= 1 && num <= 4) { const g = ks[num - 1], c = GEAR[g].cost[S.gear[g]]; if (c === undefined) this.msg = g + ' IS MAXED OUT'; else if (S.points < c) this.msg = `NEED ${c - S.points} MORE POINTS`; else { S.points -= c; S.gear[g]++; this.msg = g + ' UPGRADED TO LEVEL ' + S.gear[g]; this.onChange(); } } }
     if (pg === 'RESEARCH') { if (num >= 1 && num <= 4) { this.sel = num - 1; this.item = 0; } const L = SPECIES.filter(s => s.zone === this.sel + 1); if (k === 'ENTER') this.item = ((this.item || 0) + 1) % L.length; if (k === 'DELETE') this.item = ((this.item || 0) + L.length - 1) % L.length; }
-    if (pg === 'SETTINGS') { if (num >= 0) S.vol = num; if (o === 1) S.scares = !S.scares; if (o === 3 && this.wipe) { S.points = 0; S.log = {}; for (const g in S.gear) S.gear[g] = 0; this.msg = 'RESEARCH ERASED'; this.wipe = 0; } else if (o === 3) { this.wipe = 1; this.msg = 'PRESS OPT 3 AGAIN TO ERASE ALL RESEARCH'; } else this.wipe = 0; this.onChange(); }
+    if (pg === 'SETTINGS') { if (num >= 0) S.vol = num; if (o === 1) S.scares = !S.scares; if (o === 2) S.legs = !S.legs; if (o === 3 && this.wipe) { S.points = 0; S.log = {}; for (const g in S.gear) S.gear[g] = 0; this.msg = 'RESEARCH ERASED'; this.wipe = 0; } else if (o === 3) { this.wipe = 1; this.msg = 'PRESS OPT 3 AGAIN TO ERASE ALL RESEARCH'; } else this.wipe = 0; this.onChange(); }
     save();
   }
   get species() { return PAGES[this.page] === 'RESEARCH' ? SPECIES.filter(s => s.zone === (this.sel || 0) + 1)[this.item || 0] : null; }
@@ -93,7 +93,7 @@ class Computer {
     if (pg === 'DIVE MODE') { wrap(S.mode === 'FREE' ? 'FREE DIVE' : 'RESEARCH', 46, C, 700); wrap('OPT 1  Research: bank enough species from each sea to be cleared for the next.', 30); wrap('OPT 2  Free dive: every depth is open now.', 30); y += 14; for (const z of [1, 2, 3, 4]) { const T = SPECIES.filter(s => s.zone === z).length; wrap(`${SEAS[z].name}: ${found(z)} of ${T} logged${open(z) ? '' : '  (locked)'}`, 32, open(z) ? C : '#e58c7a'); } y += 14; wrap('Press 1 to 4 to ride the dive sled straight to an open sea.', 30, A); }
     if (pg === 'GEAR') { wrap(`You have ${S.points} points. Press the number to buy.`, 30); Object.keys(GEAR).forEach((g, i) => { const l = S.gear[g], c = GEAR[g].cost[l]; wrap(`${i + 1}  ${g}   level ${l} of 3   ${c === undefined ? 'maxed out' : c + ' points'}`, 36, c !== undefined && c <= S.points ? A : C, 700); wrap(GEAR[g].txt, 27, D); }); }
     if (pg === 'RESEARCH') { const L = SPECIES.filter(s => s.zone === (this.sel || 0) + 1), s = L[this.item || 0], k = S.log[s.id]; wrap(`${SEAS[s.zone].name}: ${found(s.zone)} of ${L.length} logged`, 30, D); wrap(k ? s.name : 'Not logged yet', 46, C, 700); if (S.gold[s.id]) wrap('Golden one found!', 30, A, 700); if (k) { wrap(`Real size ${s.real}. Scanned ${k} time${k > 1 ? 's' : ''}. Worth ${s.pts} points.`, 28, D); wrap(s.fact, 34); } else wrap(`Something out there matches this entry. Worth ${s.pts} points.`, 34); x.fillStyle = D; font(26); x.fillText('1-4 choose sea    ENTER next    DELETE back', X, H - 100); }
-    if (pg === 'SETTINGS') { wrap(`Volume: ${S.vol}   (press 0-9)`, 38, C, 700); wrap(`Jump scares: ${S.scares ? 'ON' : 'OFF'}   (OPT 1)`, 38, C, 700); wrap('With jump scares off, monsters fade you out gently instead.', 28, D); wrap('OPT 3  erase all research', 30); }
+    if (pg === 'SETTINGS') { wrap(`Legs: ${S.legs ? 'ON' : 'OFF'}   (OPT 2)`, 38, C, 700); wrap(`Volume: ${S.vol}   (press 0-9)`, 38, C, 700); wrap(`Jump scares: ${S.scares ? 'ON' : 'OFF'}   (OPT 1)`, 38, C, 700); wrap('With jump scares off, monsters fade you out gently instead.', 28, D); wrap('OPT 3  erase all research', 30); }
     if (pg === 'HELP') { wrap('Move: push off the ground with your hands. Swim: pull the water back with your palms.', 30); wrap('Sea scooter: squeeze both grips underwater and point where you want to go. Left trigger boosts. You can let go with one hand to scan. Scan: point your right hand and hold the trigger until the ring fills. Bring the data back to the pod to bank it.', 30); wrap('Lamp: A or X. It helps you see, and it helps them see you.', 30); wrap('Shallows are safe. Sharks bite in the Midwater. In the Abyss, if anything notices you, it is over: go slow, go dark, scan from far away.', 30); }
     if (this.msg) { y = H - 40; wrap(this.msg, 34, A, 700); } this.tex.needsUpdate = true;
   }

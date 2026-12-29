@@ -1,7 +1,7 @@
 // Builds one animated, textured mesh per species from a compact description.
 // Space: nose at z=+0.5, tail base at z=-0.5, y up, one unit = one body length.
 import * as THREE from '../lib/three.module.min.js';
-import { clamp, lerp, smooth, noise, fbm, pixels, std } from './util.js?v=3563380e78';
+import { clamp, lerp, smooth, noise, fbm, pixels, std } from './util.js?v=0334a2ba81';
 
 const CELL = { finA: [.01, .21, .01, .27], finB: [.24, .44, .01, .27], eye: [.56, .14, .095], mouth: [.70, .82, .02, .26], tooth: [.85, .98, .02, .12], glow: [.85, .98, .16, .26] };
 const BV = v => .305 + .69 * v;
