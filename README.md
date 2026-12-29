@@ -35,7 +35,7 @@ Headset: VR in a browser needs an **https** address.
 
 ## Cosmetics
 
-Glasses, wizard hat, scarf, pickle and octopus buddy. Put them on from the COSMETICS page of the pod computer or the Settings button. Other players see what you wear.
+Glasses, wizard hat, scarf, pickle, octopus buddy and Jasmine Shoulder Bud, a small grey staffy who rides on your right shoulder. Put them on from the COSMETICS page of the pod computer or the Settings button. Other players see what you wear.
 
 ## Submarine
 

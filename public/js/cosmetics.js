@@ -1,9 +1,10 @@
 // Wearables. Each is a bit in S.wear, so an outfit travels to other players as one small number.
 import * as THREE from '../lib/three.module.min.js';
+import { jasmine } from './jasmine.js';
 import { std, mergeGeos, M, tube, lerp, smooth, fbm } from './util.js';
 
-export const COSMETICS = ['Glasses', 'Wizard hat', 'Scarf', 'Pickle', 'Octopus buddy'];
-export const wearBits = x => Number.isInteger(x) ? x & 31 : 0;
+export const COSMETICS = ['Glasses', 'Wizard hat', 'Scarf', 'Pickle', 'Octopus buddy', 'Jasmine Shoulder Bud'];
+export const wearBits = x => Number.isInteger(x) ? x & (1 << COSMETICS.length) - 1 : 0;
 const tint = (g, fn) => { const P = g.attributes.position, c = []; for (let i = 0; i < P.count; i++) c.push(...fn(P.getX(i), P.getY(i), P.getZ(i))); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); return g; };
 
 // Head space: the face looks down -Z, eyes at (+-.042, .025, -.09)
@@ -63,9 +64,10 @@ let A; const assets = () => A || (A = {
     std({ vertexColors: true, roughness: .28 }, { key: 'octo', vert: '{ float g=smoothstep(.03,.1,length(position.xz))*smoothstep(.02,-.03,position.y); transformed.x+=sin(uTime*2.1+position.z*50.)*.006*g; transformed.z+=cos(uTime*1.7+position.x*50.)*.006*g; float b=smoothstep(.01,.05,position.y); transformed.y+=sin(uTime*2.4)*.0025*b; transformed.xz*=1.-sin(uTime*2.4)*.03*b; }' })],
   glass: std({ color: 0xcfe9ff, transparent: true, opacity: .16, roughness: .05, depthWrite: false })
 });
-// Puts all five on a monkey, hidden; returns a function that shows the chosen ones. Your own head items stay hidden from your own eyes.
+// Puts everything on a monkey, hidden; returns a function that shows the chosen ones. Your own head items stay hidden from your own eyes.
 export function dress(head, torso, self) {
-  const a = assets(), at = [head, head, torso, head, torso], items = a.geo.map((g, i) => { const o = new THREE.Group(), m = new THREE.Mesh(g, a.mat[i]); o.add(m); if (!i) o.add(new THREE.Mesh(a.lens, a.glass)); at[i].add(o); return o; });
+  const a = assets(), at = [head, head, torso, head, torso], items = a.geo.map((g, i) => { const o = new THREE.Group(), m = new THREE.Mesh(g, a.mat[i]); o.add(m); if (!i) o.add(new THREE.Mesh(a.lens, a.glass)); at[i].add(o); return o; }), dog = new THREE.Group();
+  dog.add(jasmine()); dog.scale.setScalar(1.6); dog.position.set(.186, -.024, -.03); dog.rotation.set(0, -.12, -.1); torso.add(dog); at.push(torso); items.push(dog);
   items[1].position.set(0, .096, .012); items[1].rotation.x = .16; items[4].position.set(-.158, -.012, .012); items[4].rotation.y = .22;
   return bits => items.forEach((o, i) => o.visible = !!(bits >> i & 1) && !(self && at[i] === head));
 }
