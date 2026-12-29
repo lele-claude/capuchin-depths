@@ -45,12 +45,13 @@ Parked at Relay 1. Press E (B or Y in VR, Sub on a phone) beside it to get in or
 
 - **Ride along:** get close to a friend's submarine while they drive and press E (B or Y in VR). Two passengers fit.
 - **Revive:** when you go down in a room, friends have 25 seconds to reach you. Hold E, hold Revive on a phone, or keep a hand on them in VR, for 3 seconds. A revived player keeps their data.
+- **Friends:** add someone from your room, or swap friend codes in Settings. Both must agree. Friends see when you play and can join your room from Settings or the FRIENDS page. Your list is kept in your browser, not on a server; friends' games connect directly.
 - **Voice chat:** you hear anyone in your room who is talking, by distance. Your own microphone is off until you turn it on in Settings, on the VOICE page or with M. Voices travel over the room's own connection. The badge at the bottom left shows your state and how many people really received your voice; M, a tap on it, or a click of the left stick in VR mutes. Settings can mute single players or everyone. Talking needs https and a microphone.
 - **Paint:** pick hull and trim colours on the SUB PAINT page or in Settings.
 
 ## World
 
-- **Day and night** take 16 minutes, and storms roll in now and then. Both follow the clock, so everyone sees the same sky.
+- **Day and night** take 16 minutes, and storms roll in now and then. Both follow the clock, so everyone sees the same sky. Very rarely the sea draws back and a tsunami comes: climb the hill or dive deep.
 - **The Sunken City** lies on the left side of the Midwater. Its treasure chests refill every day. A moray guards it.
 - **Secret caves:** three, each with crystals by the entrance and a cosmetic inside.
 - **Radar:** an upgrade on the GEAR page. It shows secret caves and golden animals within 60, 130 or 300 m, with arrows for above and below. R hides it; in VR it sits on the right wrist.

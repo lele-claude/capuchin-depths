@@ -1,7 +1,7 @@
 // Wearables. Each is a bit in S.wear, so an outfit travels to other players as one small number.
 import * as THREE from '../lib/three.module.min.js';
-import { jasmine, helmet } from './jasmine.js?v=99c08ddb01';
-import { wet, std, mergeGeos, M, tube, lerp, smooth, fbm } from './util.js?v=99c08ddb01';
+import { jasmine, helmet } from './jasmine.js?v=506132d0f5';
+import { wet, std, mergeGeos, M, tube, lerp, smooth, fbm } from './util.js?v=506132d0f5';
 
 export const COSMETICS = ['Glasses', 'Wizard hat', 'Scarf', 'Pickle', 'Octopus buddy', 'Jasmine Shoulder Bud', 'Pirate hat', 'Royal crown', 'Glowing halo'];
 export const SECRET = 6; // from here on, hidden in the caves

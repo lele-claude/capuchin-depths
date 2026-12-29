@@ -1,7 +1,7 @@
 // Terrain, water surface, sky, scenery and the collision field.
 import * as THREE from '../lib/three.module.min.js';
-import { clamp, lerp, smooth, rng, noise, fbm, worley, makeMaps, water, WATER_PARS, wet, std, mergeGeos, M, tube } from './util.js?v=99c08ddb01';
-import { curve } from './fishgeo.js?v=99c08ddb01';
+import { clamp, lerp, smooth, rng, noise, fbm, worley, makeMaps, water, WATER_PARS, wet, std, mergeGeos, M, tube } from './util.js?v=506132d0f5';
+import { curve } from './fishgeo.js?v=506132d0f5';
 
 export const POD = { x: 0, z: 25, floor: 3, half: 5.2, R: 3.7, y0: 1, th: .2 }; // z range = z +- half
 const X0 = -140, Z0 = -640, CELL = 2, NX = 140, NZ = 350;
@@ -67,10 +67,13 @@ const waveT = makeMaps(256, 256, (u, v) => [0, 0, 0, 0, fbm(u * 5, v * 5, 4, 5) 
 const cloudT = makeMaps(256, 256, (u, v) => { const n = fbm(u * 4, v * 4, 6, 4); return [n, n, n, 0, 0]; }, { repeat: true, normal: false }).map; cloudT.colorSpace = THREE.NoColorSpace;
 
 // Swell: the same formula runs on the graphics card for the sea surface and here for swimmers
-const wave = { amp: .05, t: 0 };
-export const waveY = (x, z) => { const t = wave.t; return wave.amp * smooth(.2, 7, -height(x, z)) * (Math.sin(x * .11 + t * .9) * .5 + Math.sin(z * .16 - t * 1.15 + x * .05) * .35 + Math.sin((x + z) * .27 + t * 1.7) * .15); };
-const WAVE = `uniform float uAmp; uniform sampler2D uH; float depthAt(vec2 p){ vec2 g=vec2((p.x-(${X0.toFixed(1)}))/${(NX * CELL).toFixed(1)},(p.y-(${Z0.toFixed(1)}))/${(NZ * CELL).toFixed(1)}); return (g.x>0.&&g.x<1.&&g.y>0.&&g.y<1.) ? 8.-texture2D(uH,g).r*10. : 8.; }
-vec3 swell(vec2 p,float t){ float a=p.x*.11+t*.9,b=p.y*.16-t*1.15+p.x*.05,c=(p.x+p.y)*.27+t*1.7,k=uAmp*smoothstep(.2,7.,depthAt(p)); return k*vec3(sin(a)*.5+sin(b)*.35+sin(c)*.15, cos(a)*.055+cos(b)*.0175+cos(c)*.04, cos(b)*.056+cos(c)*.04); }`;
+const wave = { amp: .05, t: 0, A: 0, F: -400, B: 0 }; // A tsunami height, F where its front is, B how far the sea has drawn back
+export const tsunami = t => { const A = 9.5 * smooth(15, 19, t) * smooth(63, 42, t); return { A, F: -270 + Math.max(0, t - 15) * 20 > 95 ? 95 : -270 + Math.max(0, t - 15) * 20, B: -2.4 * smooth(3, 14, t) * smooth(64, 46, t) }; };
+const surge = z => { if (!wave.A && !wave.B) return 0; const k = smooth(wave.F + 8, wave.F - 12, z), g = (wave.F - z - 6) / 24; return wave.B * (1 - k) + wave.A * k * (.55 + .45 * Math.exp(-g * g)) * (1 - .4 * smooth(24, 48, z)); }; // it runs out of strength on the hill
+export const waveY = (x, z) => { const t = wave.t; return surge(z) + wave.amp * smooth(.2, 7, -height(x, z)) * (Math.sin(x * .11 + t * .9) * .5 + Math.sin(z * .16 - t * 1.15 + x * .05) * .35 + Math.sin((x + z) * .27 + t * 1.7) * .15); };
+const WAVE = `uniform float uAmp; uniform vec3 uTsu; uniform sampler2D uH; float depthAt(vec2 p){ vec2 g=vec2((p.x-(${X0.toFixed(1)}))/${(NX * CELL).toFixed(1)},(p.y-(${Z0.toFixed(1)}))/${(NZ * CELL).toFixed(1)}); return (g.x>0.&&g.x<1.&&g.y>0.&&g.y<1.) ? 8.-texture2D(uH,g).r*10. : 8.; }
+float surge(float z){ float k=smoothstep(uTsu.y+8.,uTsu.y-12.,z),g=(uTsu.y-z-6.)/24.; return uTsu.z*(1.-k)+uTsu.x*k*(.55+.45*exp(-g*g))*(1.-.4*smoothstep(24.,48.,z)); }
+vec3 swell(vec2 p,float t){ float s0=surge(p.y); float a=p.x*.11+t*.9,b=p.y*.16-t*1.15+p.x*.05,c=(p.x+p.y)*.27+t*1.7,k=uAmp*smoothstep(.2,7.,depthAt(p)); return vec3(s0,0.,surge(p.y+.5)-surge(p.y-.5))+k*vec3(sin(a)*.5+sin(b)*.35+sin(c)*.15, cos(a)*.055+cos(b)*.0175+cos(c)*.04, cos(b)*.056+cos(c)*.04); }`;
 
 export function buildWorld(scene) {
   const W = { sun: null, group: new THREE.Group() }, G = W.group; scene.add(G); const R = rng(77);
@@ -198,15 +201,15 @@ export function buildWorld(scene) {
   /* sea surface */
   const hd = new Uint8Array((NX + 1) * (NZ + 1) * 4); for (let i = 0; i < H.length; i++) hd[i * 4] = clamp((H[i] + 8) / 10) * 255; const hT = new THREE.DataTexture(hd, NX + 1, NZ + 1); hT.magFilter = hT.minFilter = THREE.LinearFilter; hT.needsUpdate = true;
   const surfG = new THREE.PlaneGeometry(2, 2, 110, 110).rotateX(-Math.PI / 2); { const p = surfG.attributes.position; for (let i = 0; i < p.count; i++) { const f = v => Math.sign(v) * (Math.abs(v) * 26 + Math.abs(v) ** 5 * 724); p.setXYZ(i, f(p.getX(i)), 0, f(p.getZ(i))); } } // fine near you, coarse at the horizon
-  const uAmp = { value: .05 };
-  const surf = new THREE.Mesh(surfG, new THREE.ShaderMaterial({ transparent: true, side: THREE.DoubleSide, depthWrite: false, uniforms: { ...water, uAmp, uN: { value: waveT }, uH: { value: hT }, uSunD: { value: sunDir } }, vertexShader: 'uniform float uTime; varying vec3 vW; varying vec3 vS;' + WAVE + ' void main(){ vW=(modelMatrix*vec4(position,1.)).xyz; vS=swell(vW.xz,uTime); vW.y+=vS.x; gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.); }',
+  const uAmp = { value: .05 }, uTsu = { value: new THREE.Vector3(0, -400, 0) };
+  const surf = new THREE.Mesh(surfG, new THREE.ShaderMaterial({ transparent: true, side: THREE.DoubleSide, depthWrite: false, uniforms: { ...water, uAmp, uTsu, uN: { value: waveT }, uH: { value: hT }, uSunD: { value: sunDir } }, vertexShader: 'uniform float uTime; varying vec3 vW; varying vec3 vS;' + WAVE + ' void main(){ vW=(modelMatrix*vec4(position,1.)).xyz; vS=swell(vW.xz,uTime); vW.y+=vS.x; gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.); }',
     fragmentShader: WATER_PARS + `uniform sampler2D uN; uniform vec3 uSunD; varying vec3 vS;` + WAVE + ` void main(){ vec3 v=vW-cameraPosition; float d=length(v); vec3 dir=v/d; vec2 p=vW.xz;
       vec3 n=texture2D(uN,p*.045+uTime*vec2(.008,.012)).xyz+texture2D(uN,p*.13-uTime*vec2(.017,.006)).xyz*.8+texture2D(uN,p*.41+uTime*vec2(.02,.03)).xyz*.35-1.075; float at=1./(1.+d*.012); vec3 N=normalize(vec3(n.x*(.55+uStorm)*at-vS.y,1.,n.y*(.55+uStorm)*at-vS.z));
-      vec2 g=vec2((p.x-(${X0.toFixed(1)}))/${(NX * CELL).toFixed(1)},(p.y-(${Z0.toFixed(1)}))/${(NZ * CELL).toFixed(1)}); float dep=depthAt(p);
+      vec2 g=vec2((p.x-(${X0.toFixed(1)}))/${(NX * CELL).toFixed(1)},(p.y-(${Z0.toFixed(1)}))/${(NZ * CELL).toFixed(1)}); float dep=depthAt(p)+surge(p.y);
       vec3 c; float a;
       if(uUnder>.5){ float ct=dir.y+(n.x+n.y)*(.09+uStorm*.1)-dot(dir.xz,vS.yz); float win=smoothstep(.60,.72,ct); vec3 T=exp(-d*uAbs); c=mix(uFogC*1.25+vec3(.02,.05,.05)*uSun,vec3(.75,.95,1.)*1.5*uSun+pow(max(dot(normalize(dir+vec3(n.x,0.,n.y)*.25),uSunD),0.),60.)*5.*uSun,win); c+=caustic(vec3(p.x,0.,p.y))*.7*uSun; c=c*T+waterFog(dir)*(1.-T); a=1.; }
       else { float f=.02+.98*pow(1.-max(dot(-dir,N),0.),5.); vec3 r=reflect(dir,N); r.y=abs(r.y); vec3 sk=mix(uHaze*1.16,uZen,pow(r.y,.55))+vec3(.6,.7,1.)*uFlash*.5; vec3 body=mix(vec3(.05,.42,.42),vec3(.008,.1,.17),smoothstep(.3,7.,dep))*(uDay*.96+.04)*(1.-.45*uStorm); c=mix(body,sk,f); c+=vec3(1.,.9,.7)*pow(max(dot(r,uSunD),0.),420.)*7.*uDay*(1.-uStorm);
-        a=clamp(smoothstep(-.02,3.5,dep)*.72+f+.05,0.,1.); float w=sin(dep*7.-uTime*.9+n.x*2.5); float foam=smoothstep(.42,.0,dep+w*.1+n.y*.16)+smoothstep(.86,1.,w)*smoothstep(1.4,.2,dep)*.8; foam*=.55+.7*texture2D(uCaus,p*.5).r+.25*n.x; foam+=smoothstep(.35,.95,vS.x/max(uAmp,.01)+n.x*.5)*uStorm*.7; c=mix(c,vec3(.95,.98,1.)*(uDay*.9+.1)*(1.-.35*uStorm),clamp(foam,0.,.92)); a=max(a,clamp(foam,0.,.92))*smoothstep(-.12,.03,dep+.05*w); c=mix(c,uHaze,1.-exp(-d*(.0016+uStorm*.006))); }
+        a=clamp(smoothstep(-.02,3.5,dep)*.72+f+.05,0.,1.); float w=sin(dep*7.-uTime*.9+n.x*2.5); float foam=smoothstep(.42,.0,dep+w*.1+n.y*.16)+smoothstep(.86,1.,w)*smoothstep(1.4,.2,dep)*.8; foam*=.55+.7*texture2D(uCaus,p*.5).r+.25*n.x; if(uTsu.x>.5){ float sl=smoothstep(.12,.45,abs(vS.z)),hi=surge(p.y)/uTsu.x,st=texture2D(uCaus,vec2(p.x*.09,vW.y*.05-uTime*.16)).r; c=mix(c,mix(vec3(.004,.07,.1),vec3(.05,.42,.42),smoothstep(.45,.95,hi))*(uDay*.9+.1),sl*.85); foam+=sl*(smoothstep(.8,.97,hi+n.x*.1)+st*.8*smoothstep(.1,.5,hi)+smoothstep(.12,.0,hi)*.8); } foam+=smoothstep(.35,.95,(vS.x-surge(p.y))/max(uAmp,.01)+n.x*.5)*uStorm*.7; c=mix(c,vec3(.95,.98,1.)*(uDay*.9+.1)*(1.-.35*uStorm),clamp(foam,0.,.92)); a=max(a,clamp(foam,0.,.92))*smoothstep(-.12,.03,dep+.05*w); c=mix(c,uHaze,1.-exp(-d*(.0016+uStorm*.006))); }
       gl_FragColor=vec4(c,a);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -233,7 +236,7 @@ export function buildWorld(scene) {
     [0, .035, .33, .40, .085, .034, .03, 1, 1.35], [12, .02, .25, .34, .09, .036, .031, .75, 1.1], [30, .008, .11, .2, .1, .042, .034, .42, 1.05], [60, .005, .055, .115, .1, .044, .035, .17, .95], [90, .0015, .018, .045, .1, .052, .042, .04, .4], [115, .0005, .005, .015, .08, .05, .042, .006, .2], [150, .0002, .0018, .006, .075, .046, .038, .0005, .13], [185, .00008, .0006, .0025, .078, .05, .042, 0, .06], [235, .00001, .0001, .0006, .08, .052, .044, 0, .032], [400, .00001, .0001, .0006, .08, .052, .044, 0, .032]]);
   const cA = new THREE.Color(), cB = new THREE.Color(), CLR = { day: new THREE.Color(.52, .68, .8), dusk: new THREE.Color(.78, .42, .28), night: new THREE.Color(.012, .022, .05), storm: new THREE.Color(.2, .24, .28), zD: new THREE.Color(.09, .27, .6), zK: new THREE.Color(.16, .17, .4), zN: new THREE.Color(.003, .006, .022), zS: new THREE.Color(.1, .13, .16) };
   W.update = (cam, t, px, lamp, xr, w) => {
-    wave.t = t; wave.amp = uAmp.value = .05 + w.storm * (xr ? .55 : 1.05); const dl = w.day * .97 + .03, sk = 1 - w.storm * .55;
+    const ts = w.tsu ? tsunami(w.tsu.t) : { A: 0, F: -400, B: 0 }; Object.assign(wave, ts); uTsu.value.set(ts.A, ts.F, ts.B); W.tsu = ts; wave.t = t; wave.amp = uAmp.value = .05 + w.storm * (xr ? .55 : 1.05); const dl = w.day * .97 + .03, sk = 1 - w.storm * .55;
     water.uHaze.value.copy(CLR.night).lerp(CLR.day, w.day).lerp(CLR.dusk, w.dusk * .75).lerp(cA.copy(CLR.storm).multiplyScalar(dl), w.storm * .85); water.uZen.value.copy(CLR.zN).lerp(CLR.zD, w.day).lerp(CLR.zK, w.dusk * .7).lerp(cB.copy(CLR.zS).multiplyScalar(dl), w.storm * .85); water.uDay.value = w.day; water.uStorm.value = w.storm; water.uFlash.value = w.flash;
     const under = cam.y < waveY(cam.x, cam.z), d = Math.max(0, -cam.y), e = env(Math.min(d, 399)), nk = smooth(120, 70, d), L6 = 1 - (1 - (.1 + .9 * w.day) * sk) * nk + w.flash * nk * .9; e[0] *= L6; e[1] *= L6; e[2] *= L6; e[6] *= Math.max(0, w.day * sk + w.flash * .6); e[7] *= 1 - (1 - (.26 + .74 * w.day) * sk) * nk + w.flash * nk; water.uTime.value = t; water.uUnder.value = under ? 1 : 0; uPx.value = px;
     water.uFogC.value.setRGB(e[0], e[1], e[2]); water.uFogUp.value.setRGB(e[0] * 2.6, e[1] * 2.1, e[2] * 1.8); water.uFogDn.value.setRGB(e[0] * .3, e[1] * .35, e[2] * .5); water.uAbs.value.set(e[3], e[4], e[5]); water.uSun.value = e[6];

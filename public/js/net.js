@@ -1,13 +1,13 @@
 // Lobbies. Uses the bundled Node server when there is one, the claude.ai artifact room when published there,
 // and otherwise (GitHub Pages, itch.io) direct connections between players.
-import { P2P } from './p2p.js?v=99c08ddb01';
-import { S, save } from './state.js?v=99c08ddb01';
-import { wearBits } from './cosmetics.js?v=99c08ddb01';
+import { P2P } from './p2p.js?v=506132d0f5';
+import { S, save } from './state.js?v=506132d0f5';
+import { wearBits } from './cosmetics.js?v=506132d0f5';
 const num = (x, m = 2000) => typeof x === 'number' && isFinite(x) ? Math.max(-m, Math.min(m, x)) : 0;
 export const UID = Math.random().toString(36).slice(2, 10).padEnd(8, 'x'); // names this visit to other players, nothing more
 const idOk = (s, re) => typeof s === 'string' && re.test(s) ? s : null;
-// Everything besides the pose: v submarine, k scooter, y paint, u visitor id, x set while the mic is on, e hears voices, g has legs, z game version, f speed, lamp, noise and whether inside a submarine, l whose voices arrived just now, r seat in someone's sub, h who I am reviving, d down, b explosions
-const extras = d => { const pair = q => Array.isArray(q) && q.length === 2 && idOk(q[0], /^[a-z0-9]{8,10}$/) ? [q[0], num(q[1], 1)] : null; return { w: wearBits(d.w), k: d.k ? 1 : 0, v: Array.isArray(d.v) && d.v.length === 7 ? d.v.map(x => num(x)) : null, y: [0, 1].map(i => Math.max(0, Math.min(9, Math.round(num(d.y?.[i]))))), u: idOk(d.u, /^[a-z0-9]{8,10}$/), x: idOk(d.x, /^[\w-]{6,64}$/), r: pair(d.r), h: pair(d.h), d: d.d ? 1 : 0, e: d.e ? 1 : 0, z: idOk(d.z, /^\w{10}$/), g: d.g === 0 ? 0 : 1, f: [0, 1, 2, 3].map(i => Math.max(0, num(d.f?.[i], 20))), l: idOk(d.l, /^[a-z0-9,]{8,110}$/), b: Math.round(Math.abs(num(d.b, 99))) }; };
+// Everything besides the pose: v submarine, k scooter, y paint, u visitor id, x set while the mic is on, e hears voices, g has legs, z game version, j friend request (sealed), f speed, lamp, noise and whether inside a submarine, l whose voices arrived just now, r seat in someone's sub, h who I am reviving, d down, b explosions
+const extras = d => { const pair = q => Array.isArray(q) && q.length === 2 && idOk(q[0], /^[a-z0-9]{8,10}$/) ? [q[0], num(q[1], 1)] : null; return { w: wearBits(d.w), k: d.k ? 1 : 0, v: Array.isArray(d.v) && d.v.length === 7 ? d.v.map(x => num(x)) : null, y: [0, 1].map(i => Math.max(0, Math.min(9, Math.round(num(d.y?.[i]))))), u: idOk(d.u, /^[a-z0-9]{8,10}$/), x: idOk(d.x, /^[\w-]{6,64}$/), r: pair(d.r), h: pair(d.h), d: d.d ? 1 : 0, e: d.e ? 1 : 0, z: idOk(d.z, /^\w{10}$/), g: d.g === 0 ? 0 : 1, j: Array.isArray(d.j) && d.j.length === 4 && idOk(d.j[0], /^[a-z0-9]{8,10}$/) && ['ask', 'yes', 'ok'].includes(d.j[1]) && idOk(d.j[2], /^[A-Za-z0-9+/=]{80,100}$/) && typeof d.j[3] === 'string' && /^[A-Za-z0-9+/=.]{0,260}$/.test(d.j[3]) ? d.j : null, f: [0, 1, 2, 3].map(i => Math.max(0, num(d.f?.[i], 20))), l: idOk(d.l, /^[a-z0-9,]{8,110}$/), b: Math.round(Math.abs(num(d.b, 99))) }; };
 const clean = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12) || 'DIVER';
 export class Net {
   constructor() { this.peers = new Map(); this.room = ''; this.status = 'Connecting...'; this.kind = null; this.t = 0; this.want = 'PUBLIC1'; this.start(); }
