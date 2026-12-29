@@ -12,6 +12,7 @@ export function startAudio() {
   nb = C.createBuffer(1, C.sampleRate * 4, C.sampleRate); const d = nb.getChannelData(0); let b = 0; for (let i = 0; i < d.length; i++) { b = b * .97 + (Math.random() * 2 - 1) * .12; d[i] = b * 2 + (Math.random() * 2 - 1) * .12; }
   L.surf = g(0); loop(flt('lowpass', 900, L.surf)); L.wash = g(0); loop(flt('bandpass', 1900, L.wash, .5), 1.3); L.under = g(0); loop(flt('lowpass', 240, L.under), .7); L.flow = g(0); L.flowF = flt('bandpass', 420, L.flow, .8); loop(L.flowF, .9);
   L.drone = g(0); const f = flt('lowpass', 160, L.drone); for (const [t, q] of [['sawtooth', 36.7], ['sawtooth', 37.1], ['sine', 55], ['triangle', 51.9]]) osc(t, q, f).start(); L.dread = g(0); const e = flt('bandpass', 700, L.dread, 5); for (const q of [311, 329, 349.5, 370]) osc('sawtooth', q, e).start();
+  L.motor = g(0); const mf = L.motorF = flt('lowpass', 220, L.motor, 2); L.motorO = osc('sawtooth', 46, mf); L.motorO.start(); osc('triangle', 92.6, mf).start(); loop(mf, .5);
   L.scan = g(0); L.scanO = osc('triangle', 500, L.scan); L.scanO.start();
 }
 const env = (n, v, a, r) => { const t = C.currentTime; n.gain.setValueAtTime(0, t); n.gain.linearRampToValueAtTime(v, t + a); n.gain.exponentialRampToValueAtTime(.0001, t + a + r); };
@@ -21,13 +22,14 @@ let beat = 0, groan = 14;
 export const sfx = {
   key: () => C && (burst('highpass', 2500, .25, .001, .04), tone('square', 190, 120, .05, .001, .03)), done: () => C && [523, 659, 784, 1047].forEach((f, i) => tone('triangle', f, f, .16, .01, .3, i * .08)), bank: () => C && [392, 523, 659, 784, 1047].forEach((f, i) => tone('sine', f, f, .2, .01, .5, i * .1)), no: () => C && tone('square', 170, 90, .12, .01, .25),
   hand: v => C && burst('lowpass', 500, clamp(v * .12, .02, .3), .002, .09), splash: v => C && (burst('bandpass', 900, clamp(v * .12, .1, .7), .01, .5), burst('lowpass', 300, .5, .01, .4)), stroke: v => C && burst('bandpass', 380, clamp(v * .1, .03, .3), .09, .4), lamp: () => C && burst('highpass', 1800, .3, .001, .03),
+  brick: k => C && tone('square', 700 + k * 900 + Math.random() * 160, 420 + k * 500, .035, .001, .035), built: () => C && [523, 659, 784, 1047, 1319].forEach((f, i) => tone('triangle', f, f, .14, .01, .28, i * .07)), clang: v => C && (tone('triangle', 210, 150, .5 * v, .002, .9), tone('sine', 467, 440, .22 * v, .002, 1.1), burst('lowpass', 420, v, .002, .25)), hatch: () => C && (burst('bandpass', 700, .5, .02, .35), tone('sine', 140, 90, .3, .01, .2, .25)), boom: () => C && (burst('lowpass', 900, 2.2, .003, 1.1), burst('lowpass', 180, 2.4, .01, 2.6), tone('sine', 88, 20, 1.1, .004, 1.8)),
   bite: () => C && (burst('lowpass', 700, 1.2, .003, .3), tone('sine', 120, 35, .8, .005, .4)), scream: big => C && (tone('sawtooth', big ? 90 : 700, big ? 28 : 160, big ? .7 : .28, .03, big ? 2.4 : .9), tone('sawtooth', big ? 97 : 933, big ? 31 : 190, big ? .6 : .22, .02, big ? 2.4 : .8), burst('bandpass', big ? 300 : 2200, 1, .02, 1, 1.5)), death: () => C && (burst('lowpass', 1400, 1.6, .002, .5), tone('sine', 90, 24, 1, .005, 1.4)),
   groan: v => C && (tone('sawtooth', 52, 34, .16 * v, .9, 2.6), tone('sine', 78, 41, .3 * v, .7, 2.8))
 };
-export function mix(dt, { under, depth, z, speed, notice, scan }) {
+export function mix(dt, { under, depth, z, speed, notice, scan, motor = -1 }) {
   if (!C) return; const t = C.currentTime, s = (n, v, k = .15) => n.gain.setTargetAtTime(v, t, k); out.gain.setTargetAtTime((S.vol / 9) ** 1.5 * 1.2, t, .1); const near = clamp(1 - Math.abs(z) / 60), w = .5 + .5 * Math.sin(t * .75);
   s(L.surf, under ? .02 : near * (.18 + .3 * w), .4); s(L.wash, under ? 0 : near * .1 * w * w, .4); s(L.under, under ? .5 : 0); s(L.flow, under ? clamp(speed * .05, 0, .3) : clamp(speed * .008, 0, .06)); L.flowF.frequency.setTargetAtTime(260 + speed * 70, t, .2);
-  const deep = smooth(40, 125, depth); s(L.drone, under ? .03 + deep * .24 : 0, 1.2); s(L.dread, notice * notice * .1, .2); s(L.scan, scan > 0 ? .05 : 0, .03); L.scanO.frequency.setTargetAtTime(420 + scan * 620, t, .03);
+  s(L.motor, motor < 0 ? 0 : .07 + motor * .16, .25); L.motorO.frequency.setTargetAtTime(44 + Math.max(0, motor) * 46, t, .3); const deep = smooth(40, 125, depth); s(L.drone, under ? .03 + deep * .24 : 0, 1.2); s(L.dread, notice * notice * .1, .2); s(L.scan, scan > 0 ? .05 : 0, .03); L.scanO.frequency.setTargetAtTime(420 + scan * 620, t, .03);
   beat -= dt * (1 + notice * 1.8); if (beat < 0) { beat = 1; const v = Math.max(notice, deep * .12); if (v > .1) { tone('sine', 62, 38, v * .9, .01, .14); tone('sine', 55, 34, v * .7, .01, .16, .2); } }
   if (deep > .3 && (groan -= dt) < 0) { groan = 16 + Math.random() * 22; sfx.groan(deep); }
 }

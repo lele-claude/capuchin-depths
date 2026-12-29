@@ -36,6 +36,10 @@ Headset: VR in a browser needs an **https** address.
 
 Glasses, wizard hat, scarf, pickle and octopus buddy. Put them on from the COSMETICS page of the pod computer or the Settings button. Other players see what you wear.
 
+## Submarine
+
+Parked at Relay 1. Press E (B or Y in VR, Sub on a phone) beside it to get in or out. On a screen it drives where you look; in VR the left stick drives and the right stick turns and climbs. Midwater sharks cannot hurt it. Abyss monsters take 20% of the hull per hit, the kraken 40%. Parking by Relay 1 repairs it. When it explodes you are thrown clear, and five seconds later a new one builds itself out of toy bricks at Relay 1. Each player has their own; others see it while you drive.
+
 ## Rules
 
 - Data only counts once you reach the pod or a relay beacon. Die first and it is gone.

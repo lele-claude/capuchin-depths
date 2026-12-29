@@ -20,7 +20,7 @@ body:not(.ready) .wait,.ready #loading{display:none}#loading{max-width:460px}#lo
 #toast{left:16px;right:16px;top:12%;text-align:center;opacity:0;transition:opacity .35s}#toast.on{opacity:1}#toast b{display:block;font-size:clamp(24px,4vw,40px);line-height:1.1;color:#ffc891}
 #eye{right:22px;bottom:22px;text-align:right;transition:opacity .5s;font-size:15px}#eye i{display:block;width:150px;height:10px;border-radius:5px;margin-top:5px;background:linear-gradient(90deg,#e2483a calc(var(--n)*100%),#0008 0)}
 #flash{position:fixed;inset:0;background:#cffaff;opacity:0;pointer-events:none}
-#pad{display:none}.touch.playing #pad{display:block}#pad button{position:fixed;right:18px;width:76px;height:76px;min-height:0;padding:0;border-radius:50%;background:#e2571ecc;touch-action:none;font-size:15px}#bScan{bottom:112px}#pad #bUp{bottom:26px;background:#04363dcc}#pad #bLamp{bottom:112px;right:106px;background:#04363dcc}.touch #eye{bottom:200px}
+#pad{display:none}.touch.playing #pad{display:block}#pad button{position:fixed;right:18px;width:76px;height:76px;min-height:0;padding:0;border-radius:50%;background:#e2571ecc;touch-action:none;font-size:15px}#bScan{bottom:112px}#pad #bUp{bottom:26px;background:#04363dcc}#pad #bLamp{bottom:112px;right:106px;background:#04363dcc}#pad #bSub{bottom:26px;right:106px;background:#b87f0ccc}.touch #eye{bottom:200px}
 #stick{position:fixed;width:104px;height:104px;margin:-52px;border-radius:50%;border:2px solid #fff6;opacity:0;pointer-events:none}#stick.on{opacity:1}#knob{position:absolute;inset:30px;border-radius:50%;background:#fff9}
 #gear{position:fixed;top:14px;left:14px;min-height:44px;padding:0 18px;background:#04363dcc}#gear:hover{background:#0a4b53}body:not(.ready) #gear{display:none}
 #panel{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:#001a;overflow:auto}#panel[hidden]{display:none}#panel section{margin:auto;width:min(420px,100%);background:#06302f;border-radius:10px;padding:22px 24px}
@@ -35,10 +35,10 @@ body:not(.ready) .wait,.ready #loading{display:none}#loading{max-width:460px}#lo
 <p>You are a capuchin with a beach lab and a scanner. Swim out, log what lives there, and go deeper. The shallows are friendly. The bottom is not.</p>
 <div id="loading"><div><span id="bar"></span></div><span id="load">Loading</span></div>
 <div class="wait"><div class="row"><button id="vr" disabled>Enter VR</button><button id="go" class="b">Play on this screen</button></div>
-<p id="vrnote" role="status"></p><p id="keys"><span class="desk">WASD to move, mouse to look, Space up, C down, hold left mouse to scan, F lamp, E computer, O settings.</span><span class="tch">Left thumb moves, right thumb looks. You swim where you look.</span></p></div></main>
+<p id="vrnote" role="status"></p><p id="keys"><span class="desk">WASD to move, mouse to look, Space up, C down, hold left mouse to scan, F lamp, E computer or submarine, O settings.</span><span class="tch">Left thumb moves, right thumb looks. You swim where you look.</span></p></div></main>
 <div class="hud" id="gauge"><div id="depth">0 m</div><div id="sea"></div><div id="data"></div><div id="hpw"><div id="hp"></div></div></div>
 <div class="hud" id="dot"></div><div class="hud" id="tip"></div><div class="hud" id="toast" role="status"><b></b><span></span></div><div class="hud" id="eye">Noticed<i></i></div>
-<div id="pad"><button id="bScan">Scan</button><button id="bUp">Up</button><button id="bLamp">Lamp</button></div><div id="stick"><div id="knob"></div></div>
+<div id="pad"><button id="bScan">Scan</button><button id="bUp">Up</button><button id="bLamp">Lamp</button><button id="bSub" hidden>Sub</button></div><div id="stick"><div id="knob"></div></div>
 <button id="gear">Settings</button>
 <div id="panel" role="dialog" aria-modal="true" aria-labelledby="panelT" hidden><section><h2 id="panelT">Settings</h2>
 <label for="vol">Volume <span id="volN"></span></label><input id="vol" type="range" min="0" max="9" step="1">
