@@ -1,6 +1,6 @@
 // The Kraken's arms and the Leviathan's tail: the shapes shared by the model, the shader and the collisions, and their two attacks.
 import * as THREE from '../lib/three.module.min.js';
-import { clamp, lerp, smooth } from './util.js?v=5360a9ba74';
+import { clamp, lerp, smooth } from './util.js?v=e58696f903';
 const TAU = Math.PI * 2, UP = new THREE.Vector3(0, 1, 0);
 
 /* ---------- Kraken arms: n = 0..9 (8 and 9 are the two long clubs), s = 0 at the mouth to 1 at the tip, one unit = its length ---------- */
@@ -49,7 +49,7 @@ export function poseGrab(e, A, hull) {
 // Leviathan: A.cc the point it aims at, A.f its heading (angle), A.side which side it passes on, A.off how far away. Returns how far its tail has swung towards the hull
 export function poseWhip(e, A, floor) {
   const sz = e.sz, t = A.t; Z.set(Math.sin(A.f), 0, Math.cos(A.f)); X.set(Z.z, 0, -Z.x); if (!A.from) { v.copy(e.p).sub(A.cc); A.from = [v.dot(Z), v.dot(X), v.y]; A.fq = e.q.clone(); }
-  const go = lerp(A.from[0], WHIP.along * sz, t / 1.9), k = smooth(0, .7, t); p.copy(A.cc).addScaledVector(Z, t < 1.9 ? go : WHIP.along * sz + (t - 1.9) * 15).addScaledVector(X, lerp(A.from[1], A.side * A.off, k)); p.y += lerp(A.from[2], .6, k); p.y = Math.max(p.y, floor(p.x, p.z) + 3.4); m4.makeBasis(X, UP, Z); q.setFromRotationMatrix(m4); e.p.copy(p); e.q.copy(A.fq).slerp(q, smooth(0, .6, t)); e.v.copy(Z); e.sp = 9 * (1 - smooth(.8, 1.4, t) * .8); e.op = 1 - smooth(.4, 1.2, t); e.n = 1; e.ph += .02;
+  const end = WHIP.along * sz, pace = (end - A.from[0]) / 1.9, go = t < 1.9 ? A.from[0] + pace * t : end + pace / 2 * (1 - Math.exp(-2 * (t - 1.9))), k = smooth(0, .7, t); p.copy(A.cc).addScaledVector(Z, go).addScaledVector(X, lerp(A.from[1], A.side * A.off, k)); p.y += lerp(A.from[2], .6, k); p.y = Math.max(p.y, floor(p.x, p.z) + 3.4); m4.makeBasis(X, UP, Z); q.setFromRotationMatrix(m4); e.p.copy(p); e.q.copy(A.fq).slerp(q, smooth(0, .6, t)); e.v.copy(Z); e.sp = 9 * (1 - smooth(.8, 1.4, t) * .8); e.op = 1 - smooth(.4, 1.2, t); e.n = 1; e.ph += .02;
   const bend = -A.side * (-1.5 * smooth(.85, 1.4, t) + 4.7 * smooth(1.48, 1.98, t) - 3.2 * smooth(2.3, 3.3, t)); whipU.uWhip.value = bend; return reach(bend, .43) * sz * -A.side;
 }
 export const letGo = () => { krakenU.uGrab.value = 0; whipU.uWhip.value = 0; };

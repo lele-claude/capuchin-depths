@@ -1,9 +1,9 @@
 // Every animal in the game: body plan, skin, behaviour numbers and journal entry.
 import * as THREE from '../lib/three.module.min.js';
-import { armAngle, armRadius, armSpine, krakenU, whipU, KRAKEN_PARS, KRAKEN_VERT, LEVIATHAN_PARS, LEVIATHAN_VERT } from './titans.js?v=5360a9ba74';
-import { build as qaluBuild, paint as qaluPaint, VERT as QALU_VERT } from './qalumodel.js?v=5360a9ba74';
-import { curve, Builder, SWIM } from './fishgeo.js?v=5360a9ba74';
-import { lerp, smooth, fbm, worley, clamp, M, tube } from './util.js?v=5360a9ba74';
+import { armAngle, armRadius, armSpine, krakenU, whipU, KRAKEN_PARS, KRAKEN_VERT, LEVIATHAN_PARS, LEVIATHAN_VERT } from './titans.js?v=e58696f903';
+import { build as qaluBuild, paint as qaluPaint, VERT as QALU_VERT } from './qalumodel.js?v=e58696f903';
+import { curve, Builder, SWIM } from './fishgeo.js?v=e58696f903';
+import { lerp, smooth, fbm, worley, clamp, M, tube } from './util.js?v=e58696f903';
 
 const at = (prof, t) => curve(prof)(t);
 const up = (P, t0, t1, h, o = {}) => ({ p0: [0, at(P, t0)[0] - .006, .5 - t0], p1: [0, at(P, t1)[0] - .006, .5 - t1], d0: o.d0 || [0, 1, -.5], d1: o.d1 || [0, 1, -1.1], h, ...o });

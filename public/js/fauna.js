@@ -1,10 +1,10 @@
 // Spawning, schooling, hunting and stealth for every animal.
 import * as THREE from '../lib/three.module.min.js';
-import { SPECIES } from './species.js?v=5360a9ba74';
-import { buildFish, paintFish, fishMaterial, LOD } from './fishgeo.js?v=5360a9ba74';
-import { height, sdf, hulls } from './world.js?v=5360a9ba74';
-import { pack, unpack } from './shared.js?v=5360a9ba74';
-import { clamp, lerp, smooth, rng, toMaps } from './util.js?v=5360a9ba74';
+import { SPECIES } from './species.js?v=e58696f903';
+import { buildFish, paintFish, fishMaterial, LOD } from './fishgeo.js?v=e58696f903';
+import { height, sdf, hulls } from './world.js?v=e58696f903';
+import { pack, unpack } from './shared.js?v=e58696f903';
+import { clamp, lerp, smooth, rng, toMaps } from './util.js?v=e58696f903';
 
 const R = rng(2024), rr = (a, b) => a + (b - a) * R(), AREA = [, { z: [-16, -104], x: 46 }, { z: [-126, -238], x: 48 }, { z: [-290, -412], x: 56 }, { z: [-470, -598], x: 34 }, { z: [412, 268], x: 78 }], CEIL = [, -.5, -24, -96, -174, -.9];
 const inHull = p => { for (const h of hulls) { if (!h.on) continue; const dx = p.x - h.x, dz = p.z - h.z; if (Math.abs(dx) < 18 && Math.abs(dz) < 18 && h.inside(dx * h.c - dz * h.s, p.y - h.y, dx * h.s + dz * h.c)) return true; } return false; }
@@ -16,7 +16,7 @@ function painter() {
   const feed = w => { if (next < SPECIES.length) { const i = next++; w.job = i; w.postMessage(i); } else w.terminate(); };
   const out = SPECIES.map(() => { let r; const p = new Promise(q => r = q); return { p, r }; });
   const fail = w => { w.dead = true; w.terminate(); if (w.job !== undefined) out[w.job].r(null); if (ws.every(q => q.dead)) out.forEach(o => o.r(null)); };
-  try { for (let k = 0; k < n; k++) { const w = new Worker(new URL('./paint-worker.js?v=5360a9ba74', import.meta.url), { type: 'module' }); ws.push(w); w.onmessage = e => { if (e.data === 'up') up = true; else out[e.data.i].r(e.data.o); feed(w); }; w.onerror = () => fail(w); } } catch { out.forEach(o => o.r(null)); }
+  try { for (let k = 0; k < n; k++) { const w = new Worker(new URL('./paint-worker.js?v=e58696f903', import.meta.url), { type: 'module' }); ws.push(w); w.onmessage = e => { if (e.data === 'up') up = true; else out[e.data.i].r(e.data.o); feed(w); }; w.onerror = () => fail(w); } } catch { out.forEach(o => o.r(null)); }
   setTimeout(() => { if (!up) { ws.forEach(w => w.terminate()); out.forEach(o => o.r(null)); } }, 6000);
   return async i => toMaps((await out[i].p) || here(i));
 }
@@ -49,7 +49,7 @@ export class Fauna {
   emit(k, e, pl) { if (pl.id) this.out.push([pl.id, k, e.idx]); else this.events(k, e); }
   reach(e, s, p) { const d = e.p.distanceTo(p); return s.head ? Math.min(d, a.set(0, 0, e.sz * .45).applyQuaternion(e.q).add(e.p).distanceTo(p)) : d; }
   // captain: everything near anybody, for the others to mirror
-  snapshot(crew, me, v) { const ids = [me, ...crew.map(c => c.id)], L = this.all.filter(e => !e.lead && (e.gold || crew.some(c => this.reach(e, e.s, c.p) < (e.s.head ? 140 : 95)))), ev = this.out; this.out = []; return { v, u: ids, b: pack(L, ids), ev }; }
+  snapshot(crew, me, v) { const ids = [me, ...crew.map(c => c.id)], L = this.all.filter(e => !e.lead && (e.gold || crew.some(c => this.reach(e, e.s, c.p) < (e.s.kind === 'kraken' ? 190 : 95)))), ev = this.out; this.out = []; return { v, u: ids, b: pack(L, ids), ev }; }
   mirror(d, me) { if (!d || typeof d.b !== 'string' || d.b.length > 11000 || !Array.isArray(d.u)) return; if (unpack(d.b, d.u, this.all, me, this.clock)) { this.feed = this.clock; for (const e of this.all) if (e.gold && e.net?.at !== this.clock) e.gold = false; } /* the captain names every golden one */ for (const x of Array.isArray(d.ev) ? d.ev.slice(0, 20) : []) if (x?.[0] === me && ['hunt', 'bite', 'strike', 'kill'].includes(x[1]) && this.all[x[2]]) this.events(x[1], this.all[x[2]]); }
   get mirrored() { return this.clock - this.feed < 3; }
   follow(e, s, dt) {
@@ -61,7 +61,7 @@ export class Fauna {
     this.clock += dt; const mir = this.mirrored;
     this.pl = pl; if (!mir && this.due > 0 && (this.gt -= dt) < 0) { this.due--; this.gt = 60; this.gild(); } if (this.hunting && this.hunting.near > 60) { this.hunting.st = 'idle'; this.hunting.n = 0; this.hunting = null; } let top = 0, gi = 0, bi = 0, best = 1e9; this.lureLight.intensity = 0; this.uPx.value = px;
     for (const o of this.sp) { const s = o.s, [hi, lo] = o.L; hi.k = lo.k = 0;
-      for (const e of o.list) { const d = e.d = this.reach(e, s, pl.p); if (e.puppet > 0) e.puppet -= dt; else if (mir && !e.lead) this.follow(e, s, dt); else { let who = pl, dd = d; for (const c of e.lead ? all : crew) { const q = this.reach(e, s, c.p); if (q < dd && (c.alive || !pl.alive)) { dd = q; who = c; } } e.near = dd; if (dd < (s.head ? 130 : 85)) { if (e.foe !== who.uid) { e.foe = who.uid; } this.think(e, s, dt, who, dd); } } if (e.n > top && (mir || e.foe === pl.uid)) top = e.n; if (d > (pl.wet === false ? pl.polar ? 105 : 32 : VIS + (pl.reach || 0)) + s.size * .5) continue; if (d < 22 && hulls.length && inHull(e.p)) continue;
+      for (const e of o.list) { const d = e.d = this.reach(e, s, pl.p); if (e.puppet > 0) e.puppet -= dt; else if (mir && !e.lead) this.follow(e, s, dt); else { let who = pl, dd = d; for (const c of e.lead ? all : crew) { const q = this.reach(e, s, c.p); if (q < dd && (c.alive || !pl.alive)) { dd = q; who = c; } } e.near = dd; if (dd < (s.kind === 'kraken' ? 190 : 85)) { if (e.foe !== who.uid) { e.foe = who.uid; } this.think(e, s, dt, who, dd); } } if (e.n > top && (mir || e.foe === pl.uid)) top = e.n; if (d > (pl.wet === false ? pl.polar ? 105 : 32 : VIS + (pl.reach || 0)) + s.size * .5) continue; if (d < 22 && hulls.length && inHull(e.p)) continue;
         mt.compose(e.p, e.q, sc.setScalar(e.sz)); const l = d < o.cut * (pl.xr ? .55 : 1) ? hi : lo, k = l.k++; l.m.setMatrixAt(k, mt); const an = l.an.array; an[k * 4] = e.ph; an[k * 4 + 1] = clamp(.35 + e.sp / (s.size * 1.5 + .6) * .5, .3, 1.5); an[k * 4 + 2] = e.op; an[k * 4 + 3] = e.seed + (e.gold ? 2 : 0); if (e.gold && gi < 38) { const tw = .5 + .5 * Math.sin(e.ph * 3 + e.seed * 9); this.gp.setXYZ(gi, e.p.x, e.p.y + e.sz * .1, e.p.z); this.gc.setXYZW(gi++, .5 * tw + .25, .32 * tw + .16, .06, .5 + e.sz * .5); }
         if (s.kind === 'land' && bi < 40) { q0.setFromAxisAngle(UP, Math.atan2(e.v.x, e.v.z)); const lg = s.stand < .45; mt.compose(b.set(e.p.x, e.p.y - s.stand * e.sz + .03, e.p.z), q0, sc.set(e.sz * (lg ? .2 : .22), 1, e.sz * (lg ? .52 : .22))); this.blob.setMatrixAt(bi++, mt); mt.compose(e.p, e.q, sc.setScalar(e.sz)); }
         if (s.head && gi < 36) for (const m of [1, -1]) { a.set(m * .0405, .0275, .4625).applyMatrix4(mt); this.gp.setXYZ(gi, a.x, a.y, a.z); this.gc.setXYZW(gi++, .55, 1, .75, 1.5 + e.n * 1.3); }
@@ -89,14 +89,18 @@ export class Fauna {
         else { attack = true; e.n = 1; want.copy(pl.p).sub(e.p); spd = s.dash; turn = s.head ? 2.6 : 7; gape = kr && !s.head ? 1 : smooth(12, 4, d); if (!can || e.t < 0) { e.st = 'idle'; e.n = 0; e.t = 12; this.near(e, s, 30); } else if (d < (s.head ? (pl.sub ? 13 : 3.6) : kr ? 8.5 : s.size * .5 + .5) + pad) { this.emit('kill', e, pl); e.cool = 7; e.st = 'idle'; e.n = 0; e.t = 14; this.near(e, s, 30); } } }
     }
     e.op += (gape - e.op) * Math.min(1, dt * (attack ? 9 : 4)); if (!attack && gape === 0 && s.zone < 3) e.op = Math.max(e.op, .1 + .1 * Math.sin(e.ph * .35));
-    if (want.lengthSq() > 1e-4) { want.normalize(); if (s.kind !== 'hunter' || e.st === 'idle') want.y = clamp(want.y, attack ? -1 : -.45, attack ? 1 : .45); e.v.lerp(want, clamp(turn * dt)).normalize(); }
+    if (want.lengthSq() > 1e-4) { want.normalize(); if (s.kind !== 'hunter' || e.st === 'idle') want.y = clamp(want.y, attack ? -1 : -.45, attack ? 1 : .45); if (s.kind === 'kraken') this.steer(e.v, want, dt * (attack ? 2.6 : .7)); else e.v.lerp(want, clamp(turn * dt)).normalize(); }
     e.sp += (spd - e.sp) * Math.min(1, dt * (attack ? 7 : 2.5)); e.p.addScaledVector(e.v, e.sp * dt); e.ph += dt * (s.kind === 'bottom' && !spd ? .8 : 2.4 / Math.pow(e.sz, .45) + e.sp * 3.2 / (e.sz + .35));
-    const h = height(e.p.x, e.p.z), rad = s.head ? 3.4 : s.kind === 'kraken' ? 8 : s.kind === 'bottom' ? s.size * .05 : e.sz * .22 + .05; if (s.kind === 'land') { e.p.y += (h + s.stand * e.sz - e.p.y) * Math.min(1, dt * 8); this.orient(e, s, dt); return; } if (s.kind === 'bottom') e.p.y += (h + rad - e.p.y) * Math.min(1, dt * 8); else if (e.p.y < h + rad) { e.p.y = lerp(e.p.y, h + rad, Math.min(1, dt * 10)); if (e.v.y < .1) e.v.y += dt * 2; } const c = CEIL[s.zone] - e.sz * .15; if (e.p.y > c && h < c) { e.p.y = c; if (e.v.y > 0) e.v.y *= .5; }
+    const h = height(e.p.x, e.p.z), rad = s.head ? 3.4 : s.kind === 'kraken' ? 8 : s.kind === 'bottom' ? s.size * .05 : e.sz * .22 + .05; if (s.kind === 'land') { e.p.y += (h + s.stand * e.sz - e.p.y) * Math.min(1, dt * 8); this.orient(e, s, dt); return; } if (s.kind === 'bottom') e.p.y += (h + rad - e.p.y) * Math.min(1, dt * 8); else if (e.p.y < h + rad) { e.p.y = lerp(e.p.y, h + rad, Math.min(1, dt * 10)); if (e.v.y < .1) e.v.y += dt * 2; } const c = CEIL[s.zone] - e.sz * .15; if (e.p.y > c && h < c) { e.p.y = s.kind === 'kraken' ? Math.max(c, e.p.y - dt * 6) : c; if (e.v.y > 0) e.v.y *= .5; }
     this.orient(e, s, dt);
   }
+  // giants turn at a steady pace, whichever way round they have to go
+  steer(v, to, max) { const an = v.angleTo(to); if (an < 1e-3) return; X.crossVectors(v, to); if (X.lengthSq() < 1e-4) X.copy(UP); v.applyAxisAngle(X.normalize(), Math.min(an, max)).normalize(); }
+  // after an attack: calm down and swim home. A squid leaves backwards, body first
+  settle(e, wait) { const s = e.s, m = s.home; e.st = 'idle'; e.n = 0; e.cool = wait; e.op = 0; e.puppet = 0; if (this.hunting === e) this.hunting = null; if (!s.head) e.v.set(0, 0, -1).applyQuaternion(e.q); const w = R() * 6.28; e.tgt.set(m.x + Math.cos(w) * m.rx * .6, 0, m.z + Math.sin(w) * m.rz * .6); e.tgt.y = height(e.tgt.x, e.tgt.z) + rr(...m.lift); e.t = 40; }
   orient(e, s, dt) {
     const h = s.kind === 'bottom' ? height(e.p.x, e.p.z) : 0; b.copy(e.v); if (s.kind === 'bottom') b.y = (height(e.p.x + e.v.x * .4, e.p.z + e.v.z * .4) - h) / .4; else if (s.kind === 'land') b.y = 0; else if (s.kind === 'kraken' && !s.head && e.st === 'idle' && e.n < .35) b.negate(); // squid-style: cruises mantle first
-    b.normalize(); X.crossVectors(UP, b).normalize(); Y.crossVectors(b, X); mt.makeBasis(X, Y, b); q0.setFromRotationMatrix(mt); e.q.slerp(q0, clamp(dt * (s.head ? 3 : s.kind === 'kraken' ? 1.6 : 9)));
+    b.normalize(); X.crossVectors(UP, b).normalize(); Y.crossVectors(b, X); mt.makeBasis(X, Y, b); q0.setFromRotationMatrix(mt); if (s.kind === 'kraken') e.q.rotateTowards(q0, dt * (e.st === 'strike' ? 2.8 : 1)); else e.q.slerp(q0, clamp(dt * 9));
   }
   orbit(e, c, r, w) { b.copy(e.p).sub(c); b.y *= .3; const l = b.length() || 1; b.divideScalar(l); w.set(-b.z, 0, b.x).multiplyScalar(e.seed > .5 ? 1 : -1).addScaledVector(b, (r - l) * .35); w.y = (c.y - e.p.y) * .18; }
   near(e, s, r) { if (s.sites) { this.site(s, e, e.tgt); return; } if (s.den) { const w = R() * 6.28, q = s.den.r * (.55 + .45 * R()); e.tgt.set(s.den.x + Math.cos(w) * q, s.den.y + rr(-1.5, 3), s.den.z + Math.sin(w) * q); return; } const A = AREA[s.zone]; for (let i = 0; i < 12; i++) { const x = clamp(e.p.x + rr(-r, r), -A.x, A.x), z = clamp(e.p.z + rr(-r, r), A.z[1], A.z[0]), h = height(x, z); if ((s.zone === 1 && h > -2.4) || (s.zone === 5 && h > -4 - s.size * .8)) continue; e.tgt.set(x, Math.min(CEIL[s.zone] - .8, h + rr(s.low ?? 1.2, s.high ?? (s.zone === 1 ? 2.6 : s.zone === 2 ? 11 : 8))), z); return; } }

@@ -1,38 +1,38 @@
 // Game loop: input (VR hands, mouse + keyboard, touch), movement, scanning, danger and the HUD.
 import * as THREE from '../lib/three.module.min.js';
-import { weather, force } from './weather.js?v=5360a9ba74';
-import { buildWorld, height, waveY, push, sdf, POD, hullSolid, hulls, polar, ICE } from './world.js?v=5360a9ba74';
-import { buildPod, inPod } from './pod.js?v=5360a9ba74';
-import { Fauna } from './fauna.js?v=5360a9ba74';
-import { Monkey, label } from './monkey.js?v=5360a9ba74';
-import { Friends, pretty } from './friends.js?v=5360a9ba74';
-import { REASONS, report, unblock, textOf, outcome } from './safety.js?v=5360a9ba74';
-import { owner, unlock, forget, sign, check } from './owner.js?v=5360a9ba74';
-import { Net, UID } from './net.js?v=5360a9ba74';
-import { Voice } from './voice.js?v=5360a9ba74';
-import { S, save, pending, pendingGold, open, depthLimit, lockedSea, upload, found } from './state.js?v=5360a9ba74';
-import { SPECIES, SEAS } from './species.js?v=5360a9ba74';
-import { Aquarium } from './aquarium.js?v=5360a9ba74';
-import { uBark } from './jasmine.js?v=5360a9ba74';
-import { Radar } from './radar.js?v=5360a9ba74';
-import { Camera } from './camera.js?v=5360a9ba74';
-import { FakeFriend } from './fake.js?v=5360a9ba74';
-import { Ruins } from './ruins.js?v=5360a9ba74';
-import { Wardrobe } from './wardrobe.js?v=5360a9ba74';
-import { ScooterModel, SPEED, QUIET, GRIP, SIZE } from './scooter.js?v=5360a9ba74';
-import { Submarine, SubModel, HULL, SEATS, PAINTS } from './sub.js?v=5360a9ba74';
-import { Qalu, HOLD } from './qalu.js?v=5360a9ba74';
-import { touch as contact, shove, slide, thrown, held, weight, hullOf, anchorTick, heave, AnchorRig } from './impact.js?v=5360a9ba74';
-import { GRAB, WHIP, poseGrab, poseWhip, letGo } from './titans.js?v=5360a9ba74';
-import { inStation } from './station.js?v=5360a9ba74';
-import { Goliath, BigModel, drawScreens, DECK, LIGHT, HATCH, bigSdf, bigInside, outside } from './bigsub.js?v=5360a9ba74';
-import { buildPolar, Button, Flyer } from './polar.js?v=5360a9ba74';
-import { COSMETICS, unlocked, toggled } from './cosmetics.js?v=5360a9ba74';
-import { startAudio, setVolume, mix, sfx } from './audio.js?v=5360a9ba74';
-import { clamp, lerp, smooth, std, mergeGeos, M, water } from './util.js?v=5360a9ba74';
+import { weather, force } from './weather.js?v=e58696f903';
+import { buildWorld, height, waveY, push, sdf, POD, hullSolid, hulls, polar, ICE } from './world.js?v=e58696f903';
+import { buildPod, inPod } from './pod.js?v=e58696f903';
+import { Fauna } from './fauna.js?v=e58696f903';
+import { Monkey, label } from './monkey.js?v=e58696f903';
+import { Friends, pretty } from './friends.js?v=e58696f903';
+import { REASONS, report, unblock, textOf, outcome } from './safety.js?v=e58696f903';
+import { owner, unlock, forget, sign, check } from './owner.js?v=e58696f903';
+import { Net, UID } from './net.js?v=e58696f903';
+import { Voice } from './voice.js?v=e58696f903';
+import { S, save, pending, pendingGold, open, depthLimit, lockedSea, upload, found } from './state.js?v=e58696f903';
+import { SPECIES, SEAS } from './species.js?v=e58696f903';
+import { Aquarium } from './aquarium.js?v=e58696f903';
+import { uBark } from './jasmine.js?v=e58696f903';
+import { Radar } from './radar.js?v=e58696f903';
+import { Camera } from './camera.js?v=e58696f903';
+import { FakeFriend } from './fake.js?v=e58696f903';
+import { Ruins } from './ruins.js?v=e58696f903';
+import { Wardrobe } from './wardrobe.js?v=e58696f903';
+import { ScooterModel, SPEED, QUIET, GRIP, SIZE } from './scooter.js?v=e58696f903';
+import { Submarine, SubModel, HULL, SEATS, PAINTS } from './sub.js?v=e58696f903';
+import { Qalu, HOLD } from './qalu.js?v=e58696f903';
+import { touch as contact, shove, slide, thrown, held, weight, hullOf, anchorTick, heave, AnchorRig } from './impact.js?v=e58696f903';
+import { GRAB, WHIP, poseGrab, poseWhip, letGo } from './titans.js?v=e58696f903';
+import { inStation } from './station.js?v=e58696f903';
+import { Goliath, BigModel, drawScreens, DECK, LIGHT, HATCH, bigSdf, bigInside, outside } from './bigsub.js?v=e58696f903';
+import { buildPolar, Button, Flyer } from './polar.js?v=e58696f903';
+import { COSMETICS, unlocked, toggled } from './cosmetics.js?v=e58696f903';
+import { startAudio, setVolume, mix, sfx } from './audio.js?v=e58696f903';
+import { clamp, lerp, smooth, std, mergeGeos, M, water } from './util.js?v=e58696f903';
 
 // Stop if this script and the page around it come from different releases; a fresh page fixes it.
-const VERSION = '5360a9ba74';
+const VERSION = 'e58696f903';
 if (document.documentElement.dataset.v !== VERSION && !window.claude) { const q = new URLSearchParams(location.search); if (q.get('u') !== VERSION + 'x') { q.set('u', VERSION + 'x'); location.replace(location.pathname + '?' + q); throw new Error('Reloading for the new version'); } }
 
 const $ = id => document.getElementById(id), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion();
@@ -341,7 +341,7 @@ function ram(c, e, dir, dist, quiet, ease, how = 'knocked you') {
 // The two great attacks. act: the one happening to me. It is sent to the room, so everyone sees the same thing.
 let act = null; const acts = new Map();
 function startGrab(c, e) { act = { k: 1, t: 0, e, c, at: 0 }; e.cool = 40; sfx.clang(1); H.forEach(h => buzz(h, 1, 400)); say('THE KRAKEN HAS THE GOLIATH', held(c) ? 'Let us see if the anchor holds...' : anchorKey('drop the anchor, quick'), 3); }
-function startWhip(c, e) { const mid = c.p.clone().add(V(Math.sin(c.yaw), 0, Math.cos(c.yaw)).multiplyScalar(c.big ? 6 : 1)), f = Math.atan2(e.v.x, e.v.z), lat = (e.p.x - mid.x) * Math.cos(f) - (e.p.z - mid.z) * Math.sin(f); act = { k: 2, t: 0, e, c, f, side: lat > 0 ? 1 : -1, off: c.big ? 10.5 : 7, cc: mid }; e.cool = 12; sfx.groan(1); say('Here it comes!', '', 1.2); }
+function startWhip(c, e) { const mid = c.p.clone().add(V(Math.sin(c.yaw), 0, Math.cos(c.yaw)).multiplyScalar(c.big ? 6 : 1)), f = Math.atan2(e.v.x * .6, e.v.z || .01) /* it lines up with the trench, not with its walls */, lat = (e.p.x - mid.x) * Math.cos(f) - (e.p.z - mid.z) * Math.sin(f); act = { k: 2, t: 0, e, c, f, side: lat > 0 ? 1 : -1, off: c.big ? 10.5 : 7, cc: mid }; e.cool = 12; sfx.groan(1); say('Here it comes!', '', 1.2); }
 // held in its arms: shaken, dragged to the edge of the trench, and thrown in
 function grabMove(c, dt, xr) {
   const A = act, t = A.t; A.home ||= c.p.clone(); if (t > .9 && time > (A.next || 0)) { A.next = time + .45 + Math.random() * .5; sfx.clang(.35 + Math.random() * .4); if (Math.random() < .4) sfx.groan(.5); H.forEach(h => buzz(h, .5, 160)); }
@@ -354,9 +354,10 @@ function grabMove(c, dt, xr) {
 function actTick(dt) {
   let kr = false, lv = false; const pose = (A, e, hull) => { e.puppet = .3; e.cool = Math.max(e.cool || 0, 8); e.st = 'idle'; e.n = 1; if (A.k === 1) { kr = true; return poseGrab(e, A, hull); } lv = true; A.swing = poseWhip(e, A, height); return A.t < WHIP.end; };
   if (act) { const A = act, c = A.c; A.t += dt; if (A.k === 1 && !A.free && !c.in) A.free = A.t; if (A.k === 2 && !A.hit) A.cc.lerp(c.p.clone().add(V(Math.sin(c.yaw), 0, Math.cos(c.yaw)).multiplyScalar(c.big ? 6 : 1)), 1 - Math.exp(-dt * 6));
-    const on = pose(A, A.e, [c.p.x, c.p.y, c.p.z, c.yaw]); if (A.k === 2 && !A.hit && A.t > 1.5 && A.swing > A.off - hullOf(c).r - .8) { A.hit = true; if (c.in) tailHit(c, A.e, A); } if (!on) { A.e.n = 0; A.e.cool = A.k === 1 ? 30 : 10; A.e.tgt.copy(A.e.p).addScaledVector(A.e.v, 20); act = null; } }
-  for (const [id, p] of net.peers) { const a = p.ac, o = others.get(id); if (!a || !o?.sv) { acts.delete(id); continue; } if (act && (act.k === a[0])) continue; const e = fauna.all.find(e => a[0] === 1 ? e.s.id === 'kraken' : e.s.head); if (!e) continue; let A = acts.get(id); if (!A || A.k !== a[0] || a[1] < A.net - 1) { acts.set(id, A = { k: a[0], t: a[1] }); if (o.sv && Math.hypot(o.sv[0] - headW.p.x, o.sv[2] - headW.p.z) < 60) sfx.groan(.8); } A.net = a[1]; A.t = Math.max(A.t + dt, a[1]); if (a[0] === 1) A.free = a[2] || 0; else { A.f = a[2]; A.side = a[3]; A.off = p.o ? 10.5 : 7; A.cc = V(a[4], a[5], a[6]); } pose(A, e, o.sv); }
-  for (const id of acts.keys()) if (!net.peers.has(id)) acts.delete(id); if (!kr && !lv) letGo();
+    const on = pose(A, A.e, [c.p.x, c.p.y, c.p.z, c.yaw]); if (A.k === 2 && !A.hit && A.t > 1.5 && A.swing > A.off - hullOf(c).r - .8) { A.hit = true; if (c.in) tailHit(c, A.e, A); } if (!on) { fauna.settle(A.e, A.k === 1 ? 35 : 18); act = null; } }
+  const over = id => { const A = acts.get(id); acts.delete(id); if (A?.e && !act) fauna.settle(A.e, A.k === 1 ? 35 : 18); };
+  for (const [id, p] of net.peers) { const a = p.ac, o = others.get(id); if (!a || !o?.sv) { if (acts.has(id)) over(id); continue; } if (act && (act.k === a[0])) continue; const e = fauna.all.find(e => a[0] === 1 ? e.s.id === 'kraken' : e.s.head); if (!e) continue; let A = acts.get(id); if (!A || A.k !== a[0] || a[1] < A.net - 1) { acts.set(id, A = { k: a[0], t: a[1], e }); if (o.sv && Math.hypot(o.sv[0] - headW.p.x, o.sv[2] - headW.p.z) < 60) sfx.groan(.8); } A.net = a[1]; A.t = Math.max(A.t + dt, a[1]); if (a[0] === 1) A.free = a[2] || 0; else { A.f = a[2]; A.side = a[3]; A.off = p.o ? 10.5 : 7; A.cc = V(a[4], a[5], a[6]); } pose(A, e, o.sv); }
+  for (const id of acts.keys()) if (!net.peers.has(id)) over(id); if (!kr && !lv) letGo();
 }
 function tailHit(c, e, A) {
   const f = V(Math.sin(A.f), 0, Math.cos(A.f)), dir = V(f.z, 0, -f.x).multiplyScalar(-A.side).addScaledVector(f, -.25); dir.y = .22; c.ramD = 0; ram(c, e, dir.normalize(), c.big ? 15 : 20, false, .9, 'hit you with its tail! You flew'); if (!held(c)) sfx.boom(); if (!c.big) hurtSub(c, e);
@@ -506,7 +507,7 @@ let wave1 = null; function tsunamiTick(dt, xr) {
 let shareT = 0; const crew = () => net.room && net.captain ? [...net.peers.values()].filter(p => p.u).map(p => ({ id: p.u, uid: p.u, p: V(p.a[0], p.a[1], p.a[2]), under: p.a[1] < 0, alive: !p.d && p.e !== undefined && p.f[3] < 2, speed: p.f[0], lamp: !!p.f[1], noise: p.f[2], sub: p.f[3] === 1 })) : [];
 const everyone = () => net.room ? [...net.peers.values()].filter(p => p.u && !p.d).map(p => ({ p: V(p.a[0], p.a[1], p.a[2]), under: p.a[1] < 0, alive: true })) : [];
 // asleep: the screen is hidden, minimised or the headset is off, but the room still needs its animals
-let awakeAt = 0, sleepAt = 0, lastSent = null; try { const w = new Worker(new URL('./ticker.js?v=5360a9ba74', import.meta.url)); w.onmessage = () => { const n = performance.now(); if (!fauna?.uPx || !net?.room || n - awakeAt < 600) { sleepAt = n; return; } let dt = Math.min(.5, (n - sleepAt) / 1000); sleepAt = n; for (; dt > .005; dt -= .034) animals(Math.min(dt, .034), { p: headW.p, under: false, alive: false, speed: 0, lamp: false, noise: 0 }, 900); if (lastSent) net.send(lastSent[0], .1, { ...lastSent[1], x: null, f: [0, 0, 0, 2] }); }; } catch { }
+let awakeAt = 0, sleepAt = 0, lastSent = null; try { const w = new Worker(new URL('./ticker.js?v=e58696f903', import.meta.url)); w.onmessage = () => { const n = performance.now(); if (!fauna?.uPx || !net?.room || n - awakeAt < 600) { sleepAt = n; return; } let dt = Math.min(.5, (n - sleepAt) / 1000); sleepAt = n; for (; dt > .005; dt -= .034) animals(Math.min(dt, .034), { p: headW.p, under: false, alive: false, speed: 0, lamp: false, noise: 0 }, 900); if (lastSent) net.send(lastSent[0], .1, { ...lastSent[1], x: null, f: [0, 0, 0, 2] }); }; } catch { }
 function shareInfo() { if (!net.room || !net.peers.size) return ''; const old = [...net.peers.values()].filter(p => p.z !== VERSION).map(p => p.name); if (old.length) return `Animals are not shared with ${old.join(', ')}: they need to reload the game to get the newest version.`; return net.captain ? 'Animals are shared. Your game is running them for the room.' : fauna.mirrored ? 'Animals are shared. Everyone sees the same ones.' : 'Waiting for the shared animals...'; }
 const toldOld = new Set(); function versionCheck() { for (const p of net.peers.values()) if (p.at0 === undefined) p.at0 = time; else if (p.z !== VERSION && time - p.at0 > 4 && !toldOld.has(p.u || p.name) && toastT <= 0) { toldOld.add(p.u || p.name); say(`${p.name} has a different version`, 'Both of you: reload the page to see the same animals.', 6); } }
 function animals(dt, pl, px) { const c = crew(); pl.uid = UID; if (net.captain) fauna.feed = -99; fauna.update(dt, pl, px, c, everyone()); if (c.length && (shareT -= dt) < 0) { shareT = .2; net.share(fauna.snapshot(c, UID, VERSION)); } }
@@ -542,7 +543,7 @@ let orcaT = 5; function frame(now, xf) {
   if (P.under && !inSub && Math.random() < dt * .7) bubble(t1.copy(headW.p).addScaledVector(fwd, .22).add(t2.set(0, -.12, 0)), 4, .05); for (let i = 0; i < BN; i++) if (bub.s[i] > 0) { bub.p[i * 3 + 1] += bub.v[i] * dt; bub.p[i * 3] += Math.sin(time * 5 + i) * dt * .08; if (bub.p[i * 3 + 1] > -.02) bub.s[i] = 0; } bg.attributes.position.needsUpdate = bg.attributes.s.needsUpdate = true; bm.uniforms.px.value = px; bm.uniforms.l.value = clamp(1.1 - dk * .85, .15, 1);
   if (!dead) veilK = Math.max(0, veilK - dt * 1.3); const u = veil.material.uniforms; u.full.value = veilK; const hurt = P.hp < 60 ? (60 - P.hp) / 60 : 0; u.edge.value = Math.max(hurt * .8, mood > .25 ? (mood - .25) * (.75 + .25 * Math.sin(time * 9)) : 0); if (veilK > .01) u.c.value.copy(flash); else u.c.value.setRGB(hurt * .35, 0, 0); veil.visible = veilK > .005 || u.edge.value > .01;
   toastT -= dt; if (toastT < 0) $('toast').classList.remove('on'); msg3.m.visible = xr && toastT > 0; if (msg3.m.visible) { t1.copy(headW.p).addScaledVector(fwd, 1.25).add(t2.set(0, -.12, 0)); msg3.m.position.lerp(t1, msg3.m.position.distanceTo(t1) > 3 ? 1 : Math.min(1, dt * 5)); msg3.m.lookAt(headW.p); msg3.m.material.opacity = clamp(toastT * 2); }
-  if ((hudT -= dt) < 0) { hudT = .2; hud(); micBadge(); versionCheck(); ownerTick(); for (const p of net.peers.values()) if (p.j) pals.room(p); } micP.m.visible = xr; safeTick(dt, xr); if (xr) { const s = !!H[1].gp?.buttons[3]?.pressed; if (s && !P.sDown) snap(); P.sDown = s; } mix(dt, { under: P.under || !!aboard, depth: Math.max(0, -y), z: headW.p.z, polar: polar(headW.p.z) && !inStation(headW.p), speed: P.speed, notice: mood, scan: mix.scan || 0, motor: trip ? .85 : ride ? others.get(ride.id)?.sv?.[5] || 0 : inSub ? craft().power : aboard ? others.get(aboard.id)?.sv?.[5] || 0 : -1, scoot: scoot.on ? scoot.power : -1, storm: inStation(headW.p) ? .08 : sky.storm, night: sky.night, roar: P.roar || 0 }); radarTick(dt, xr); fake.update(dt, time, { down: P.alive && !dead && P.under && headW.p.y < -168 && !inSub && fauna.notice < .5, p: headW.p, q: headW.q, f: fwd, lamp: P.lamp, mates: [...net.peers.values()], scares: S.scares }, onFake); if (photo.filming) $('recT').textContent = Math.floor((Date.now() - photo.from) / 1000) + ' s'; R.render(scene, cam); if (photo.want) takePhoto();
+  if ((hudT -= dt) < 0) { hudT = .2; hud(); micBadge(); versionCheck(); ownerTick(); for (const p of net.peers.values()) if (p.j) pals.room(p); } micP.m.visible = xr; safeTick(dt, xr); if (xr) { const s = !!H[1].gp?.buttons[3]?.pressed; if (s && !P.sDown) snap(); P.sDown = s; } mix(dt, { under: P.under || !!aboard, depth: Math.max(0, -y), z: headW.p.z, polar: polar(headW.p.z) && !inStation(headW.p), speed: P.speed, notice: mood, scan: mix.scan || 0, motor: trip ? .85 : ride ? others.get(ride.id)?.sv?.[5] || 0 : inSub ? craft()?.power || 0 : aboard ? others.get(aboard.id)?.sv?.[5] || 0 : -1, scoot: scoot.on ? scoot.power : -1, storm: inStation(headW.p) ? .08 : sky.storm, night: sky.night, roar: P.roar || 0 }); radarTick(dt, xr); fake.update(dt, time, { down: P.alive && !dead && P.under && headW.p.y < -168 && !inSub && fauna.notice < .5, p: headW.p, q: headW.q, f: fwd, lamp: P.lamp, mates: [...net.peers.values()], scares: S.scares }, onFake); if (photo.filming) $('recT').textContent = Math.floor((Date.now() - photo.from) / 1000) + ' s'; R.render(scene, cam); if (photo.want) takePhoto();
 }
 if (APP && !window.claude) navigator.serviceWorker?.register('./sw.js').catch(() => { });
 boot().catch(e => { console.error(e); $('load').textContent = 'The game could not start: ' + e.message; });
