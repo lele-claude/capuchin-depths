@@ -1,8 +1,8 @@
 // Every animal in the game: body plan, skin, behaviour numbers and journal entry.
 import * as THREE from '../lib/three.module.min.js';
-import { build as qaluBuild, paint as qaluPaint, VERT as QALU_VERT } from './qalumodel.js?v=31a7ab33c5';
-import { curve, Builder, SWIM } from './fishgeo.js?v=31a7ab33c5';
-import { lerp, smooth, fbm, worley, clamp, M, tube } from './util.js?v=31a7ab33c5';
+import { build as qaluBuild, paint as qaluPaint, VERT as QALU_VERT } from './qalumodel.js?v=4b33f8218e';
+import { curve, Builder, SWIM } from './fishgeo.js?v=4b33f8218e';
+import { lerp, smooth, fbm, worley, clamp, M, tube } from './util.js?v=4b33f8218e';
 
 const at = (prof, t) => curve(prof)(t);
 const up = (P, t0, t1, h, o = {}) => ({ p0: [0, at(P, t0)[0] - .006, .5 - t0], p1: [0, at(P, t1)[0] - .006, .5 - t1], d0: o.d0 || [0, 1, -.5], d1: o.d1 || [0, 1, -1.1], h, ...o });

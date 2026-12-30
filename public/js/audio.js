@@ -1,6 +1,6 @@
 // All sound is synthesised, so there is nothing to download.
-import { S } from './state.js?v=31a7ab33c5';
-import { clamp, smooth } from './util.js?v=31a7ab33c5';
+import { S } from './state.js?v=4b33f8218e';
+import { clamp, smooth } from './util.js?v=4b33f8218e';
 let C, out, nb, L = {};
 const g = (v, to = out) => { const n = C.createGain(); n.gain.value = v; n.connect(to); return n; };
 const flt = (type, f, to, q = .7) => { const n = C.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = q; n.connect(to); return n; };
@@ -41,6 +41,8 @@ export const sfx = {
   // a slow wordless hum, closer each time
   hum: v => { if (!C) return; [[0, 247, 262], [.75, 294, 277], [1.45, 220, 208]].forEach(([d, a, b]) => { const t = C.currentTime + d, n = g(0, flt('lowpass', 900, out)); n.gain.setValueAtTime(0, t); n.gain.linearRampToValueAtTime(.17 * v, t + .25); n.gain.linearRampToValueAtTime(0, t + .85); for (const [k, w] of [[1, 'sine'], [1.004, 'triangle'], [.5, 'sine']]) { const o = osc(w, a * k, n), l = C.createOscillator(), m = C.createGain(); l.frequency.value = 5.2; m.gain.value = 4; l.connect(m); m.connect(o.frequency); o.frequency.setValueAtTime(a * k, t); o.frequency.linearRampToValueAtTime(b * k, t + .85); o.start(t); l.start(t); o.stop(t + .9); l.stop(t + .9); } }); },
   crack: v => C && (burst('highpass', 1700, .9 * v, .001, .09), burst('bandpass', 700, 1.1 * v, .002, .3, 2), tone('triangle', 420, 90, .22 * v, .001, .16)),
+  // heavy links running over a steel edge
+  chain: v => { if (!C) return; for (let i = 0; i < 16; i++) { const t = C.currentTime + i * .055 + Math.random() * .02, f = 1500 + Math.random() * 1400, n = g(0, out), o = osc('triangle', f, n); n.gain.setValueAtTime(.075 * v, t); n.gain.exponentialRampToValueAtTime(.0008, t + .07); o.start(t); o.stop(t + .08); } burst('bandpass', 900, .3 * v, .05, .8, 1); },
   bite: () => C && (burst('lowpass', 700, 1.2, .003, .3), tone('sine', 120, 35, .8, .005, .4)), scream: big => C && (tone('sawtooth', big ? 90 : 700, big ? 28 : 160, big ? .7 : .28, .03, big ? 2.4 : .9), tone('sawtooth', big ? 97 : 933, big ? 31 : 190, big ? .6 : .22, .02, big ? 2.4 : .8), burst('bandpass', big ? 300 : 2200, 1, .02, 1, 1.5)), death: () => C && (burst('lowpass', 1400, 1.6, .002, .5), tone('sine', 90, 24, 1, .005, 1.4)),
   groan: v => C && (tone('sawtooth', 52, 34, .16 * v, .9, 2.6), tone('sine', 78, 41, .3 * v, .7, 2.8))
 };

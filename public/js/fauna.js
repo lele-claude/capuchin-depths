@@ -1,10 +1,10 @@
 // Spawning, schooling, hunting and stealth for every animal.
 import * as THREE from '../lib/three.module.min.js';
-import { SPECIES } from './species.js?v=31a7ab33c5';
-import { buildFish, paintFish, fishMaterial, LOD } from './fishgeo.js?v=31a7ab33c5';
-import { height, sdf, hulls } from './world.js?v=31a7ab33c5';
-import { pack, unpack } from './shared.js?v=31a7ab33c5';
-import { clamp, lerp, smooth, rng, toMaps } from './util.js?v=31a7ab33c5';
+import { SPECIES } from './species.js?v=4b33f8218e';
+import { buildFish, paintFish, fishMaterial, LOD } from './fishgeo.js?v=4b33f8218e';
+import { height, sdf, hulls } from './world.js?v=4b33f8218e';
+import { pack, unpack } from './shared.js?v=4b33f8218e';
+import { clamp, lerp, smooth, rng, toMaps } from './util.js?v=4b33f8218e';
 
 const R = rng(2024), rr = (a, b) => a + (b - a) * R(), AREA = [, { z: [-16, -104], x: 46 }, { z: [-126, -238], x: 48 }, { z: [-290, -412], x: 56 }, { z: [-470, -598], x: 34 }, { z: [412, 268], x: 78 }], CEIL = [, -.5, -24, -96, -174, -.9];
 const inHull = p => { for (const h of hulls) { if (!h.on) continue; const dx = p.x - h.x, dz = p.z - h.z; if (Math.abs(dx) < 18 && Math.abs(dz) < 18 && h.inside(dx * h.c - dz * h.s, p.y - h.y, dx * h.s + dz * h.c)) return true; } return false; }
@@ -16,7 +16,7 @@ function painter() {
   const feed = w => { if (next < SPECIES.length) { const i = next++; w.job = i; w.postMessage(i); } else w.terminate(); };
   const out = SPECIES.map(() => { let r; const p = new Promise(q => r = q); return { p, r }; });
   const fail = w => { w.dead = true; w.terminate(); if (w.job !== undefined) out[w.job].r(null); if (ws.every(q => q.dead)) out.forEach(o => o.r(null)); };
-  try { for (let k = 0; k < n; k++) { const w = new Worker(new URL('./paint-worker.js?v=31a7ab33c5', import.meta.url), { type: 'module' }); ws.push(w); w.onmessage = e => { if (e.data === 'up') up = true; else out[e.data.i].r(e.data.o); feed(w); }; w.onerror = () => fail(w); } } catch { out.forEach(o => o.r(null)); }
+  try { for (let k = 0; k < n; k++) { const w = new Worker(new URL('./paint-worker.js?v=4b33f8218e', import.meta.url), { type: 'module' }); ws.push(w); w.onmessage = e => { if (e.data === 'up') up = true; else out[e.data.i].r(e.data.o); feed(w); }; w.onerror = () => fail(w); } } catch { out.forEach(o => o.r(null)); }
   setTimeout(() => { if (!up) { ws.forEach(w => w.terminate()); out.forEach(o => o.r(null)); } }, 6000);
   return async i => toMaps((await out[i].p) || here(i));
 }

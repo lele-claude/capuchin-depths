@@ -1,7 +1,7 @@
 // The Qalupalik's body and skin. +Z is the top of her head and -Y her front; one unit is about two metres.
 import * as THREE from '../lib/three.module.min.js';
-import { Builder, curve, LOD } from './fishgeo.js?v=31a7ab33c5';
-import { lerp, smooth, clamp, fbm, noise, worley } from './util.js?v=31a7ab33c5';
+import { Builder, curve, LOD } from './fishgeo.js?v=4b33f8218e';
+import { lerp, smooth, clamp, fbm, noise, worley } from './util.js?v=4b33f8218e';
 const TW = Math.PI * 2, V = (...a) => new THREE.Vector3(...a), gs = (a, b) => Math.exp(-((a / b) ** 2)), rnd = n => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
 // where each material sits on the texture: u0, u1, v0, v1
 const C = { face: [0, .5, .5, 1], skin: [.5, .74, .5, 1], hair: [.76, 1, .5, 1], coat: [0, .5, 0, .49], fur: [.52, .74, .26, .49], cloth: [.76, 1, .26, .49], eye: [.52, .74, .02, .24], nail: [.76, .87, .02, .24], mouth: [.89, 1, .02, .24] };

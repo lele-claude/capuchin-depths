@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-v="31a7ab33c5"><head><meta charset="utf-8">
+<html lang="en" data-v="4b33f8218e"><head><meta charset="utf-8">
 <title>Capuchin Depths</title>
 <link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#04262a"><meta name="description" content="A deep-sea research game for VR, computers and phones. You are a capuchin. The bottom is not friendly."><link rel="icon" href="./icons/icon-192.png"><link rel="apple-touch-icon" href="./icons/icon-192.png">
 <meta name="claude:search" content="A first-person 3D ocean research game. You play a capuchin monkey who leaves a beach research pod, swims through three seas that get scarier with depth, and scans fish, sharks and monsters such as an anglerfish, goblin shark and the kraken. Arm-swing movement in VR, or mouse, keyboard and touch. Has multiplayer lobbies joined from a computer you type on.">
@@ -23,7 +23,7 @@ body:not(.ready) .wait,.ready #loading{display:none}#loading{max-width:460px}#lo
 #toast{left:16px;right:16px;top:12%;text-align:center;opacity:0;transition:opacity .35s}#toast.on{opacity:1}#toast b{display:block;font-size:clamp(24px,4vw,40px);line-height:1.1;color:#ffc891}
 #eye{right:22px;bottom:22px;text-align:right;transition:opacity .5s;font-size:15px}#eye i{display:block;width:150px;height:10px;border-radius:5px;margin-top:5px;background:linear-gradient(90deg,#e2483a calc(var(--n)*100%),#0008 0)}
 #flash{position:fixed;inset:0;background:#cffaff;opacity:0;pointer-events:none}
-#pad{display:none}.touch.playing #pad{display:block}#pad button{position:fixed;right:18px;width:76px;height:76px;min-height:0;padding:0;border-radius:50%;background:#e2571ecc;touch-action:none;font-size:15px}#bScan{bottom:112px}#pad #bUp{bottom:26px;background:#04363dcc}#pad #bLamp{bottom:112px;right:106px;background:#04363dcc}#pad #bScoot{bottom:198px;background:#04363dcc}#pad #bScoot.lit{background:#b87f0c}#pad #bHelp{bottom:198px;right:106px;background:#c41f2a}#pad #bSub{bottom:26px;right:106px;background:#b87f0ccc}.touch #eye{bottom:290px}
+#pad{display:none}.touch.playing #pad{display:block}#pad button{position:fixed;right:18px;width:76px;height:76px;min-height:0;padding:0;border-radius:50%;background:#e2571ecc;touch-action:none;font-size:15px}#bScan{bottom:112px}#pad #bUp{bottom:26px;background:#04363dcc}#pad #bLamp{bottom:112px;right:106px;background:#04363dcc}#pad #bScoot{bottom:198px;background:#04363dcc}#pad #bAnchor{bottom:198px;background:#04363dcc}#pad #bAnchor.lit,#pad #bScoot.lit{background:#b87f0c}#pad #bHelp{bottom:198px;right:106px;background:#c41f2a}#pad #bSub{bottom:26px;right:106px;background:#b87f0ccc}.touch #eye{bottom:290px}
 #stick{position:fixed;width:104px;height:104px;margin:-52px;border-radius:50%;border:2px solid #fff6;opacity:0;pointer-events:none}#stick.on{opacity:1}#knob{position:absolute;inset:30px;border-radius:50%;background:#fff9}
 #gear{position:fixed;top:14px;left:14px;min-height:44px;padding:0 18px;background:#04363dcc}#gear:hover{background:#0a4b53}body:not(.ready) #gear{display:none}
 #panel{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:16px;background:#001a;overflow:auto}#panel[hidden]{display:none}#panel section{box-sizing:border-box;min-width:0;margin:auto;width:min(420px,100%);background:#06302f;border-radius:10px;padding:22px 24px}
@@ -36,19 +36,19 @@ body:not(.ready) .wait,.ready #loading{display:none}#loading{max-width:460px}#lo
 </head><body>
 <script>
 // Browsers keep old copies of game files for a while. If a newer release is out, fetch the page afresh, once.
-{ const PAGE = '31a7ab33c5', q = new URLSearchParams(location.search); if (!window.claude && /^http/.test(location.protocol)) fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const v = t.trim(); if (/^\w{10}$/.test(v) && v !== PAGE && q.get('u') !== v && !document.body.classList.contains('playing')) { q.set('u', v); location.replace(location.pathname + '?' + q); } }).catch(() => { }); }
+{ const PAGE = '4b33f8218e', q = new URLSearchParams(location.search); if (!window.claude && /^http/.test(location.protocol)) fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const v = t.trim(); if (/^\w{10}$/.test(v) && v !== PAGE && q.get('u') !== v && !document.body.classList.contains('playing')) { q.set('u', v); location.replace(location.pathname + '?' + q); } }).catch(() => { }); }
 </script>
 <div id="view"></div><div id="flash"></div>
 <main id="home"><h1>Capuchin Depths</h1>
 <p>You are a capuchin with a beach lab and a scanner. Swim out, log what lives there, and go deeper. The shallows are friendly. The bottom is not.</p>
 <div id="loading"><div><span id="bar"></span></div><span id="load">Loading</span></div>
 <div class="wait"><div class="row"><button id="vr" disabled>Enter VR</button><button id="go" class="b">Play on this screen</button></div>
-<p id="vrnote" role="status"></p><p id="keys"><span class="desk">WASD to move, mouse to look, Space up, C down, Shift for the sea scooter, hold left mouse to scan, F lamp, E computer or submarine, M mute, P photo, V film, R radar, O settings.</span><span class="tch">Left thumb moves, right thumb looks. You swim where you look.</span></p></div></main>
+<p id="vrnote" role="status"></p><p id="keys"><span class="desk">WASD to move, mouse to look, Space up, C down, Shift for the sea scooter, hold left mouse to scan, F lamp, E computer or submarine, G anchor, M mute, P photo, V film, R radar, O settings.</span><span class="tch">Left thumb moves, right thumb looks. You swim where you look.</span></p></div></main>
 <div class="hud" id="gauge"><div id="depth">0 m</div><div id="sea"></div><div id="data"></div><div id="hpw"><div id="hp"></div></div></div>
 <button class="hud quiet" id="mic" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/><path class="slash" d="M4 3l16 18"/></svg><span id="micT">Mic off</span></button>
 <div class="hud" id="cams"><button id="camP" type="button">Photo</button><button id="camV" type="button">Film</button></div><div class="hud" id="recW"><span id="rec" hidden>Recording <b id="recT">0 s</b></span></div><canvas id="radar" role="img" aria-label="Radar"></canvas><img id="shot" alt="">
 <div class="hud" id="dot"></div><div class="hud" id="tip"></div><div class="hud" id="toast" role="status"><b></b><span></span></div><div class="hud" id="eye">Noticed<i></i></div>
-<div id="pad"><button id="bScan">Scan</button><button id="bUp">Up</button><button id="bLamp">Lamp</button><button id="bSub" hidden>Sub</button><button id="bHelp" hidden>Revive</button><button id="bScoot" hidden>Scooter</button></div><div id="stick"><div id="knob"></div></div>
+<div id="pad"><button id="bScan">Scan</button><button id="bUp">Up</button><button id="bLamp">Lamp</button><button id="bSub" hidden>Sub</button><button id="bHelp" hidden>Revive</button><button id="bAnchor" hidden>Anchor</button><button id="bScoot" hidden>Scooter</button></div><div id="stick"><div id="knob"></div></div>
 <button id="gear">Settings</button>
 <div id="panel" role="dialog" aria-modal="true" aria-labelledby="panelT" hidden><section><h2 id="panelT">Settings</h2>
 <label for="vol">Volume <span id="volN"></span></label><input id="vol" type="range" min="0" max="9" step="1">
@@ -64,4 +64,4 @@ body:not(.ready) .wait,.ready #loading{display:none}#loading{max-width:460px}#lo
 <h3>Submarine paint</h3><p>Hull</p><div class="sw" id="paint0"></div><p>Trim</p><div class="sw" id="paint1"></div>
 <h3>Photos and video</h3><p id="albumN"></p><div id="album"></div><div id="film" hidden><video id="filmV" controls playsinline></video><a id="filmA">Save video</a></div>
 <h3>Cosmetics</h3><label><input id="legs" type="checkbox"> Legs</label><div id="wear"></div><h3>Owner</h3><form id="ownForm"><input type="text" name="username" value="Capuchin Depths owner" autocomplete="username" hidden><input id="ownCode" name="password" type="password" aria-label="Owner code" placeholder="Owner code" autocomplete="current-password"><button>Unlock</button></form><button type="button" class="b sm" id="ownGet" hidden>Use the code saved in my browser account</button><div id="ownBox" hidden><label><input id="ownOn" type="checkbox"> Show my owner tag</label><button type="button" class="b sm" id="ownKeep" style="margin-bottom:8px" hidden>Save the code to my browser account</button> <button type="button" class="b sm" id="ownOut">Forget the code on this device</button></div><p id="ownS" role="status"></p><button id="panelX">Done</button></section></div>
-<script type="module" src="./js/main.js?v=31a7ab33c5"></script></body></html>
+<script type="module" src="./js/main.js?v=4b33f8218e"></script></body></html>

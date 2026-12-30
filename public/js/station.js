@@ -1,11 +1,11 @@
 // The polar station: a main hall with a computer, a glass dome for watching the sky, and a dome to live in.
 import * as THREE from '../lib/three.module.min.js';
-import { ICE, height, solid, boxSolid } from './world.js?v=31a7ab33c5';
-import { std, mergeGeos, tube, M, rbox, worldUV, clamp, lerp, smooth, rng, noise } from './util.js?v=31a7ab33c5';
-import { plates, deck } from './bigsub.js?v=31a7ab33c5';
-import { label } from './monkey.js?v=31a7ab33c5';
-import { SPECIES } from './species.js?v=31a7ab33c5';
-import { S } from './state.js?v=31a7ab33c5';
+import { ICE, height, solid, boxSolid } from './world.js?v=4b33f8218e';
+import { std, mergeGeos, tube, M, rbox, worldUV, clamp, lerp, smooth, rng, noise } from './util.js?v=4b33f8218e';
+import { plates, deck } from './bigsub.js?v=4b33f8218e';
+import { label } from './monkey.js?v=4b33f8218e';
+import { SPECIES } from './species.js?v=4b33f8218e';
+import { S } from './state.js?v=4b33f8218e';
 
 export const STN = { x: 0, z: 456, f: 1.83 }, PC = { x: -4.05, z: -3.4 }; // PC: where the computer stands in the hall
 const W = 4.6, T = .2, H = 3.6, L = 7, C = 7, DX = 8, DR = 3.4, R2 = Math.SQRT1_2; // half width, wall, height, half length, corner cut, dome offset and radius
