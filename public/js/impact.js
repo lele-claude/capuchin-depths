@@ -1,8 +1,8 @@
 // Animals against submarines: who touches whom, how far the submarine is thrown, and the anchor that holds it.
 import * as THREE from '../lib/three.module.min.js';
-import { armNow, armRadius } from './titans.js?v=e58696f903';
-import { curve } from './fishgeo.js?v=e58696f903';
-import { water, std, mergeGeos, tube, M, clamp, lerp, smooth } from './util.js?v=e58696f903';
+import { armNow, armRadius } from './titans.js?v=c5aa469595';
+import { curve } from './fishgeo.js?v=c5aa469595';
+import { water, std, mergeGeos, tube, M, clamp, lerp, smooth } from './util.js?v=c5aa469595';
 const p = new THREE.Vector3(), q = new THREE.Vector3(), n = new THREE.Vector3(), best = new THREE.Vector3(), ax = new THREE.Vector3(), sd = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
 const EASE = 1.5; // a throw of D metres starts at D * EASE metres a second and dies away
 // each hull is a rounded tube along its own Z: height, front, back, radius, and what it weighs as an animal's length

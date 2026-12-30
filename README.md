@@ -49,6 +49,16 @@ A giant submarine with a glass nose and a deck you can walk around on. It costs 
 
 Press the big red ARCTIC button in the pod to fly to a second map with islands, icebergs and a station. Eleven real species live there, from both ends of the Earth: orca, beluga, narwhal, harp seal, leopard seal, gentoo and emperor penguins, walrus, polar bear, Arctic cod and lion's mane jellyfish. Animals on the ice can be scanned from the ice. Leopard seals bite, and polar bears chase you until you jump in the water or get far enough away. The polar station has a main hall with a full computer (the same one as in the pod), a live map table that shows every big animal, and a board of the species you have found; a glass dome with a telescope for the northern lights; and a dome with bunks and a kitchen. Walking in banks your data, and so does Relay 4 outside. The blue HOME button flies you back.
 
+## The Tropical Sea
+Fly there with the green button in the travel building on the beach. It is a third map (`TROP` in `public/js/world.js`, built in `tropic.js`) with an island, a research hut and two seas:
+
+- **Coral Shaded Shallows** (sea 6): ten animals and nothing that can hurt you.
+- **Tropical Kelp Forest** (sea 7): ten fish and two sharks that need three bites. The Soupfin charges the spot where it first saw you. The Sevengill stalks you from behind for 2.5 seconds, then ambushes; look at it and it comes at once, but at a quarter of the speed.
+
+Each animal has its own mind in `tropiclife.js`; bodies and skins are in `tropicfish.js`. They get their models in the background after the game has started. Coral and kelp switch to a rough copy further away (`Field` in `tropic.js`).
+
+Relays are orange at home, blue in the Arctic and green in the tropics, and each place counts from Relay 1. The green one, where the kelp begins, also makes your submarine and the Goliath. The research page shows a portrait of every animal, taken from its model (`pictures.js`), or its shadow until you have logged it.
+
 The **Qalupalik**, from Inuit stories, lives under the ice. Stay within about two metres of one spot on open ice for 8 seconds and she takes you. She hums first, then the ice cracks: keep moving. The area around the station is safe. She can be scanned while diving.
 
 ## Playing together

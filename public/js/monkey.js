@@ -1,7 +1,7 @@
 // The capuchin: shell-fur body, two-bone arms, posable hands. Used for you, your reflection and other players.
 import * as THREE from '../lib/three.module.min.js';
-import { dress } from './cosmetics.js?v=e58696f903';
-import { std, mergeGeos, M, tube, lerp, clamp, smooth, fbm } from './util.js?v=e58696f903';
+import { dress } from './cosmetics.js?v=c5aa469595';
+import { std, mergeGeos, M, tube, lerp, clamp, smooth, fbm } from './util.js?v=c5aa469595';
 
 const C = { dark: [.055, .033, .022], body: [.16, .09, .05], cream: [.74, .53, .3], face: [.72, .42, .3], pink: [.55, .3, .23], hand: [.12, .075, .06] };
 const mixc = (a, b, t) => a.map((q, i) => lerp(q, b[i], t));

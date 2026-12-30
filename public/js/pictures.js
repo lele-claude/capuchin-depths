@@ -1,0 +1,16 @@
+// Little portraits of every animal for the research page, taken from the real models the first time they are needed.
+import * as THREE from '../lib/three.module.min.js';
+import { water } from './util.js?v=c5aa469595';
+const W = 620, H = 310, done = new Map(); let rt, scene, cam;
+export function picture(R, fauna, s) {
+  if (done.has(s.id)) return done.get(s.id); const src = fauna.sp.find(o => o.s === s); if (!src?.m) return null;
+  if (!rt) { rt = new THREE.WebGLRenderTarget(W * 2, H * 2, { samples: 4 }); scene = new THREE.Scene(); const k = new THREE.DirectionalLight(0xfff4e0, 2.6), f = new THREE.DirectionalLight(0x9fd8ff, 1.2); k.position.set(3, 5, 4); f.position.set(-4, 1, 3); scene.add(k, f, new THREE.HemisphereLight(0xdff4ff, 0x5a7a80, 1.5)); cam = new THREE.PerspectiveCamera(24, W / H, .05, 60); }
+  const g = new THREE.BufferGeometry(), G = src.m.geometry; g.index = G.index; for (const k of ['position', 'normal', 'uv', 'aux']) g.setAttribute(k, G.attributes[k]); g.setAttribute('anim', new THREE.InstancedBufferAttribute(new Float32Array([1.2, .35, s.kind === 'kraken' ? .3 : .12, .2]), 4));
+  const m = new THREE.InstancedMesh(g, src.m.material, 1); m.frustumCulled = false; m.setMatrixAt(0, new THREE.Matrix4()); g.computeBoundingBox(); const b = g.boundingBox, c = b.getCenter(new THREE.Vector3()), z = b.getSize(new THREE.Vector3()), tall = s.kind === 'land'; scene.add(m);
+  // three-quarter view, far enough back for all of it to fit; everything sits above the waterline so the sea does not tint it
+  const a = tall ? .5 : 1.1, wide = Math.abs(Math.sin(a)) * z.z + Math.abs(Math.cos(a)) * z.x, d = Math.max(z.y * 1.12 / (2 * Math.tan(.2094)), wide * 1.06 / (2 * Math.tan(.2094) * W / H)) + Math.max(z.x, z.z) * .3; m.position.set(0, 50 - c.y, 0); m.position.x = -c.x; m.position.z = -c.z; cam.position.set(Math.sin(a) * d, 50 + d * .1, Math.cos(a) * d); cam.lookAt(0, 50, 0);
+  const keep = { u: water.uUnder.value, d: water.uDay.value, s: water.uStorm.value, xr: R.xr.enabled, t: R.getRenderTarget(), sh: R.shadowMap.autoUpdate, col: R.getClearColor(new THREE.Color()), al: R.getClearAlpha() }; water.uUnder.value = 0; water.uDay.value = 1; water.uStorm.value = 0; R.xr.enabled = false; R.shadowMap.autoUpdate = false; R.setRenderTarget(rt); R.setClearColor(0, 0); R.clear(); R.render(scene, cam);
+  const px = new Uint8Array(W * H * 16); R.readRenderTargetPixels(rt, 0, 0, W * 2, H * 2, px); R.setRenderTarget(keep.t); R.setClearColor(keep.col, keep.al); R.xr.enabled = keep.xr; R.shadowMap.autoUpdate = keep.sh; water.uUnder.value = keep.u; water.uDay.value = keep.d; water.uStorm.value = keep.s; m.removeFromParent(); m.dispose();
+  const mk = dark => { const cv = document.createElement('canvas'); cv.width = W * 2; cv.height = H * 2; const x = cv.getContext('2d'), im = x.createImageData(W * 2, H * 2), o = im.data; for (let y = 0; y < H * 2; y++) for (let i = 0; i < W * 2; i++) { const p = (y * W * 2 + i) * 4, q = ((H * 2 - 1 - y) * W * 2 + i) * 4; o[p + 3] = px[q + 3]; for (let k = 0; k < 3; k++) { const v = px[q + k] / 255; o[p + k] = dark ? [4, 22, 28][k] : 255 * Math.pow(v, 1 / 2.2); } } x.putImageData(im, 0, 0); return cv; };
+  const out = { full: mk(false), dark: mk(true) }; done.set(s.id, out); return out;
+}

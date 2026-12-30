@@ -1,6 +1,6 @@
 // The Kraken's arms and the Leviathan's tail: the shapes shared by the model, the shader and the collisions, and their two attacks.
 import * as THREE from '../lib/three.module.min.js';
-import { clamp, lerp, smooth } from './util.js?v=e58696f903';
+import { clamp, lerp, smooth } from './util.js?v=c5aa469595';
 const TAU = Math.PI * 2, UP = new THREE.Vector3(0, 1, 0);
 
 /* ---------- Kraken arms: n = 0..9 (8 and 9 are the two long clubs), s = 0 at the mouth to 1 at the tip, one unit = its length ---------- */

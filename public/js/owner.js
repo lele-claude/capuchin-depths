@@ -1,6 +1,6 @@
 // The owner tag. Only someone who knows the owner's secret code can sign for it; everyone else can only check the signature.
 // The two numbers below are the public half and are useless for wearing the tag.
-import { S, save } from './state.js?v=e58696f903';
+import { S, save } from './state.js?v=c5aa469595';
 const PUB = { x: '-pao3214Dduc3eCyUBEBO0VcwyiR1zu8dHGSfa465aA', y: 'hf1CC28rruIxDQBK_ODq9yjLlC0oxhXVo1PtXbJcptE' }, ALG = { name: 'ECDSA', namedCurve: 'P-256' }, SIG = { name: 'ECDSA', hash: 'SHA-256' }, enc = s => new TextEncoder().encode(s), url = b => btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
 const jwk = { kty: 'EC', crv: 'P-256', ...PUB }, tidy = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''), minute = () => Math.floor(Date.now() / 60000), text = (k, t) => `owner|${k}|${t}`;
 let pub = null, key = null; const pubKey = () => pub ||= crypto.subtle.importKey('jwk', jwk, ALG, false, ['verify']);

@@ -1,9 +1,10 @@
 // Every animal in the game: body plan, skin, behaviour numbers and journal entry.
 import * as THREE from '../lib/three.module.min.js';
-import { armAngle, armRadius, armSpine, krakenU, whipU, KRAKEN_PARS, KRAKEN_VERT, LEVIATHAN_PARS, LEVIATHAN_VERT } from './titans.js?v=e58696f903';
-import { build as qaluBuild, paint as qaluPaint, VERT as QALU_VERT } from './qalumodel.js?v=e58696f903';
-import { curve, Builder, SWIM } from './fishgeo.js?v=e58696f903';
-import { lerp, smooth, fbm, worley, clamp, M, tube } from './util.js?v=e58696f903';
+import { armAngle, armRadius, armSpine, krakenU, whipU, KRAKEN_PARS, KRAKEN_VERT, LEVIATHAN_PARS, LEVIATHAN_VERT } from './titans.js?v=c5aa469595';
+import { tropicFish } from './tropicfish.js?v=c5aa469595';
+import { build as qaluBuild, paint as qaluPaint, VERT as QALU_VERT } from './qalumodel.js?v=c5aa469595';
+import { curve, Builder, SWIM } from './fishgeo.js?v=c5aa469595';
+import { lerp, smooth, fbm, worley, clamp, M, tube } from './util.js?v=c5aa469595';
 
 const at = (prof, t) => curve(prof)(t);
 const up = (P, t0, t1, h, o = {}) => ({ p0: [0, at(P, t0)[0] - .006, .5 - t0], p1: [0, at(P, t1)[0] - .006, .5 - t1], d0: o.d0 || [0, 1, -.5], d1: o.d1 || [0, 1, -1.1], h, ...o });
@@ -256,6 +257,9 @@ add({ ...LAND, id: 'polarbear', name: 'Polar Bear', size: 2.5, n: 2, sites: [[-1
 add({ id: 'qalupalik', name: 'Qalupalik', zone: 5, size: 2.1, n: 1, kind: 'hover', low: 3, high: 9, spd: .55, pts: 250, real: 'known only from stories', fact: 'From Inuit stories of the Arctic. She hums beneath the ice and carries off whoever lingers near the edge. The tale helped keep children safe.', gape: 0, glowK: 2, swim: [0, 1, 0, 0], tex: 1024,
   vert: QALU_VERT, build: qaluBuild, skin: { back: '#789987', side: '#789987', belly: '#789987', roughness: .5, metal: 0, bump: 1.1, all: qaluPaint } });
 
+/* the Tropical Sea */
+tropicFish({ add, up, down, tail, pec, pel, FORK, ROUND, sDors, sPec, sTail, sAnal, shP, shark, T, SWIM });
+
 export const SPECIES = S;
 export const byId = Object.fromEntries(S.map(s => [s.id, s]));
-export const SEAS = [, { name: 'Sunlit Shallows', top: 0, need: 0 }, { name: 'The Midwater', top: -22, need: 5 }, { name: 'The Abyss', top: -92, need: 5 }, { name: 'The Trench', top: -160, need: 6 }, { name: 'The Polar Sea', top: 0, need: 0 }];
+export const SEAS = [, { name: 'Sunlit Shallows', top: 0, need: 0 }, { name: 'The Midwater', top: -22, need: 5 }, { name: 'The Abyss', top: -92, need: 5 }, { name: 'The Trench', top: -160, need: 6 }, { name: 'The Polar Sea', top: 0, need: 0 }, { name: 'Coral Shaded Shallows', top: 0, need: 0 }, { name: 'Tropical Kelp Forest', top: 0, need: 0 }];

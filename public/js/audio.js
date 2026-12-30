@@ -1,6 +1,6 @@
 // All sound is synthesised, so there is nothing to download.
-import { S } from './state.js?v=e58696f903';
-import { clamp, smooth } from './util.js?v=e58696f903';
+import { S } from './state.js?v=c5aa469595';
+import { clamp, smooth } from './util.js?v=c5aa469595';
 let C, out, nb, L = {};
 const g = (v, to = out) => { const n = C.createGain(); n.gain.value = v; n.connect(to); return n; };
 const flt = (type, f, to, q = .7) => { const n = C.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = q; n.connect(to); return n; };
@@ -43,6 +43,10 @@ export const sfx = {
   crack: v => C && (burst('highpass', 1700, .9 * v, .001, .09), burst('bandpass', 700, 1.1 * v, .002, .3, 2), tone('triangle', 420, 90, .22 * v, .001, .16)),
   // heavy links running over a steel edge
   chain: v => { if (!C) return; for (let i = 0; i < 16; i++) { const t = C.currentTime + i * .055 + Math.random() * .02, f = 1500 + Math.random() * 1400, n = g(0, out), o = osc('triangle', f, n); n.gain.setValueAtTime(.075 * v, t); n.gain.exponentialRampToValueAtTime(.0008, t + .07); o.start(t); o.stop(t + .08); } burst('bandpass', 900, .3 * v, .05, .8, 1); },
+  // something big moves the water, then pushes through the kelp
+  swirl: () => { if (!C) return; burst('lowpass', 260, .55, .35, 1.3, .7); burst('bandpass', 520, .22, .5, 1.1, 1.4); },
+  kelp: () => { if (!C) return; for (let i = 0; i < 7; i++) setTimeout(() => burst('bandpass', 1500 + Math.random() * 1600, .16 + Math.random() * .1, .02, .14, 1.6), i * 90 + Math.random() * 60); },
+  puff: () => C && (burst('lowpass', 700, .45, .02, .35), tone('sine', 150, 330, .2, .02, .28)),
   bite: () => C && (burst('lowpass', 700, 1.2, .003, .3), tone('sine', 120, 35, .8, .005, .4)), scream: big => C && (tone('sawtooth', big ? 90 : 700, big ? 28 : 160, big ? .7 : .28, .03, big ? 2.4 : .9), tone('sawtooth', big ? 97 : 933, big ? 31 : 190, big ? .6 : .22, .02, big ? 2.4 : .8), burst('bandpass', big ? 300 : 2200, 1, .02, 1, 1.5)), death: () => C && (burst('lowpass', 1400, 1.6, .002, .5), tone('sine', 90, 24, 1, .005, 1.4)),
   groan: v => C && (tone('sawtooth', 52, 34, .16 * v, .9, 2.6), tone('sine', 78, 41, .3 * v, .7, 2.8))
 };

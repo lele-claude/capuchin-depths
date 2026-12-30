@@ -1,7 +1,7 @@
 // Jasmine Shoulder Bud: a small blue-grey staffy lying on the right shoulder, front paws hanging over.
 // Built in "dog units", nose towards -Z, then shrunk. uv.x marks the moving part: 0 body, .5 head, 1 tail.
 import * as THREE from '../lib/three.module.min.js';
-import { mergeGeos, tube, M, clamp, lerp, smooth, fbm, std } from './util.js?v=e58696f903';
+import { mergeGeos, tube, M, clamp, lerp, smooth, fbm, std } from './util.js?v=c5aa469595';
 
 const U = .0305, HEAD = [0, 1.28, -1.3], TAIL = [0, .1, 2.45];
 const smin = (a, b, k) => { const h = clamp(.5 + .5 * (b - a) / k); return lerp(b, a, h) - k * h * (1 - h); };
