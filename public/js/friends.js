@@ -1,9 +1,9 @@
 // Friends: both sides must agree, then each can see the other's room and join it.
 // There is no account or list on a server. Each browser keeps its own list; friends who are online connect
 // to each other through the PeerJS broker. A secret made when two people agree proves who is asking.
-import { S, save } from './state.js?v=3517b3ef5c';
-import { loadPeer } from './p2p.js?v=3517b3ef5c';
-import { UID } from './net.js?v=3517b3ef5c';
+import { S, save } from './state.js?v=31a7ab33c5';
+import { loadPeer } from './p2p.js?v=31a7ab33c5';
+import { UID } from './net.js?v=31a7ab33c5';
 const PRE = 'capuchin-depths-f-', ABC = 'abcdefghjkmnpqrstuvwxyz23456789', rnd = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => ABC[b % ABC.length]).join('');
 const CODE = /^[a-z2-9]{10}$/, KEY = /^[a-z2-9]{16}$/, nameOf = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12) || 'DIVER', b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))), un64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 export const tidy = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''), pretty = c => `${c.slice(0, 5)}-${c.slice(5)}`.toUpperCase();

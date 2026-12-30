@@ -1,36 +1,36 @@
 // Game loop: input (VR hands, mouse + keyboard, touch), movement, scanning, danger and the HUD.
 import * as THREE from '../lib/three.module.min.js';
-import { weather, force } from './weather.js?v=3517b3ef5c';
-import { buildWorld, height, waveY, push, sdf, POD, hullSolid, hulls, polar, ICE } from './world.js?v=3517b3ef5c';
-import { buildPod, inPod } from './pod.js?v=3517b3ef5c';
-import { Fauna } from './fauna.js?v=3517b3ef5c';
-import { Monkey, label } from './monkey.js?v=3517b3ef5c';
-import { Friends, pretty } from './friends.js?v=3517b3ef5c';
-import { REASONS, report, unblock, textOf, outcome } from './safety.js?v=3517b3ef5c';
-import { owner, unlock, forget, sign, check } from './owner.js?v=3517b3ef5c';
-import { Net, UID } from './net.js?v=3517b3ef5c';
-import { Voice } from './voice.js?v=3517b3ef5c';
-import { S, save, pending, pendingGold, open, depthLimit, lockedSea, upload, found } from './state.js?v=3517b3ef5c';
-import { SPECIES, SEAS } from './species.js?v=3517b3ef5c';
-import { Aquarium } from './aquarium.js?v=3517b3ef5c';
-import { uBark } from './jasmine.js?v=3517b3ef5c';
-import { Radar } from './radar.js?v=3517b3ef5c';
-import { Camera } from './camera.js?v=3517b3ef5c';
-import { FakeFriend } from './fake.js?v=3517b3ef5c';
-import { Ruins } from './ruins.js?v=3517b3ef5c';
-import { Wardrobe } from './wardrobe.js?v=3517b3ef5c';
-import { ScooterModel, SPEED, QUIET, GRIP, SIZE } from './scooter.js?v=3517b3ef5c';
-import { Submarine, SubModel, HULL, SEATS, PAINTS } from './sub.js?v=3517b3ef5c';
-import { Qalu, HOLD } from './qalu.js?v=3517b3ef5c';
-import { inStation } from './station.js?v=3517b3ef5c';
-import { Goliath, BigModel, drawScreens, DECK, LIGHT, HATCH, bigSdf, bigInside, outside } from './bigsub.js?v=3517b3ef5c';
-import { buildPolar, Button, Flyer } from './polar.js?v=3517b3ef5c';
-import { COSMETICS, unlocked, toggled } from './cosmetics.js?v=3517b3ef5c';
-import { startAudio, setVolume, mix, sfx } from './audio.js?v=3517b3ef5c';
-import { clamp, lerp, smooth, std, mergeGeos, M, water } from './util.js?v=3517b3ef5c';
+import { weather, force } from './weather.js?v=31a7ab33c5';
+import { buildWorld, height, waveY, push, sdf, POD, hullSolid, hulls, polar, ICE } from './world.js?v=31a7ab33c5';
+import { buildPod, inPod } from './pod.js?v=31a7ab33c5';
+import { Fauna } from './fauna.js?v=31a7ab33c5';
+import { Monkey, label } from './monkey.js?v=31a7ab33c5';
+import { Friends, pretty } from './friends.js?v=31a7ab33c5';
+import { REASONS, report, unblock, textOf, outcome } from './safety.js?v=31a7ab33c5';
+import { owner, unlock, forget, sign, check } from './owner.js?v=31a7ab33c5';
+import { Net, UID } from './net.js?v=31a7ab33c5';
+import { Voice } from './voice.js?v=31a7ab33c5';
+import { S, save, pending, pendingGold, open, depthLimit, lockedSea, upload, found } from './state.js?v=31a7ab33c5';
+import { SPECIES, SEAS } from './species.js?v=31a7ab33c5';
+import { Aquarium } from './aquarium.js?v=31a7ab33c5';
+import { uBark } from './jasmine.js?v=31a7ab33c5';
+import { Radar } from './radar.js?v=31a7ab33c5';
+import { Camera } from './camera.js?v=31a7ab33c5';
+import { FakeFriend } from './fake.js?v=31a7ab33c5';
+import { Ruins } from './ruins.js?v=31a7ab33c5';
+import { Wardrobe } from './wardrobe.js?v=31a7ab33c5';
+import { ScooterModel, SPEED, QUIET, GRIP, SIZE } from './scooter.js?v=31a7ab33c5';
+import { Submarine, SubModel, HULL, SEATS, PAINTS } from './sub.js?v=31a7ab33c5';
+import { Qalu, HOLD } from './qalu.js?v=31a7ab33c5';
+import { inStation } from './station.js?v=31a7ab33c5';
+import { Goliath, BigModel, drawScreens, DECK, LIGHT, HATCH, bigSdf, bigInside, outside } from './bigsub.js?v=31a7ab33c5';
+import { buildPolar, Button, Flyer } from './polar.js?v=31a7ab33c5';
+import { COSMETICS, unlocked, toggled } from './cosmetics.js?v=31a7ab33c5';
+import { startAudio, setVolume, mix, sfx } from './audio.js?v=31a7ab33c5';
+import { clamp, lerp, smooth, std, mergeGeos, M, water } from './util.js?v=31a7ab33c5';
 
 // Stop if this script and the page around it come from different releases; a fresh page fixes it.
-const VERSION = '3517b3ef5c';
+const VERSION = '31a7ab33c5';
 if (document.documentElement.dataset.v !== VERSION && !window.claude) { const q = new URLSearchParams(location.search); if (q.get('u') !== VERSION + 'x') { q.set('u', VERSION + 'x'); location.replace(location.pathname + '?' + q); throw new Error('Reloading for the new version'); } }
 
 const $ = id => document.getElementById(id), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion();
@@ -409,8 +409,11 @@ function album() {
   const v = photo.video; $('film').hidden = !v; if (v) { if ($('filmV').src !== v.url) $('filmV').src = v.url; $('filmA').href = v.url; $('filmA').download = fileOf('video', v.ext); } $('albumN').textContent = photo.album.length ? '' : 'No photos yet.';
   $('album').replaceChildren(...photo.album.map(p => { const f = document.createElement('figure'), i = new Image(), c = document.createElement('figcaption'), a = document.createElement('a'), b = document.createElement('button'); i.src = p.img; i.alt = p.name; c.textContent = `${p.name}, ${p.depth} m`; a.href = p.img; a.download = fileOf(p.name, 'jpg'); a.textContent = 'Save'; b.type = 'button'; b.textContent = 'Delete'; b.onclick = () => { photo.remove(p.at); album(); }; f.append(i, c, a, b); return f; }));
 }
-const ownerSync = () => { $('ownForm').hidden = owner.is; $('ownBox').hidden = !owner.is; $('ownOn').checked = owner.on; }; async function ownerCode(c) { const ok = await unlock(c); ownerSync(); if (ok) { sfx.golden(); say('Owner tag unlocked', 'Everyone in your room can see it.', 5); } else sfx.no(); return ok; }
-$('ownForm').onsubmit = async e => { e.preventDefault(); const ok = await ownerCode($('ownCode').value); $('ownCode').value = ''; $('ownS').textContent = ok ? 'Owner tag unlocked.' : 'That is not the owner code.'; }; $('ownOn').onchange = e => { S.ownerTag = e.target.checked; save(); }; $('ownOut').onclick = () => { forget(); ownerSync(); $('ownS').textContent = 'Owner code removed from this device.'; };
+const vault = !!window.PasswordCredential && window.top === window; const ownerSync = () => { $('ownForm').hidden = owner.is; $('ownBox').hidden = !owner.is; $('ownOn').checked = owner.on; $('ownGet').hidden = owner.is || !vault; $('ownKeep').hidden = !vault; };
+// The browser's own password manager can carry the code to the owner's other devices; the browser always asks first
+ async function ownerCode(c) { const ok = await unlock(c); ownerSync(); if (ok) { sfx.golden(); say('Owner tag unlocked', 'Everyone in your room can see it.', 5); } else sfx.no(); return ok; }
+$('ownForm').onsubmit = async e => { e.preventDefault(); const ok = await ownerCode($('ownCode').value); $('ownCode').value = ''; $('ownS').textContent = ok ? 'Owner tag unlocked.' : 'That is not the owner code.'; }; $('ownKeep').onclick = async () => { try { await navigator.credentials.store(new window.PasswordCredential({ id: 'Capuchin Depths owner', name: 'Capuchin Depths owner', password: S.owner })); $('ownS').textContent = 'If your browser asks, choose Save.'; } catch { $('ownS').textContent = 'This browser could not save it.'; } };
+$('ownGet').onclick = async () => { let c = null; try { c = await navigator.credentials.get({ password: true, mediation: 'required' }); } catch { } $('ownS').textContent = !c?.password ? 'No saved code found here. Type it in instead.' : await ownerCode(c.password) ? 'Owner tag unlocked.' : 'The saved code is not the owner code.'; }; $('ownOn').onchange = e => { S.ownerTag = e.target.checked; save(); }; $('ownOut').onclick = () => { forget(); ownerSync(); $('ownS').textContent = 'Owner code removed from this device.'; };
 $('copyReport').onclick = () => navigator.clipboard.writeText(S.reports.map(textOf).join('\n\n')).then(() => $('reportS').textContent = 'Copied. Paste it in a message to an adult you trust.', () => $('reportS').textContent = 'Could not copy.'); $('palAdd').onsubmit = e => { e.preventDefault(); palNote(pals.request($('palCode').value)); $('palCode').value = ''; $('palCode').blur(); }; $('copyCode').onclick = () => navigator.clipboard.writeText(pretty(S.code)).then(() => palNote('Code copied. Only give it to people you know.'), () => palNote('Could not copy. Write it down instead.')); $('shareRoom').onchange = e => { S.shareRoom = e.target.checked; save(); pals.tell(); };
 $('camP').onclick = () => { snap(); $('camP').blur(); }; $('camV').onclick = () => { filmKey(); $('camV').blur(); };
 const onFake = (k, name) => { if (k === 'turn') { sfx.fake(); H.forEach(h => buzz(h, .6, 900)); } if (k === 'fade') say(`That was not ${name}`, 'It was never here.', 4); if (k === 'rush') sfx.scream(); if (k === 'grab') { sfx.bite(); flash.set(0, 0, 0); veilK = 1; P.hp = Math.max(12, P.hp - 35); P.hurt = 24; P.vel.addScaledVector(fwd, -5); bubble(headW.p, 40, 1.2); H.forEach(h => buzz(h, 1, 500)); say(`That was not ${name}`, net.room ? 'Ask your friends where they really are.' : 'You came down here alone.', 6); } };
@@ -432,7 +435,7 @@ let wave1 = null; function tsunamiTick(dt, xr) {
 let shareT = 0; const crew = () => net.room && net.captain ? [...net.peers.values()].filter(p => p.u).map(p => ({ id: p.u, uid: p.u, p: V(p.a[0], p.a[1], p.a[2]), under: p.a[1] < 0, alive: !p.d && p.e !== undefined && p.f[3] < 2, speed: p.f[0], lamp: !!p.f[1], noise: p.f[2], sub: p.f[3] === 1 })) : [];
 const everyone = () => net.room ? [...net.peers.values()].filter(p => p.u && !p.d).map(p => ({ p: V(p.a[0], p.a[1], p.a[2]), under: p.a[1] < 0, alive: true })) : [];
 // asleep: the screen is hidden, minimised or the headset is off, but the room still needs its animals
-let awakeAt = 0, sleepAt = 0, lastSent = null; try { const w = new Worker(new URL('./ticker.js?v=3517b3ef5c', import.meta.url)); w.onmessage = () => { const n = performance.now(); if (!fauna?.uPx || !net?.room || n - awakeAt < 600) { sleepAt = n; return; } let dt = Math.min(.5, (n - sleepAt) / 1000); sleepAt = n; for (; dt > .005; dt -= .034) animals(Math.min(dt, .034), { p: headW.p, under: false, alive: false, speed: 0, lamp: false, noise: 0 }, 900); if (lastSent) net.send(lastSent[0], .1, { ...lastSent[1], x: null, f: [0, 0, 0, 2] }); }; } catch { }
+let awakeAt = 0, sleepAt = 0, lastSent = null; try { const w = new Worker(new URL('./ticker.js?v=31a7ab33c5', import.meta.url)); w.onmessage = () => { const n = performance.now(); if (!fauna?.uPx || !net?.room || n - awakeAt < 600) { sleepAt = n; return; } let dt = Math.min(.5, (n - sleepAt) / 1000); sleepAt = n; for (; dt > .005; dt -= .034) animals(Math.min(dt, .034), { p: headW.p, under: false, alive: false, speed: 0, lamp: false, noise: 0 }, 900); if (lastSent) net.send(lastSent[0], .1, { ...lastSent[1], x: null, f: [0, 0, 0, 2] }); }; } catch { }
 function shareInfo() { if (!net.room || !net.peers.size) return ''; const old = [...net.peers.values()].filter(p => p.z !== VERSION).map(p => p.name); if (old.length) return `Animals are not shared with ${old.join(', ')}: they need to reload the game to get the newest version.`; return net.captain ? 'Animals are shared. Your game is running them for the room.' : fauna.mirrored ? 'Animals are shared. Everyone sees the same ones.' : 'Waiting for the shared animals...'; }
 const toldOld = new Set(); function versionCheck() { for (const p of net.peers.values()) if (p.at0 === undefined) p.at0 = time; else if (p.z !== VERSION && time - p.at0 > 4 && !toldOld.has(p.u || p.name) && toastT <= 0) { toldOld.add(p.u || p.name); say(`${p.name} has a different version`, 'Both of you: reload the page to see the same animals.', 6); } }
 function animals(dt, pl, px) { const c = crew(); pl.uid = UID; if (net.captain) fauna.feed = -99; fauna.update(dt, pl, px, c, everyone()); if (c.length && (shareT -= dt) < 0) { shareT = .2; net.share(fauna.snapshot(c, UID, VERSION)); } }
