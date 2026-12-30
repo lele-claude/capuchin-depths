@@ -1,7 +1,7 @@
 // Builds one animated, textured mesh per species from a compact description.
 // Space: nose at z=+0.5, tail base at z=-0.5, y up, one unit = one body length.
 import * as THREE from '../lib/three.module.min.js';
-import { clamp, lerp, smooth, noise, fbm, pixels, std } from './util.js?v=4b33f8218e';
+import { clamp, lerp, smooth, noise, fbm, pixels, std } from './util.js?v=5360a9ba74';
 
 const CELL = { finA: [.01, .21, .01, .27], finB: [.24, .44, .01, .27], eye: [.56, .14, .095], mouth: [.70, .82, .02, .26], tooth: [.85, .98, .02, .12], glow: [.85, .98, .16, .26] };
 const BV = v => .305 + .69 * v;
@@ -179,7 +179,7 @@ export const SWIM = `
 export function fishMaterial(s, maps, hinge) {
   const w = s.swim || [.09, .9, .12, .006];
   return std({ ...maps, side: THREE.DoubleSide, roughness: s.skin.roughness ?? .42, metalness: s.skin.metal ?? .12, normalScale: new THREE.Vector2(.8, .8) }, {
-    vertPars: VP, vert: 'vGold=step(1.5,anim.w);' + (s.vert || SWIM), frag: `totalEmissiveRadiance+=diffuseColor.rgb*diffuseColor.a*uGlowK;diffuseColor.a=1.; if(vGold>.5){ float l=dot(diffuseColor.rgb,vec3(.3,.5,.2)); diffuseColor.rgb=mix(vec3(.5,.24,.02),vec3(1.,.72,.2),smoothstep(.0,.5,l)); metalnessFactor=.75; roughnessFactor=.24; totalEmissiveRadiance+=diffuseColor.rgb*(.16+.5*pow(1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.),2.)); }`, fragPars: 'uniform float uGlowK; varying float vGold;', key: 'fish' + (s.vert ? s.id : ''),
+    vertPars: VP + (s.vertPars || ''), vert: 'vGold=step(1.5,anim.w);' + (s.vert || SWIM), frag: `totalEmissiveRadiance+=diffuseColor.rgb*diffuseColor.a*uGlowK;diffuseColor.a=1.; if(vGold>.5){ float l=dot(diffuseColor.rgb,vec3(.3,.5,.2)); diffuseColor.rgb=mix(vec3(.5,.24,.02),vec3(1.,.72,.2),smoothstep(.0,.5,l)); metalnessFactor=.75; roughnessFactor=.24; totalEmissiveRadiance+=diffuseColor.rgb*(.16+.5*pow(1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.),2.)); }`, fragPars: 'uniform float uGlowK; varying float vGold;', key: 'fish' + (s.vert ? s.id : ''),
     uniforms: { uSwim: { value: new THREE.Vector4(...w) }, uJaw: { value: new THREE.Vector4(hinge[0], hinge[1], s.gape ?? .5, s.sling ?? 0) }, uGlowK: { value: s.glowK ?? 2.5 }, ...(s.uniforms || {}) }
   });
 }

@@ -1,7 +1,7 @@
 // The Qalupalik, from Inuit stories: she hums under the ice and takes whoever stays in one place too long.
 // Everyone runs their own timer; a snatch in progress is sent to the room so the others see her too.
 import * as THREE from '../lib/three.module.min.js';
-import { clamp, lerp, smooth } from './util.js?v=4b33f8218e';
+import { clamp, lerp, smooth } from './util.js?v=5360a9ba74';
 export const LIMIT = 8, HOLD = 2.6, SPOT = 2.4; // seconds in one place, seconds from bursting out to gone, how far counts as moving on
 const X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), p = new THREE.Vector3();
 export class Qalu {

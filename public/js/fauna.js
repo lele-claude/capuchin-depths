@@ -1,10 +1,10 @@
 // Spawning, schooling, hunting and stealth for every animal.
 import * as THREE from '../lib/three.module.min.js';
-import { SPECIES } from './species.js?v=4b33f8218e';
-import { buildFish, paintFish, fishMaterial, LOD } from './fishgeo.js?v=4b33f8218e';
-import { height, sdf, hulls } from './world.js?v=4b33f8218e';
-import { pack, unpack } from './shared.js?v=4b33f8218e';
-import { clamp, lerp, smooth, rng, toMaps } from './util.js?v=4b33f8218e';
+import { SPECIES } from './species.js?v=5360a9ba74';
+import { buildFish, paintFish, fishMaterial, LOD } from './fishgeo.js?v=5360a9ba74';
+import { height, sdf, hulls } from './world.js?v=5360a9ba74';
+import { pack, unpack } from './shared.js?v=5360a9ba74';
+import { clamp, lerp, smooth, rng, toMaps } from './util.js?v=5360a9ba74';
 
 const R = rng(2024), rr = (a, b) => a + (b - a) * R(), AREA = [, { z: [-16, -104], x: 46 }, { z: [-126, -238], x: 48 }, { z: [-290, -412], x: 56 }, { z: [-470, -598], x: 34 }, { z: [412, 268], x: 78 }], CEIL = [, -.5, -24, -96, -174, -.9];
 const inHull = p => { for (const h of hulls) { if (!h.on) continue; const dx = p.x - h.x, dz = p.z - h.z; if (Math.abs(dx) < 18 && Math.abs(dz) < 18 && h.inside(dx * h.c - dz * h.s, p.y - h.y, dx * h.s + dz * h.c)) return true; } return false; }
@@ -16,7 +16,7 @@ function painter() {
   const feed = w => { if (next < SPECIES.length) { const i = next++; w.job = i; w.postMessage(i); } else w.terminate(); };
   const out = SPECIES.map(() => { let r; const p = new Promise(q => r = q); return { p, r }; });
   const fail = w => { w.dead = true; w.terminate(); if (w.job !== undefined) out[w.job].r(null); if (ws.every(q => q.dead)) out.forEach(o => o.r(null)); };
-  try { for (let k = 0; k < n; k++) { const w = new Worker(new URL('./paint-worker.js?v=4b33f8218e', import.meta.url), { type: 'module' }); ws.push(w); w.onmessage = e => { if (e.data === 'up') up = true; else out[e.data.i].r(e.data.o); feed(w); }; w.onerror = () => fail(w); } } catch { out.forEach(o => o.r(null)); }
+  try { for (let k = 0; k < n; k++) { const w = new Worker(new URL('./paint-worker.js?v=5360a9ba74', import.meta.url), { type: 'module' }); ws.push(w); w.onmessage = e => { if (e.data === 'up') up = true; else out[e.data.i].r(e.data.o); feed(w); }; w.onerror = () => fail(w); } } catch { out.forEach(o => o.r(null)); }
   setTimeout(() => { if (!up) { ws.forEach(w => w.terminate()); out.forEach(o => o.r(null)); } }, 6000);
   return async i => toMaps((await out[i].p) || here(i));
 }
@@ -86,7 +86,7 @@ export class Fauna {
         const kr = s.kind === 'kraken', can = near && e.cool < 0 && pl.p.y < (s.zone === 4 ? -165 : -88) && pl.p.z < (s.zone === 4 ? -448 : -262); if (e.st !== 'strike') { if (s.kind === 'lurker') { spd = .12; if (e.t < 0) { this.near(e, s, 10); e.t = rr(14, 30); } } else if (kr) { spd = s.spd; if (L < 5 || e.t < 0) { e.t = 30; const w = R() * 6.28; const m = s.home; e.tgt.set(m.x + Math.cos(w) * m.rx, 0, m.z + Math.sin(w) * m.rz); e.tgt.y = height(e.tgt.x, e.tgt.z) + rr(...m.lift); } } else if (L < 2.5 || e.t < 0) { this.near(e, s, 36); e.t = rr(14, 30); }
           let g = -.22; const range = s.see * (pl.lamp ? 1.35 : .85) * (pl.noise > 1 ? 1.35 : 1); if (can && d < range) { b.copy(pl.p).sub(e.p).normalize(); const front = b.dot(e.v) > .1 ? 1 : .45; if (!this.blocked(e.p, pl.p)) g = Math.pow(1 - d / range, 1.2) * 1.5 * (pl.lamp ? 1.35 : .65) * (.35 + pl.speed * .32) * front; } e.n = clamp(e.n + g * dt); if (e.n > .35) { want.copy(pl.p).sub(e.p); turn = 1.1; spd *= .6; gape = (e.n - .35) * .5; }
           if (e.n >= 1) { e.st = 'strike'; e.t = kr ? 9 : 6; this.emit('strike', e, pl); } }
-        else { attack = true; e.n = 1; want.copy(pl.p).sub(e.p); spd = s.dash; turn = s.head ? 2.6 : 7; gape = kr && !s.head ? 1 : smooth(12, 4, d); if (!can || e.t < 0) { e.st = 'idle'; e.n = 0; e.t = 12; this.near(e, s, 30); } else if (d < (s.head ? 3.6 : kr ? 8.5 : s.size * .5 + .5) + pad) { this.emit('kill', e, pl); e.cool = 7; e.st = 'idle'; e.n = 0; e.t = 14; this.near(e, s, 30); } } }
+        else { attack = true; e.n = 1; want.copy(pl.p).sub(e.p); spd = s.dash; turn = s.head ? 2.6 : 7; gape = kr && !s.head ? 1 : smooth(12, 4, d); if (!can || e.t < 0) { e.st = 'idle'; e.n = 0; e.t = 12; this.near(e, s, 30); } else if (d < (s.head ? (pl.sub ? 13 : 3.6) : kr ? 8.5 : s.size * .5 + .5) + pad) { this.emit('kill', e, pl); e.cool = 7; e.st = 'idle'; e.n = 0; e.t = 14; this.near(e, s, 30); } } }
     }
     e.op += (gape - e.op) * Math.min(1, dt * (attack ? 9 : 4)); if (!attack && gape === 0 && s.zone < 3) e.op = Math.max(e.op, .1 + .1 * Math.sin(e.ph * .35));
     if (want.lengthSq() > 1e-4) { want.normalize(); if (s.kind !== 'hunter' || e.st === 'idle') want.y = clamp(want.y, attack ? -1 : -.45, attack ? 1 : .45); e.v.lerp(want, clamp(turn * dt)).normalize(); }

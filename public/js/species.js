@@ -1,8 +1,9 @@
 // Every animal in the game: body plan, skin, behaviour numbers and journal entry.
 import * as THREE from '../lib/three.module.min.js';
-import { build as qaluBuild, paint as qaluPaint, VERT as QALU_VERT } from './qalumodel.js?v=4b33f8218e';
-import { curve, Builder, SWIM } from './fishgeo.js?v=4b33f8218e';
-import { lerp, smooth, fbm, worley, clamp, M, tube } from './util.js?v=4b33f8218e';
+import { armAngle, armRadius, armSpine, krakenU, whipU, KRAKEN_PARS, KRAKEN_VERT, LEVIATHAN_PARS, LEVIATHAN_VERT } from './titans.js?v=5360a9ba74';
+import { build as qaluBuild, paint as qaluPaint, VERT as QALU_VERT } from './qalumodel.js?v=5360a9ba74';
+import { curve, Builder, SWIM } from './fishgeo.js?v=5360a9ba74';
+import { lerp, smooth, fbm, worley, clamp, M, tube } from './util.js?v=5360a9ba74';
 
 const at = (prof, t) => curve(prof)(t);
 const up = (P, t0, t1, h, o = {}) => ({ p0: [0, at(P, t0)[0] - .006, .5 - t0], p1: [0, at(P, t1)[0] - .006, .5 - t1], d0: o.d0 || [0, 1, -.5], d1: o.d1 || [0, 1, -1.1], h, ...o });
@@ -157,10 +158,7 @@ add({ id: 'blobfish', name: 'Blobfish', zone: 3, size: .6, n: 5, kind: 'hover', 
 
 add({ id: 'kraken', name: 'The Kraken', zone: 3, size: 30, n: 1, kind: 'kraken', see: 26, spd: 1.3, dash: 14, pts: 500, real: 'unknown', gape: 0, glowK: 1.6, tex: 1024,
   fact: 'Sailors from Norway to Greenland swore it could drag down a ship. Nobody has ever filed this report before.',
-  vert: `{ float s=aux.y; if(s>0.){ vec2 d=vec2(cos(aux.z),sin(aux.z)); float o=anim.z;
-    transformed.xy=mix(transformed.xy,transformed.xy*mix(.35,1.,1.-s),o*.8); transformed.z+=o*s*.12;
-    transformed.xy+=d*(sin(s*5.-uTime*.8+aux.z*2.)*.075*s)+vec2(-d.y,d.x)*sin(s*6.5-uTime*.65+aux.z*5.)*.08*s; transformed.z+=sin(s*4.-uTime*.5+aux.z*3.)*.03*s; }
-    else transformed.xy*=1.+.05*sin(anim.x)*smoothstep(-.1,-.35,position.z); }`,
+  vert: KRAKEN_VERT, vertPars: KRAKEN_PARS, uniforms: krakenU,
   build() {
     const B = new Builder(), prof = curve([[0, .012, .012], [.05, .05, .045], [.2, .1, .09], [.45, .115, .11], [.7, .09, .095], [.82, .068, .078], [.92, .075, .09], [1, .058, .06]]);
     B.grid(44, 36, (i, j) => { const [h, w] = prof(i), a = j * Math.PI * 2, k = 1 + .12 * (fbm(i * 9, Math.abs(j - .5) * 14, 3) - .5); return { p: [Math.cos(a) * w * k, Math.sin(a) * h * k, -.5 + i * .5], uv: [i * .55 + .01, .31 + .68 * Math.abs(j * 2 - 1)] }; });
@@ -169,16 +167,15 @@ add({ id: 'kraken', name: 'The Kraken', zone: 3, size: 30, n: 1, kind: 'kraken',
       B.grid(10, 26, (i, j) => { const a = j * Math.PI * 2, r = .03 * Math.sin(i * 1.55); return { p: [m * (.072 + .022 * Math.cos(i * 1.55)), .022 + Math.sin(a) * r, -.045 + Math.cos(a) * r], uv: [.56 + Math.cos(a) * .092 * i, .14 + Math.sin(a) * .092 * i] }; }, m > 0);
       B.add(new THREE.TorusGeometry(.031, .009, 8, 22), M(m * .078, .024, -.045, 0, Math.PI / 2), 'finA');
     }
-    B.add(new THREE.ConeGeometry(.022, .05, 12), M(0, 0, .02, Math.PI / 2), 'tooth');
+    B.add(new THREE.ConeGeometry(.022, .05, 32, 8), M(0, 0, .02, Math.PI / 2), 'tooth');
     for (let n = 0; n < 10; n++) {
-      const club = n > 7, a = club ? (n === 8 ? .3 : Math.PI - .3) : (n + .5) / 8 * Math.PI * 2, L = club ? .72 : .5 + .06 * Math.sin(n * 2.3), ca = Math.cos(a), sa = Math.sin(a);
-      const spine = s => { const r = .042 + s * .2 * (club ? .7 : 1) + .05 * Math.sin(s * 4 + n), tw = .5 * Math.sin(s * 3 + n * 1.7) * s, c = Math.cos(a + tw), q = Math.sin(a + tw); return new THREE.Vector3(c * r, q * r, -.01 + L * s - .1 * s * s * (club ? 0 : 1)); };
-      const rad = s => club ? (s > .82 ? .006 + .014 * Math.sin((s - .82) / .18 * Math.PI) : .009 - .003 * s) : .024 * Math.pow(1 - s, .8) + .0012, inn = new THREE.Vector3(-ca, -sa, .1).normalize();
+      const club = n > 7, a = armAngle(n), ca = Math.cos(a), sa = Math.sin(a), spine = s => armSpine(n, s);
+      const rad = s => armRadius(n, s), inn = new THREE.Vector3(-ca, -sa, .1).normalize();
       const frame = s => { const p = spine(s), t = spine(Math.min(1, s + .01)).sub(spine(Math.max(0, s - .01))).normalize(), u = inn.clone().addScaledVector(t, -inn.dot(t)).normalize(); return [p, u, new THREE.Vector3().crossVectors(t, u)]; };
-      B.grid(44, 10, (i, j) => { const [p, u, v] = frame(i), b = j * Math.PI * 2, r = rad(i); p.addScaledVector(u, Math.cos(b) * r).addScaledVector(v, Math.sin(b) * r); return { p: p.toArray(), uv: [.57 + i * .42, .31 + .68 * Math.abs(j * 2 - 1)], a: [0, .02 + i, a, 0] }; });
+      B.grid(44, 10, (i, j) => { const [p, u, v] = frame(i), b = j * Math.PI * 2, r = rad(i); p.addScaledVector(u, Math.cos(b) * r).addScaledVector(v, Math.sin(b) * r); return { p: p.toArray(), uv: [.57 + i * .42, .31 + .68 * Math.abs(j * 2 - 1)], a: [n + 1, .02 + i, a, 0] }; });
       const nS = club ? 14 : 26;
       for (let q = 0; q < nS * 2; q++) { const s = club ? .82 + .17 * (q >> 1) / nS : .05 + .9 * Math.pow((q >> 1) / nS, .85), [p, u, v] = frame(s), r = rad(s), sd = q % 2 ? 1 : -1, d = u.clone().addScaledVector(v, sd * .6).normalize(), e = new THREE.Vector3().crossVectors(d, u).normalize(), f = new THREE.Vector3().crossVectors(d, e), sr = r * .42;
-        B.grid(3, 7, (i, j) => { const b = j * Math.PI * 2, rr = [sr * .75, sr, sr * .8, sr * .15][Math.round(i * 3)], hh = [.9, 1.18, 1.22, 1.02][Math.round(i * 3)]; const o = p.clone().addScaledVector(d, r * hh).addScaledVector(e, Math.cos(b) * rr).addScaledVector(f, Math.sin(b) * rr); return { p: o.toArray(), uv: [lerp(.26, .42, j), lerp(.05, .25, i)], a: [0, .02 + s, a, 0] }; }); }
+        B.grid(3, 7, (i, j) => { const b = j * Math.PI * 2, rr = [sr * .75, sr, sr * .8, sr * .15][Math.round(i * 3)], hh = [.9, 1.18, 1.22, 1.02][Math.round(i * 3)]; const o = p.clone().addScaledVector(d, r * hh).addScaledVector(e, Math.cos(b) * rr).addScaledVector(f, Math.sin(b) * rr); return { p: o.toArray(), uv: [lerp(.26, .42, j), lerp(.05, .25, i)], a: [n + 1, .02 + s, a, 0] }; }); }
     }
     return { geo: B.done(), hinge: [0, 0] };
   }, skin: { back: '#3a1219', side: '#5c2028', belly: '#8d4f4d', finA: '#3b151a', finB: '#c99a8c', flesh: 1, veins: '#20090e', rough: 1.1, mottle: .9, grain: .5, roughness: .32, metal: .05, iris: '#ffb52e', slitEye: 1, pupilR: .5, eyeGlow: .9, bump: 1.6, marks: [{ spots: [46, .3], c: '#a7605a', a: .5 }] } });
@@ -195,7 +192,7 @@ const geP = [[0, .02, .0, .02], [.03, .055, -.05, .05], [.1, .075, -.09, .07], [
 add({ id: 'gulper', name: 'Gulper Eel', zone: 4, size: 3.6, n: 4, kind: 'stalker', see: 11, spd: 1, dash: 16, pts: 180, real: 'up to 1 m', prof: geP, nl: 60, eye: [.02, .04, .007], mouth: { m0: 0, m1: .24, y0: .02, y1: -.005, chin: .02, under: .01, drop: .008 }, teeth: { n: 16, len: .009, r: .25 }, gape: 1.15, swim: [.13, 1.7, .03, .004], lure: [0, .0, -.5], glowK: 4,
   fins: [up(geP, .3, .98, [.01, .022, .022, .015, .008], { n: 34 }), down(geP, .32, .98, [.01, .02, .02, .014, .006], { n: 34, cell: 'finA' })], extra: B => B.add(new THREE.SphereGeometry(.007, 10, 8), M(0, 0, -.503), 'glow'), fact: 'A mouth wider than its body, on a long whip of a tail with a pink light at the tip.', skin: { back: '#0d0c10', side: '#17151b', belly: '#121016', finA: '#2a2530', glow: '#ff7ab8', rough: .4, wrinkle: 60, roughness: .4, iris: '#889', mouth: '#4d1820' } });
 const lvP = [[0, .014, -.004, .012], [.012, .032, -.026, .026], [.045, .044, -.044, .04], [.1, .04, -.042, .036], [.17, .031, -.033, .027], [.4, .031, -.031, .025], [.7, .022, -.022, .015], [.9, .012, -.012, .007], [1, .004, -.004, .002]];
-add({ id: 'leviathan', name: 'The Leviathan', zone: 4, size: 48, n: 1, kind: 'kraken', head: true, home: { x: 0, z: -540, rx: 18, rz: 50, lift: [9, 26] }, see: 30, spd: 3.2, dash: 17, hit: 60, pts: 1000, real: 'bigger than your pod', tex: 1024, prof: lvP, nl: 110, nr: 13, eye: [.04, .026, .0046, .5], mouth: { m0: 0, m1: .1, y0: .01, y1: -.01, chin: .016, under: .008, drop: .006 }, teeth: { n: 13, len: .02, r: .13, curve: .35, fang: [1, 0, 1.55] }, gape: .85, swim: [.1, 1.5, .02, .002], lump: .1, glowK: 5,
+add({ id: 'leviathan', name: 'The Leviathan', zone: 4, size: 48, n: 1, kind: 'kraken', head: true, home: { x: 0, z: -540, rx: 18, rz: 50, lift: [9, 26] }, see: 30, spd: 3.2, dash: 17, hit: 60, pts: 1000, real: 'bigger than your pod', tex: 1024, prof: lvP, nl: 110, nr: 13, eye: [.04, .026, .0046, .5], mouth: { m0: 0, m1: .1, y0: .01, y1: -.01, chin: .016, under: .008, drop: .006 }, teeth: { n: 13, len: .02, r: .13, curve: .35, fang: [1, 0, 1.55] }, gape: .85, swim: [.1, 1.5, .02, .002], lump: .1, glowK: 5, vert: SWIM + LEVIATHAN_VERT, vertPars: LEVIATHAN_PARS, uniforms: whipU,
   fins: [up(lvP, .13, .97, [.012, .03, .034, .03, .024, .016, .008], { spiny: 1, n: 60 }), down(lvP, .4, .97, [.006, .02, .022, .016, .008], { n: 40, cell: 'finA' }), pec(lvP, .13, -.012, .06), tail(.004, .035, ROUND, { up: .5 })],
   fact: 'Longer than four buses. Nothing this size should be able to live down here. It has been following your lamp.', skin: { back: '#1a2229', side: '#33424c', belly: '#4b5860', finA: '#2a1420', finB: '#3a1c2a', photo: [34, .2], marks: [{ h: [.52, .022], u: [.12, .98], c: '#2fd88e', em: .55, wave: .35 }, { bars: [.12, .95, 26, .1], v: [.45], c: '#1f9f74', em: .28, wave: .25 }], glow: '#58ffb4', rough: 1.1, mottle: .8, grain: .5, veins: '#04070a', roughness: .42, metal: .1, iris: '#e8fff2', pupilR: .22, slitEye: 1, eyeGlow: 1, mouth: '#5a1420', bump: 1.6 } });
 S.find(s => s.id === 'kraken').home = { x: -6, z: -385, rx: 34, rz: 24, lift: [11, 18] };
